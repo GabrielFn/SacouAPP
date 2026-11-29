@@ -52,3 +52,11 @@ export interface PendingIntentStore {
   keep(intent: Intent): void;
   take(): Intent | null;
 }
+
+/**
+ * The count and the lists the server drew (`Round.cshtml`): after an answer the API took, they are drawn again from
+ * the page itself, so the page never builds a list of its own. A failure leaves them as they were.
+ */
+export interface RoundListPort {
+  refresh(): Promise<void>;
+}

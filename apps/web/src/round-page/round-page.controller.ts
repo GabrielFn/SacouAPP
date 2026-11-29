@@ -1,5 +1,5 @@
 import { firstNameOf } from "./browser";
-import type { ApiPort, AuthOutcome, AuthPort, PendingIntentStore } from "./ports";
+import type { ApiPort, AuthOutcome, AuthPort, PendingIntentStore, RoundListPort } from "./ports";
 import type { RoundPageAction } from "./round-page.actions";
 import { initialRoundPageState, roundPageReducer } from "./round-page.reducer";
 import type { Failure, Intent, RoundPageState, SheetForm } from "./round-page.types";
@@ -11,6 +11,7 @@ export interface RoundPageDependencies {
   readonly auth: AuthPort;
   readonly api: ApiPort;
   readonly intents: PendingIntentStore;
+  readonly list: RoundListPort;
   readonly nicknameMaxCodePoints: number;
   readonly onChange: (state: RoundPageState) => void;
 }
@@ -87,11 +88,13 @@ export function createRoundPage(deps: RoundPageDependencies): RoundPage {
 
   async function answer(intent: Intent): Promise<void> {
     const outcome = await deps.api.answer(deps.code, intent);
-    await dispatch(
-      outcome.ok
-        ? { type: "answered", standing: outcome.value }
-        : { type: "answerFailed", failure: outcome.failure },
-    );
+    if (!outcome.ok) {
+      await dispatch({ type: "answerFailed", failure: outcome.failure });
+      return;
+    }
+    // The button first, then the count and the lists with the new answer in them.
+    await dispatch({ type: "answered", standing: outcome.value });
+    await deps.list.refresh();
   }
 
   const settle = (outcome: AuthOutcome) => settleSignIn(outcome, dispatch, UNEXPECTED);

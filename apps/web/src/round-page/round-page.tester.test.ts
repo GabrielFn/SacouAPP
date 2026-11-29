@@ -6,6 +6,7 @@ import type {
   AuthOutcome,
   AuthPort,
   PendingIntentStore,
+  RoundListPort,
   SessionUser,
 } from "./ports";
 import { createRoundPage } from "./round-page.controller";
@@ -112,13 +113,19 @@ function memoryIntents(
   return store;
 }
 
-function setUp(auth: AuthPort, api: ApiPort, intents = memoryIntents()) {
+function setUp(
+  auth: AuthPort,
+  api: ApiPort,
+  intents = memoryIntents(),
+  list: RoundListPort = { refresh: () => Promise.resolve() },
+) {
   const states: RoundPageState[] = [];
   const page = createRoundPage({
     code: CODE,
     auth,
     api,
     intents,
+    list,
     nicknameMaxCodePoints: 20,
     onChange: (state) => states.push(state),
   });
