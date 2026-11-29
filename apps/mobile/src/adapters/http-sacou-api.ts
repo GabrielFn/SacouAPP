@@ -243,6 +243,8 @@ export function createHttpSacouApi(options: HttpSacouApiOptions): SacouApi {
       executeEmpty((init) =>
         client.POST("/v1/groups/{groupId}/leave", { ...init, ...group(groupId) }),
       ),
+    deleteGroup: (groupId) =>
+      executeEmpty((init) => client.DELETE("/v1/groups/{groupId}", { ...init, ...group(groupId) })),
     reportContent: (groupId, report) =>
       executeEmpty((init) =>
         client.POST("/v1/groups/{groupId}/reports", { ...init, ...group(groupId), body: report }),

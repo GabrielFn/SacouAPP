@@ -6,7 +6,7 @@ import { groupIdOf, queryKeys, type SacouQueryKey } from "./query-keys";
 /** A mutation that went through, as the cache needs to know it (D6). */
 export type MutationEvent =
   | { readonly type: "createGroup" | "acceptInvite" }
-  | { readonly type: "renameGroup" | "leaveGroup"; readonly groupId: string }
+  | { readonly type: "renameGroup" | "leaveGroup" | "deleteGroup"; readonly groupId: string }
   | { readonly type: "createInvite" | "revokeInvite"; readonly groupId: string }
   /** A level was set: the levels are read again (never persisted, ADR 0047). */
   | { readonly type: "memberLevelsChanged"; readonly groupId: string }
@@ -143,6 +143,7 @@ export function cacheEffectsOf(event: MutationEvent): readonly CacheEffect[] {
     case "renameGroup":
       return [invalidate(queryKeys.group(event.groupId)), invalidate(queryKeys.groups())];
     case "leaveGroup":
+    case "deleteGroup":
       return [remove(queryKeys.group(event.groupId)), invalidate(queryKeys.groups())];
     case "profileSaved":
       return [

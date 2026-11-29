@@ -164,6 +164,8 @@ export interface SacouApi {
   ): Promise<ApiResult<Schemas["ChangeMemberTypeResponse"]>>;
   removeMember(member: MemberRef): Promise<ApiResult<null>>;
   leaveGroup(groupId: string): Promise<ApiResult<null>>;
+  /** "Excluir grupo" (E6.10): the admin only (403 for the others); the 404 of a group already gone means the same. */
+  deleteGroup(groupId: string): Promise<ApiResult<null>>;
   /** "Denunciar" (E6.6): a member, or the group with `reportedMemberId: null`; the same report again is the same 204. */
   reportContent(groupId: string, report: ContentReportBody): Promise<ApiResult<null>>;
   /** Admin and co-admin only (403 for the others): never asked for them, never persisted (ADR 0047). */
