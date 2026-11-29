@@ -46,6 +46,22 @@ public sealed class GroupDeletionTests(IntegrationDatabase database) : IAsyncLif
         Assert.Equal(1L, await CountAsync("SELECT count(*) FROM groups.invites WHERE group_id = @group", world.GroupId));
     }
 
+    /// <summary>Door 1: the time and the admin of a deletion are written together, or neither.</summary>
+    [Theory]
+    [InlineData("deleted_at = now()")]
+    [InlineData("deleted_by_member_id = gen_random_uuid()")]
+    public async Task HalfAMark_IsRefusedByTheDatabase(string half)
+    {
+        using var client = api.CreateClient();
+        var world = await GroupWorld.CreateAsync(api, client, GroupName);
+        await using var connection = await MemberRows.OpenAsync(api.ConnectionString);
+
+        var refused = await Assert.ThrowsAsync<PostgresException>(
+            () => ExecuteAsync(connection, $"UPDATE groups.groups SET {half} WHERE id = @id", world.GroupId));
+
+        Assert.Equal(("23514", "ck_groups_deleted"), (refused.SqlState, refused.ConstraintName));
+    }
+
     /// <summary>Criterion 2: the other roles get 403 and the group keeps opening for everyone.</summary>
     [Theory]
     [InlineData(A.CoAdmin)]

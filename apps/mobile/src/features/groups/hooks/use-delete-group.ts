@@ -34,7 +34,7 @@ export function useDeleteGroup(groupId: string, groupName: string, onDeleted: ()
   const client = useQueryClient();
   const [dialog, dispatch] = useReducer(deleteGroupDialogReducer, closedDeleteGroupDialog);
   // Never changed, only kept across renders: a second tap in the same frame joins the first call (single-flight.ts).
-  const [flight] = useState(() => createSingleFlight<void>());
+  const [flight] = useState(() => createSingleFlight<null>());
   const deletion = useMutation(
     deleteGroupMutation({ api: sacouApi, client, store: inviteLinkStore }, groupId, flight, () => {
       dispatch({ type: "closed" });

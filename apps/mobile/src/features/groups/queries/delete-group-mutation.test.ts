@@ -20,7 +20,7 @@ function setup() {
   client.setQueryData(queryKeys.group(GROUP), { name: "Racha" });
   client.setQueryData(queryKeys.groups(), [{ groupId: GROUP, name: "Racha" }]);
   const gone = { count: 0 };
-  const options = deleteGroupMutation({ api: fake.api, client, store }, GROUP, createSingleFlight<void>(), () => {
+  const options = deleteGroupMutation({ api: fake.api, client, store }, GROUP, createSingleFlight<null>(), () => {
     gone.count += 1;
   });
   return { fake, store, client, gone, observer: new MutationObserver(client, options) };

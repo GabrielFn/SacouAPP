@@ -5,7 +5,7 @@ using Sacou.Modules.Groups.Domain.Groups;
 namespace Sacou.Modules.Groups.Infrastructure;
 
 /// <summary>
-/// <c>groups.groups</c>: id, name and creation time. 60 text elements fit in 240 code points, which the
+/// <c>groups.groups</c>: id, name, creation time and the mark of a deletion (E6.10). 60 text elements fit in 240 code points, which the
 /// domain also enforces; the fine rule is the domain's (ADR 0040, D6).
 /// </summary>
 internal sealed class GroupConfiguration : IEntityTypeConfiguration<GroupRow>
