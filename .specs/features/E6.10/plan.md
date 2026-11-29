@@ -1,6 +1,6 @@
 # E6.10 · Excluir grupo
 
-**Approved**: <escrito quando o Gabriel aprovar - AAAA-MM-DD - user: "palavras dele">
+**Approved**: 2026-11-29 - user: "aprovo com as recomendações" (perguntas 258 a 263 seguem as recomendações)
 **Settled mid-build:** none
 **Review:** <escrito quando a revisão for enviada>
 **Fix pass:** <escrito quando a correção for feita>

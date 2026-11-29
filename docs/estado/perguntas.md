@@ -320,7 +320,7 @@ Detalhes nos `plan.md` de `.specs/features/E6.5` a `E6.8`.
 
 255 a 257 (resposta, 27/11/2026, E5.2b, Gabriel: "aprovo", sobre as recomendações apresentadas). 255: incluir `auth.detail` só com o trecho entre colchetes da mensagem do Firebase, pelo padrão fechado do critério 13. 256: reportar `provider-unavailable` quando vem de erro do SDK. 257: a entrega chega ao celular por EAS Update no canal `production`, publicado pelo Gabriel, com o mapa de fontes no mesmo passo.
 
-## 29/11/2026: E6.10 (excluir grupo), perguntas 258 a 263 (abertas, com recomendação; plano em `.specs/features/E6.10/plan.md`)
+## 29/11/2026: E6.10 (excluir grupo), perguntas 258 a 263 (respondidas; plano aprovado: "aprovo com as recomendações"; plano em `.specs/features/E6.10/plan.md`)
 Já respondido no chat (29/11): só o Admin exclui; o grupo "some do app" (exclusão lógica, restaurável pelo suporte, convidados com o nome apagado, partidas contando na cartinha); confirmação digitando o nome do grupo.
 258. Excluir com rodada aberta ou quadra ao vivo. **Recomendação: não bloquear**; rodada e quadra somem com o grupo e voltam na restauração.
 259. Prazo do grupo excluído antes do expurgo. **Recomendação: 60 dias**, expurgo numa tarefa nova.
