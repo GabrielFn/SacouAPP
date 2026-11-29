@@ -37,7 +37,9 @@ internal sealed partial class PostgresGroupStore
                 await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
             }
 
-            return new InviteAttempt(invite, changed);
+            // E6.10: the invite of a group deleted while this waited for the lock is a dead link like any other.
+            var dead = changed.IsFailure && changed.Error == GroupErrors.GroupNotFound;
+            return new InviteAttempt(invite, dead ? Result.Failure<GroupChange>(GroupErrors.InviteInvalid) : changed);
         }
     }
 
