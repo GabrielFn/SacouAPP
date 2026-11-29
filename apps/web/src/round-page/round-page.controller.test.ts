@@ -6,6 +6,7 @@ import type {
   AuthOutcome,
   AuthPort,
   PendingIntentStore,
+  RoundListPort,
   SessionUser,
 } from "./ports";
 import { createRoundPage } from "./round-page.controller";
@@ -112,13 +113,19 @@ function memoryIntents(
   return store;
 }
 
-function setUp(auth: AuthPort, api: ApiPort, intents = memoryIntents()) {
+function setUp(
+  auth: AuthPort,
+  api: ApiPort,
+  intents = memoryIntents(),
+  list: RoundListPort = { refresh: () => Promise.resolve() },
+) {
   const states: RoundPageState[] = [];
   const page = createRoundPage({
     code: CODE,
     auth,
     api,
     intents,
+    list,
     nicknameMaxCodePoints: 20,
     onChange: (state) => states.push(state),
   });
@@ -290,6 +297,52 @@ describe("createRoundPage", () => {
       step: "idle",
       failure: { kind: "dropInWindowClosed", joined: true },
     });
+  });
+
+  it("draws the count and the lists again after an answer the API took, after the button", async () => {
+    const calls: Calls = { log: [] };
+    const seen: RoundPageState["step"][] = [];
+    const list: RoundListPort = {
+      refresh: () => {
+        calls.log.push("list");
+        seen.push(page.state().step);
+        return Promise.resolve();
+      },
+    };
+    const { page } = setUp(
+      fakeAuth(calls, { user: { displayName: null } }),
+      fakeApi(calls),
+      memoryIntents(),
+      list,
+    );
+    await page.start();
+    await page.tapAnswer("going");
+    expect(calls.log).toEqual([
+      "register",
+      "standing:" + CODE,
+      "answer:" + CODE + ":going",
+      "list",
+    ]);
+    expect(seen).toEqual(["idle"]);
+  });
+
+  it("leaves the count and the lists as they were when the API refuses the answer", async () => {
+    const calls: Calls = { log: [] };
+    const list: RoundListPort = {
+      refresh: () => {
+        calls.log.push("list");
+        return Promise.resolve();
+      },
+    };
+    const { page } = setUp(
+      fakeAuth(calls, { user: { displayName: null } }),
+      fakeApi(calls, { answer: { ok: false, failure: { kind: "roundClosed" } } }),
+      memoryIntents(),
+      list,
+    );
+    await page.start();
+    await page.tapAnswer("going");
+    expect(calls.log).not.toContain("list");
   });
 
   it("signs out on request", async () => {

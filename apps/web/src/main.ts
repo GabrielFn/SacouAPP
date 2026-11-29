@@ -5,6 +5,7 @@ import { createFirebaseAuth } from "./adapters/firebase-auth";
 import { createSessionIntentStore } from "./adapters/session-intent-store";
 import { readPageConfig } from "./config/page-config";
 import { ELEMENT_IDS, findPageElements, type PageNodes } from "./dom/page-elements";
+import { createRoundList } from "./dom/round-list";
 import { renderRoundPage, type RoundViewEnvironment } from "./dom/round-view";
 import { listenToSheet } from "./dom/sheet-listeners";
 import { isEmbeddedBrowser } from "./round-page/browser";
@@ -62,6 +63,12 @@ function boot(): void {
       idToken: () => auth.idToken(),
     }),
     intents: createSessionIntentStore(sessionStorage),
+    list: createRoundList({
+      fetch: (input, init) => fetch(input, init),
+      url: location.pathname,
+      page: document,
+      parse: (html) => new DOMParser().parseFromString(html, "text/html"),
+    }),
     nicknameMaxCodePoints: config.nicknameMaxCodePoints,
     onChange: (state) => {
       renderRoundPage(nodes, state, environment);
