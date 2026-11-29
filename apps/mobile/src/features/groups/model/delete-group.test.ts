@@ -59,11 +59,15 @@ describe("who sees Excluir grupo (criterion 12)", () => {
 
 describe("the texts of a failed deletion", () => {
   test("the 403 has its own text (criterion 17)", () => {
-    expect(deleteGroupErrorText(problem(403, "groups.forbidden"))).toBe(strings.deleteGroup.forbidden);
+    expect(deleteGroupErrorText(problem(403, "groups.forbidden"))).toBe(
+      strings.deleteGroup.forbidden,
+    );
   });
 
   test("without a network, the text the app already uses (criterion 18)", () => {
-    expect(deleteGroupErrorText(new ApiFailure({ kind: "offline" }))).toBe(apiErrorKindTexts.offline);
+    expect(deleteGroupErrorText(new ApiFailure({ kind: "offline" }))).toBe(
+      apiErrorKindTexts.offline,
+    );
   });
 
   test("only the 404 of the group means it is already gone (criterion 16)", () => {

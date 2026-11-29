@@ -29,7 +29,11 @@ export interface DeleteGroupModel {
  * The dialog's fields live in the reducer, the call's status in the mutation (frontend.md, rules 1 and 4). After the
  * deletion `onDeleted` runs (the screen goes to the list of groups); the dialog closes with it.
  */
-export function useDeleteGroup(groupId: string, groupName: string, onDeleted: () => void): DeleteGroupModel {
+export function useDeleteGroup(
+  groupId: string,
+  groupName: string,
+  onDeleted: () => void,
+): DeleteGroupModel {
   const { sacouApi, inviteLinkStore } = useServices();
   const client = useQueryClient();
   const [dialog, dispatch] = useReducer(deleteGroupDialogReducer, closedDeleteGroupDialog);

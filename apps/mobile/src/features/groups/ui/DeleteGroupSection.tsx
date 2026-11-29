@@ -80,7 +80,12 @@ export interface DeleteGroupSectionProps {
 }
 
 /** The end of screen 18 for the admin: the line and, while it is open, the dialog. Nothing for the other roles. */
-export function DeleteGroupSection({ groupId, groupName, role, onDeleted }: DeleteGroupSectionProps) {
+export function DeleteGroupSection({
+  groupId,
+  groupName,
+  role,
+  onDeleted,
+}: DeleteGroupSectionProps) {
   const deletion = useDeleteGroup(groupId, groupName, onDeleted);
   if (!canDeleteGroup(role)) return null;
   return (

@@ -3,8 +3,7 @@
  * failed is the mutation's status, never a field here (frontend.md, rule 1).
  */
 export type DeleteGroupDialogState =
-  | { readonly kind: "closed" }
-  | { readonly kind: "open"; readonly typed: string };
+  { readonly kind: "closed" } | { readonly kind: "open"; readonly typed: string };
 
 export type DeleteGroupDialogAction =
   | { readonly type: "opened" }

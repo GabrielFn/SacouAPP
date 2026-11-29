@@ -20,9 +20,14 @@ function setup() {
   client.setQueryData(queryKeys.group(GROUP), { name: "Racha" });
   client.setQueryData(queryKeys.groups(), [{ groupId: GROUP, name: "Racha" }]);
   const gone = { count: 0 };
-  const options = deleteGroupMutation({ api: fake.api, client, store }, GROUP, createSingleFlight<null>(), () => {
-    gone.count += 1;
-  });
+  const options = deleteGroupMutation(
+    { api: fake.api, client, store },
+    GROUP,
+    createSingleFlight<null>(),
+    () => {
+      gone.count += 1;
+    },
+  );
   return { fake, store, client, gone, observer: new MutationObserver(client, options) };
 }
 
@@ -34,18 +39,23 @@ describe("Excluir grupo (E6.10)", () => {
   test.each([
     ["a 204", apiOk(null)],
     ["the 404 of a group already gone", apiErr(problem(404, "groups.group-not-found"))],
-  ])("after %s the group leaves the cache, the list is read again and the screen goes away", async (_, answer) => {
-    const { fake, store, client, gone, observer } = setup();
-    fake.respond("deleteGroup", answer);
+  ])(
+    "after %s the group leaves the cache, the list is read again and the screen goes away",
+    async (_, answer) => {
+      const { fake, store, client, gone, observer } = setup();
+      fake.respond("deleteGroup", answer);
 
-    await observer.mutate();
+      await observer.mutate();
 
-    expect(fake.calls().map((call) => [call.operation, call.args])).toEqual([["deleteGroup", [GROUP]]]);
-    expect(client.getQueryData(queryKeys.group(GROUP))).toBeUndefined();
-    expect(client.getQueryState(queryKeys.groups())?.isInvalidated).toBe(true);
-    expect(store.snapshot()[GROUP]).toBeUndefined();
-    expect(gone.count).toBe(1);
-  });
+      expect(fake.calls().map((call) => [call.operation, call.args])).toEqual([
+        ["deleteGroup", [GROUP]],
+      ]);
+      expect(client.getQueryData(queryKeys.group(GROUP))).toBeUndefined();
+      expect(client.getQueryState(queryKeys.groups())?.isInvalidated).toBe(true);
+      expect(store.snapshot()[GROUP]).toBeUndefined();
+      expect(gone.count).toBe(1);
+    },
+  );
 
   test.each([
     ["a 403", apiErr(problem(403, "groups.forbidden"))],
