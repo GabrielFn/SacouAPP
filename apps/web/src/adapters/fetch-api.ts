@@ -73,8 +73,9 @@ export function createFetchApi(options: FetchApiOptions): ApiPort {
     return profile.ok ? { ok: true, value: { hasProfile: true } } : refusal(profile);
   }
 
+  /** The API wants every field; `otherPositions` is a list, never null (`identity.profile-invalid`). */
   async function saveNickname(nickname: string): Promise<ApiOutcome<null>> {
-    const body = { nickname, primaryPosition: null, otherPositions: null, suggestedLevel: null };
+    const body = { nickname, primaryPosition: null, otherPositions: [], suggestedLevel: null };
     return send("PUT", "/v1/me/profile", body);
   }
 

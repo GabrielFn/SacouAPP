@@ -108,7 +108,7 @@ describe("createFetchApi", () => {
     expect(JSON.parse(sent[0]?.init.body as string)).toEqual({
       nickname: "Aninha",
       primaryPosition: null,
-      otherPositions: null,
+      otherPositions: [],
       suggestedLevel: null,
     });
   });
