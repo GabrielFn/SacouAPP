@@ -54,4 +54,8 @@ public static class MatchesModule
     /// <summary>Applies the Matches migrations. The API calls it after the Sessions ones.</summary>
     public static Task MigrateAsync(IServiceProvider services, CancellationToken cancellationToken = default) =>
         MatchesDatabase.MigrateAsync(services, cancellationToken);
+
+    /// <summary>Whether the Matches migrations applied are exactly this build's (E6.9): never migrates.</summary>
+    public static Task<bool> MigrationsMatchAsync(IServiceProvider services, CancellationToken cancellationToken = default) =>
+        MatchesDatabase.MigrationsMatchAsync(services, cancellationToken);
 }

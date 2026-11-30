@@ -41,4 +41,16 @@ internal static class GroupsDatabase
             await database.Database.MigrateAsync(cancellationToken).ConfigureAwait(false);
         }
     }
+
+    /// <summary>Whether the migrations applied are exactly this build's, none missing and none unknown (E6.9): reads only.</summary>
+    public static async Task<bool> MigrationsMatchAsync(IServiceProvider services, CancellationToken cancellationToken)
+    {
+        var scope = services.CreateAsyncScope();
+        await using (scope.ConfigureAwait(false))
+        {
+            var database = scope.ServiceProvider.GetRequiredService<GroupsDbContext>().Database;
+            var applied = await database.GetAppliedMigrationsAsync(cancellationToken).ConfigureAwait(false);
+            return applied.ToHashSet(StringComparer.Ordinal).SetEquals(database.GetMigrations());
+        }
+    }
 }

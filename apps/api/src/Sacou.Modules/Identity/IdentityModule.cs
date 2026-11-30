@@ -76,6 +76,10 @@ public static class IdentityModule
     public static Task MigrateAsync(IServiceProvider services, CancellationToken cancellationToken = default) =>
         IdentityDatabase.MigrateAsync(services, cancellationToken);
 
+    /// <summary>Whether the Identity migrations applied are exactly this build's (E6.9): never migrates.</summary>
+    public static Task<bool> MigrationsMatchAsync(IServiceProvider services, CancellationToken cancellationToken = default) =>
+        IdentityDatabase.MigrationsMatchAsync(services, cancellationToken);
+
     /// <summary>
     /// Whether the API's database has the Identity schema (E6.3, criterion 16): the reapply runs only on a restored
     /// backup, so an empty or wrong database is refused before any migration creates the schema from nothing.
@@ -120,6 +124,21 @@ public static class IdentityModule
         {
             return await scope.ServiceProvider.GetRequiredService<DeleteAccountByOperatorHandler>()
                 .HandleAsync(uid, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// The <c>--dry-run</c> of <see cref="DeleteAccountAsync"/> (E6.9, criterion 11): finds the account and counts the
+    /// groups that would get a new admin, writing nothing.
+    /// </summary>
+    public static async Task<Result<OperatorAccountDeletion>> PreviewAccountDeletionAsync(
+        IServiceProvider services, string uid, CancellationToken cancellationToken = default)
+    {
+        var scope = services.CreateAsyncScope();
+        await using (scope.ConfigureAwait(false))
+        {
+            return await scope.ServiceProvider.GetRequiredService<DeleteAccountByOperatorHandler>()
+                .PreviewAsync(uid, cancellationToken).ConfigureAwait(false);
         }
     }
 }

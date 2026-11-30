@@ -105,4 +105,8 @@ public static class SessionsModule
     /// <summary>Applies the Sessions migrations. The API calls it after the Groups ones.</summary>
     public static Task MigrateAsync(IServiceProvider services, CancellationToken cancellationToken = default) =>
         SessionsDatabase.MigrateAsync(services, cancellationToken);
+
+    /// <summary>Whether the Sessions migrations applied are exactly this build's (E6.9): never migrates.</summary>
+    public static Task<bool> MigrationsMatchAsync(IServiceProvider services, CancellationToken cancellationToken = default) =>
+        SessionsDatabase.MigrationsMatchAsync(services, cancellationToken);
 }

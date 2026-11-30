@@ -55,7 +55,7 @@ public sealed class OperationCommandProcessTests
     /// In Production with no other setting (a <c>docker run</c> outside Cloud Run): the options checked on start never run.
     /// </summary>
     [Theory]
-    [InlineData("Development", new[] { "delete-account" }, @"^delete-account: usage: .*: missing --uid$")]
+    [InlineData("Development", new[] { "delete-account" }, @"^delete-account: usage: .*: missing --uid \(or SACOU_DELETE_UID\)$")]
     [InlineData("Development", new[] { "delete-account", "--uid", "uid-secreto-1", "uid-secreto-2" }, @"^delete-account: usage: .*: unknown argument$")]
     [InlineData("Production", new[] { "delete-account", "--uid", "uid-secreto-1" }, @"^delete-account: usage: .*: missing SACOU_DATABASE_URL$")]
     public async Task DeleteAccount_IsAUsageError_BeforeAnyConnection(string environment, string[] arguments, string expectedLine)
@@ -74,6 +74,32 @@ public sealed class OperationCommandProcessTests
 
         AssertOneLine(DeleteAccountCommand.UsageError, expectedLine, code, stdout, stderr);
         Assert.DoesNotContain("uid-secreto", stdout + stderr, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// E6.9, security review of part 1: the UID in SACOU_DELETE_UID, out of the argv, and a database that does not answer
+    /// is a failure to run again (5), never an unhandled exception; the UID shows nowhere. EF's own error log of the
+    /// connection still goes to the console, before the command's line, which is the last one.
+    /// </summary>
+    [Fact]
+    public async Task DeleteAccount_UidFromTheEnvironment_UnreachableDatabase_IsAFailureToRunAgain()
+    {
+        using var held = new TcpListener(IPAddress.Loopback, 0);
+        held.Start();
+        var port = ((IPEndPoint)held.LocalEndpoint).Port;
+        var overrides = new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            ["ASPNETCORE_ENVIRONMENT"] = "Development",
+            [DeleteAccountCommand.UidVariable] = "uid-secreto-env",
+        };
+
+        var (code, stdout, stderr) = await RunAsync(port, UnreachableSource, overrides, DeleteAccountCommand.Name, "--dry-run");
+
+        Assert.True(code == DeleteAccountCommand.Failed, $"exit {code}: {stderr}");
+        var lines = stdout.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        Assert.Equal("delete-account: failed (database-unavailable); run again", lines[^1]);
+        Assert.DoesNotContain("uid-secreto", stdout + stderr, StringComparison.Ordinal);
+        Assert.DoesNotContain("listening", stdout + stderr, StringComparison.OrdinalIgnoreCase);
     }
 
     private static void AssertOneLine(int expectedCode, string expectedLine, int code, string stdout, string stderr)

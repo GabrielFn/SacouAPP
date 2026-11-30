@@ -62,4 +62,8 @@ public static class StatsModule
     /// <summary>Applies the Stats migrations. The API calls it after the Matches ones.</summary>
     public static Task MigrateAsync(IServiceProvider services, CancellationToken cancellationToken = default) =>
         StatsDatabase.MigrateAsync(services, cancellationToken);
+
+    /// <summary>Whether the Stats migrations applied are exactly this build's (E6.9): never migrates.</summary>
+    public static Task<bool> MigrationsMatchAsync(IServiceProvider services, CancellationToken cancellationToken = default) =>
+        StatsDatabase.MigrationsMatchAsync(services, cancellationToken);
 }

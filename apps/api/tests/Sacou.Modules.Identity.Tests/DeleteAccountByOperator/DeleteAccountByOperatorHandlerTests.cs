@@ -109,6 +109,62 @@ public sealed class DeleteAccountByOperatorHandlerTests
         Assert.Empty(users.Subjects);
     }
 
+    /// <summary>Criterion 11: the preview counts the last-admin groups and asks no module to erase; the account stays.</summary>
+    [Fact]
+    public async Task Preview_CountsTheLastAdminGroups_AndWritesNothing()
+    {
+        await RegisterAsync();
+        var erasure = new ScriptedErasure();
+
+        var preview = await Handler(erasure, new ScriptedBlockers([Guid.CreateVersion7(), Guid.CreateVersion7()]))
+            .PreviewAsync(Uid, TestContext.Current.CancellationToken);
+
+        Assert.Equal(OperatorAccountDeletionOutcome.Previewed, preview.Value.Outcome);
+        Assert.Equal(2, preview.Value.GroupsWithNewAdmin);
+        Assert.Empty(erasure.Calls);
+        Assert.Equal([Uid], users.Subjects);
+        Assert.Empty(users.DeletedSubjects);
+    }
+
+    /// <summary>Criterion 11: a preview of a login with no account is the same "no account" or "already erased".</summary>
+    [Fact]
+    public async Task Preview_WithoutAccount_IsNoAccount_ThenAlreadyErased()
+    {
+        var none = await Handler(new ScriptedErasure()).PreviewAsync(Uid, TestContext.Current.CancellationToken);
+        await RegisterAsync();
+        await HandleAsync(new ScriptedErasure());
+        var gone = await Handler(new ScriptedErasure()).PreviewAsync(Uid, TestContext.Current.CancellationToken);
+
+        Assert.Equal(OperatorAccountDeletionOutcome.NoAccount, none.Value.Outcome);
+        Assert.Equal(OperatorAccountDeletionOutcome.AlreadyErased, gone.Value.Outcome);
+    }
+
+    /// <summary>Security review of part 1: a failure of the blockers' read, before any write, is a failure to run again too.</summary>
+    [Fact]
+    public async Task FailureBeforeTheErasure_IsInterrupted()
+    {
+        await RegisterAsync();
+        var erasure = new ScriptedErasure();
+
+        var failed = await Handler(erasure, new FailingBlockers()).HandleAsync(Uid, TestContext.Current.CancellationToken);
+
+        Assert.Equal(OperatorAccountDeletionCodes.Interrupted, failed.Error.Code);
+        Assert.Empty(erasure.Calls);
+        Assert.Equal([Uid], users.Subjects);
+    }
+
+    [Fact]
+    public async Task StoppedRun_IsInterrupted()
+    {
+        await RegisterAsync();
+        using var stop = new CancellationTokenSource();
+        await stop.CancelAsync();
+
+        var failed = await Handler(new ScriptedErasure(), new FailingBlockers(cancel: true)).HandleAsync(Uid, stop.Token);
+
+        Assert.Equal(OperatorAccountDeletionCodes.Interrupted, failed.Error.Code);
+    }
+
     private async Task<UserId> RegisterAsync()
     {
         var user = User.Create(AuthSubject.Create(Uid).Value, Now);
@@ -117,9 +173,22 @@ public sealed class DeleteAccountByOperatorHandlerTests
     }
 
     private Task<Result<OperatorAccountDeletion>> HandleAsync(ScriptedErasure erasure, string uid = Uid, ScriptedBlockers? blockers = null) =>
-        new DeleteAccountByOperatorHandler(
-            users, users, [erasure], [blockers ?? new ScriptedBlockers([])], new FixedTimeProvider(Now), NullLogger<DeleteAccountByOperatorHandler>.Instance)
-            .HandleAsync(uid, TestContext.Current.CancellationToken);
+        Handler(erasure, blockers).HandleAsync(uid, TestContext.Current.CancellationToken);
+
+    private DeleteAccountByOperatorHandler Handler(ScriptedErasure erasure, IAccountDeletionBlockers? blockers = null) => new(
+        users, users, [erasure], [blockers ?? new ScriptedBlockers([])], new FixedTimeProvider(Now), NullLogger<DeleteAccountByOperatorHandler>.Instance);
+
+    /// <summary>A read of the blockers that fails as a lost connection, wrapped by the execution strategy; or that sees the run stopped.</summary>
+    private sealed class FailingBlockers(bool cancel = false) : IAccountDeletionBlockers
+    {
+        public Task<IReadOnlyList<DeletionBlocker>> FindAsync(Guid userId, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return cancel
+                ? Task.FromResult<IReadOnlyList<DeletionBlocker>>([])
+                : throw new InvalidOperationException("transient", new FakeDbException());
+        }
+    }
 
     private sealed class ScriptedErasure(IReadOnlyList<Guid>? withoutAdmin = null, bool fails = false) : IAccountErasure
     {

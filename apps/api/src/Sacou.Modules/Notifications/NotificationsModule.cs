@@ -87,4 +87,8 @@ public static class NotificationsModule
     /// <summary>Applies the Notifications migrations. The API calls it after the Matches ones.</summary>
     public static Task MigrateAsync(IServiceProvider services, CancellationToken cancellationToken = default) =>
         NotificationsDatabase.MigrateAsync(services, cancellationToken);
+
+    /// <summary>Whether the Notifications migrations applied are exactly this build's (E6.9): never migrates.</summary>
+    public static Task<bool> MigrationsMatchAsync(IServiceProvider services, CancellationToken cancellationToken = default) =>
+        NotificationsDatabase.MigrationsMatchAsync(services, cancellationToken);
 }

@@ -115,4 +115,8 @@ public static class GroupsModule
     /// <summary>Applies the Groups migrations. The API calls it after the Identity ones.</summary>
     public static Task MigrateAsync(IServiceProvider services, CancellationToken cancellationToken = default) =>
         GroupsDatabase.MigrateAsync(services, cancellationToken);
+
+    /// <summary>Whether the Groups migrations applied are exactly this build's (E6.9): never migrates.</summary>
+    public static Task<bool> MigrationsMatchAsync(IServiceProvider services, CancellationToken cancellationToken = default) =>
+        GroupsDatabase.MigrationsMatchAsync(services, cancellationToken);
 }
