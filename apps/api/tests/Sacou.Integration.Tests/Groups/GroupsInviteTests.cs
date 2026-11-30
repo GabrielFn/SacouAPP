@@ -73,7 +73,8 @@ public sealed class GroupsInviteTests(IntegrationDatabase database) : IAsyncLife
         var outsider = await JsonAsync(world, A.NonMember, HttpMethod.Post, GroupWorld.PreviewPath, body, HttpStatusCode.OK);
         var member = await JsonAsync(world, A.Player, HttpMethod.Post, GroupWorld.PreviewPath, body, HttpStatusCode.OK);
 
-        Assert.Equal(["activeMembers", "alreadyMember", "groupName"], [.. outsider.Select(field => field.Key).Order(StringComparer.Ordinal)]);
+        Assert.Equal(["activeMembers", "alreadyMember", "groupName", "memberType"], [.. outsider.Select(field => field.Key).Order(StringComparer.Ordinal)]);
+        Assert.Equal("dropIn", outsider["memberType"]!.GetValue<string>());
         Assert.Equal(("Racha da prévia", 4, false), (outsider["groupName"]!.GetValue<string>(), outsider["activeMembers"]!.GetValue<int>(), outsider["alreadyMember"]!.GetValue<bool>()));
         Assert.True(member["alreadyMember"]!.GetValue<bool>());
     }
