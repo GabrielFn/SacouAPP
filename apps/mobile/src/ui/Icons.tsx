@@ -266,13 +266,9 @@ export function RulesIcon({ color }: IconProps) {
 
 /** A scale, before the draw notes to check: what they are for is balancing the teams (E6.12, criterion 64). */
 export function BalanceIcon({ color }: IconProps) {
-  const { colors, tokens } = useTheme();
+  const { tokens } = useTheme();
   return (
-    <StrokeIcon
-      color={color ?? colors.text}
-      size={tokens.sizes.chevronIcon}
-      strokeWidth={HEADER_STROKE_WIDTH}
-    >
+    <StrokeIcon color={color} size={tokens.sizes.chevronIcon} strokeWidth={HEADER_STROKE_WIDTH}>
       <Path d="M12 4v16M8 20h8M5 7h14" />
       <Path d="M5 7l-3 6a3 3 0 0 0 6 0L5 7zM19 7l-3 6a3 3 0 0 0 6 0l-3-6z" />
     </StrokeIcon>
