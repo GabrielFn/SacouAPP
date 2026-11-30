@@ -16,7 +16,7 @@ export const apiErrorTexts: Readonly<Record<ApiErrorCode, string>> = {
   "groups.group-not-found": "Esse grupo não existe ou você não faz mais parte dele.",
   "groups.invite-invalid": "Esse convite não vale mais. Peça um link novo a quem organiza o grupo.",
   "groups.invite-limit":
-    "O grupo já tem o máximo de convites ativos. Revogue um antes de criar outro.",
+    "O grupo já tem o máximo de convites ativos. Desative um antes de criar outro.",
   "groups.invite-not-found": "Esse convite não existe mais.",
   "groups.last-admin": "O grupo precisa de pelo menos um admin. Promova outra pessoa antes.",
   "groups.guest-invalid": "Confira a posição de quem não tem conta e tente de novo.",

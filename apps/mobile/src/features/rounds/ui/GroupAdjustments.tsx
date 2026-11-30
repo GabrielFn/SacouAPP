@@ -163,7 +163,7 @@ function RenameSheet({ model }: RenameSheetProps) {
       />
       <Button
         label={rename.save}
-        disabled={!model.canSave && !(open && state.saving)}
+        disabled={!model.canSave}
         busy={open && state.saving}
         onPress={model.save}
       />

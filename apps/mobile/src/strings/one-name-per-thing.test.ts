@@ -1,11 +1,10 @@
+/// <reference types="vite/client" />
+import { readdirSync } from "node:fs";
+
 import { describe, expect, test } from "vitest";
 
-import { apiErrorKindTexts, apiErrorTexts, offlineTexts } from "./api-errors.pt-BR";
-import { appUpdateStrings } from "./app-update.pt-BR";
-import { courtEndStrings } from "./court-end.pt-BR";
-import { courtTakeoverStrings } from "./court-takeover.pt-BR";
+import { apiErrorTexts } from "./api-errors.pt-BR";
 import { strings } from "./pt-BR";
-import { copyListStrings, roundWhenStrings } from "./rounds-when.pt-BR";
 
 /**
  * One name for each thing (E6.12, S6, criterion 36; the glossary in `docs/dominio/glossario.md`): "convite",
@@ -26,17 +25,14 @@ function leavesOf(value: unknown, path: string): readonly Leaf[] {
   );
 }
 
-const ALL_TEXTS: readonly Leaf[] = [
-  ...leavesOf(strings, ""),
-  ...leavesOf(apiErrorTexts, "apiErrors"),
-  ...leavesOf(apiErrorKindTexts, "apiErrorKinds"),
-  ...leavesOf(offlineTexts, "offline"),
-  ...leavesOf(appUpdateStrings, "appUpdate"),
-  ...leavesOf(courtEndStrings, "courtEnd"),
-  ...leavesOf(courtTakeoverStrings, "courtTakeover"),
-  ...leavesOf(roundWhenStrings, "roundWhen"),
-  ...leavesOf(copyListStrings, "copyList"),
-];
+const TEXT_FILE = /.pt-BR.ts$/;
+const textFiles = readdirSync(__dirname).filter((file) => TEXT_FILE.test(file));
+const modules = import.meta.glob<Record<string, unknown>>("./*.pt-BR.ts", { eager: true });
+
+/** Every export of every `*.pt-BR.ts` file of the folder, by the name of the export. */
+const ALL_TEXTS: readonly Leaf[] = Object.values(modules).flatMap((module) =>
+  Object.entries(module).flatMap(([name, value]) => leavesOf(value, name)),
+);
 
 /** The closed list of the texts of the invite of the group: screen 19d, the group screen, 19 and its errors. */
 const GROUP_INVITE_KEYS: readonly RegExp[] = [
@@ -51,8 +47,16 @@ const GROUP_INVITE_KEYS: readonly RegExp[] = [
 const INVITE_WORD = /convid|convit/i;
 const NO_ACCOUNT_PLAYER = /jogador(es)? sem conta/i;
 
+/** `membersStrings.x` and `strings.members.x` are the same text: `members.x`; `apiErrorTexts.x` is `apiErrors.x`. */
+function logicalPath(path: string): string {
+  return path
+    .replace(/^strings\./, "")
+    .replace(/^apiErrorTexts\./, "apiErrors.")
+    .replace(/^(\w+)Strings\./, "$1.");
+}
+
 function isGroupInviteKey(path: string): boolean {
-  return GROUP_INVITE_KEYS.some((key) => key.test(path));
+  return GROUP_INVITE_KEYS.some((key) => key.test(logicalPath(path)));
 }
 
 /** The texts that break the rule, by path. */
@@ -68,10 +72,15 @@ function misnamedTexts(leaves: readonly Leaf[]): readonly string[] {
 
 describe("one name for each thing in the app (criterion 36)", () => {
   test("the walk reaches the texts it guards", () => {
-    const paths = ALL_TEXTS.map((leaf) => leaf.path);
+    const paths = ALL_TEXTS.map((leaf) => logicalPath(leaf.path));
     expect(paths).toContain("members.inviteToGroup");
     expect(paths).toContain("rounds.guest.open");
     expect(paths).toContain("apiErrors.groups.role-needs-account");
+  });
+
+  test("every *.pt-BR.ts file of the folder was read", () => {
+    expect(textFiles.length).toBeGreaterThan(0);
+    expect(Object.keys(modules)).toHaveLength(textFiles.length);
   });
 
   test("no text says convite or convidar outside the invite of the group", () => {
