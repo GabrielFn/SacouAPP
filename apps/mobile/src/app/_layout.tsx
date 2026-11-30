@@ -59,6 +59,7 @@ import { quietKnownDevWarnings } from "../adapters/react-native-dev-warnings";
 import { createStoredPushPromptMemory } from "../adapters/stored-push-prompt-memory";
 import { createStoredTourMemory } from "../adapters/stored-tour-memory";
 import { reactNativeBackPress } from "../adapters/react-native-back-press";
+import { reactNativeScreenReaderFocus } from "../adapters/react-native-screen-reader-focus";
 import { TourProvider } from "../features/tour/ui/TourProvider";
 import { usePushSession } from "../features/notifications/hooks/use-push-session";
 import { PushPromptHost } from "../features/notifications/ui/PushPromptHost";
@@ -192,6 +193,7 @@ const realServices: Services = {
   pushPromptMemory: createStoredPushPromptMemory(cacheStore),
   tourMemory: createStoredTourMemory(cacheStore),
   backPress: reactNativeBackPress,
+  screenReaderFocus: reactNativeScreenReaderFocus,
   errorReporter,
 };
 

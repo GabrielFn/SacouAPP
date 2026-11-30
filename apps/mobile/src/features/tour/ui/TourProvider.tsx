@@ -10,10 +10,15 @@ import {
 import { useWindowDimensions, View } from "react-native";
 
 import { useServices } from "../../../services/services-context";
-import { applyTourAction } from "../model/apply-tour-action";
-import { initialTourState, tourReducer, type TourAction } from "../model/tour.reducer";
+import { sameRecord } from "../model/apply-tour-action";
+import { initialTourState, toRecord, tourReducer } from "../model/tour.reducer";
 import { currentStep } from "../model/tour.selectors";
-import { TOUR_LENGTH, type TargetRect, type TourStepId } from "../model/tour-steps";
+import {
+  TOUR_LENGTH,
+  type TargetRect,
+  type TourRecord,
+  type TourStepId,
+} from "../model/tour-steps";
 import { TourContext, type TourContextValue } from "./tour-context";
 import { TourOverlay } from "./TourOverlay";
 
@@ -31,23 +36,25 @@ export function TourProvider({ children }: TourProviderProps) {
   const [keyboardOpen, setKeyboardOpen] = useState(() => keyboard.isVisible());
   const [scrollSettled, setScrollSettled] = useState(0);
   const window = useWindowDimensions();
-  const [state, rawDispatch] = useReducer(tourReducer, initialTourState);
-  // The same actions run through the pure reducer here, so the write sees the state they produce.
-  const latest = useRef(state);
+  const [state, dispatch] = useReducer(tourReducer, initialTourState);
 
-  const dispatch = useCallback(
-    (action: TourAction) => {
-      latest.current = applyTourAction(tourMemory, latest.current, action);
-      rawDispatch(action);
-    },
-    [tourMemory],
-  );
+  // The write follows the reducer: when the record it holds changes, the phone is told. The first record
+  // (what was just read) is not written back; a write that fails is dropped, memory stays ahead (criterion 6).
+  const record = useMemo(() => toRecord(state), [state]);
+  const written = useRef<TourRecord | null>(null);
+  useEffect(() => {
+    const before = written.current;
+    written.current = record;
+    if (before !== null && record !== null && !sameRecord(before, record)) {
+      tourMemory.save(record).catch(() => undefined);
+    }
+  }, [record, tourMemory]);
 
   useEffect(() => {
     const alive = { value: true };
     tourMemory.load().then(
-      (record) => {
-        if (alive.value) dispatch({ type: "loaded", record });
+      (stored) => {
+        if (alive.value) dispatch({ type: "loaded", record: stored });
       },
       () => {
         if (alive.value) dispatch({ type: "loadFailed" });
@@ -56,7 +63,7 @@ export function TourProvider({ children }: TourProviderProps) {
     return () => {
       alive.value = false;
     };
-  }, [tourMemory, dispatch]);
+  }, [tourMemory]);
 
   const current = useMemo(
     () => currentStep(state, { window, keyboardOpen }),
