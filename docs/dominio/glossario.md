@@ -111,8 +111,9 @@ Um nome para cada coisa em todo texto do app e das páginas (E6.12, critério 57
 
 | Coisa | Nome na interface | Nunca chamar de | Onde aparece |
 | --- | --- | --- | --- |
-| Link `/c` e QR que põem a pessoa no **grupo** | **convite do grupo**; o verbo é "convidar" | "link da rodada", "lista" | 19d, tela do grupo, 19, página `/c` |
-| Link `/r` que põe a pessoa na **lista de uma rodada** | **link da rodada** | "convite" | 06, "Nova rodada", página `/r` |
+| Link `/c` e QR que põem a pessoa no **grupo** | **convite do grupo**; o verbo é "convidar" | "link da rodada", "lista" | 19d, tela do grupo, 19, página `/c` (rótulo "Convite do grupo" ao lado de "Sacou") |
+| Tirar um convite de uso | **desativar** ("Desativar", "Desativar este link?", "Links valendo (N)") | "revogar" (o teste `one-name-per-thing` reprova qualquer texto com "revog") | 19d |
+| Link `/r` que põe a pessoa na **lista de uma rodada** | **link da rodada** | "convite" | 06, "Nova rodada", página `/r` (rótulo "Lista da rodada" ao lado de "Sacou", com o link válido, inválido ou da rodada cancelada; nunca "Convite do grupo") |
 | Quem vai a uma rodada | **lista da rodada** (confirmados, espera); o admin **põe alguém na lista** | "membros"; "adicionar quem confirmou no WhatsApp" | 06, 26, 21, página `/r` |
 | Pessoa do grupo | **membro** | "jogador" como sinônimo de membro | tela do grupo, 19 |
 | Admin, Co-admin, Placar, Jogador | **papel** | "tipo" | 19, 19c |
