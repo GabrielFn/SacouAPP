@@ -3,7 +3,12 @@ import { describe, expect, it } from "vitest";
 import { initialInvitePageState, invitePageReducer } from "./invite-page.reducer";
 import type { InvitePageState, InvitePreview } from "./invite-page.types";
 
-const PREVIEW: InvitePreview = { groupName: "Racha", activeMembers: 3, alreadyMember: false };
+const PREVIEW: InvitePreview = {
+  groupName: "Racha",
+  activeMembers: 3,
+  alreadyMember: false,
+  memberType: "regular",
+};
 const previewing: InvitePageState = { step: "previewing" };
 const shown: InvitePageState = { step: "preview", preview: PREVIEW, failure: null };
 

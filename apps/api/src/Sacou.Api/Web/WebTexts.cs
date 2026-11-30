@@ -9,7 +9,8 @@ namespace Sacou.Api.Web;
 internal static class WebTexts
 {
     public const string Brand = "Sacou";
-    public const string BrandTag = "Convite do grupo";
+    public const string InviteBrandTag = "Convite do grupo";
+    public const string RoundBrandTag = "Lista da rodada";
     public const string Confirmed = "confirmados";
     public const string Regulars = "Mensalistas";
     public const string DropIns = "Avulsos";
