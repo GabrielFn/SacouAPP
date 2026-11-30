@@ -188,6 +188,10 @@ internal sealed partial class PostgresGroupStore(GroupsDbContext database) : IGr
 
         WriteGuests(before, change);
         database.MemberLevels.AddRange(change.NewLevels.Select(RowMapping.ToRow));
+        if (change.Deletion is { } deletion)
+        {
+            database.Groups.Update(RowMapping.ToRow(before, deletion));
+        }
     }
 
     /// <summary>
@@ -212,16 +216,21 @@ internal sealed partial class PostgresGroupStore(GroupsDbContext database) : IGr
         }
     }
 
-    /// <summary>The group row is locked first, always: the lock order of ADR 0040, D7 (group before person).</summary>
-    private async Task<Group?> LockAndLoadAsync(GroupId group, CancellationToken cancellationToken)
-    {
-        if (!await GroupRowLock.TryLockAsync(database, group, cancellationToken).ConfigureAwait(false))
-        {
-            return null;
-        }
+    /// <summary>The group row is locked first, always: the lock order of ADR 0040, D7 (group before person). A deleted group is missing.</summary>
+    private async Task<Group?> LockAndLoadAsync(GroupId group, CancellationToken cancellationToken) =>
+        await GroupRowLock.TryLockAsync(database, group, cancellationToken).ConfigureAwait(false)
+            ? await LoadLockedAsync(group, cancellationToken).ConfigureAwait(false)
+            : null;
 
-        var row = await database.Groups.AsNoTracking().SingleAsync(row => row.Id == group.Value, cancellationToken).ConfigureAwait(false);
-        var members = await database.Members.AsNoTracking()
+    /// <summary>
+    /// The aggregate of a group this transaction locked. It ignores the filter of deleted groups (door 3 of E6.10): the
+    /// plain lock never takes a deleted one, and the account deletion locks deleted ones on purpose.
+    /// </summary>
+    private async Task<Group> LoadLockedAsync(GroupId group, CancellationToken cancellationToken)
+    {
+        var row = await database.Groups.AsNoTracking().IgnoreQueryFilters()
+            .SingleAsync(row => row.Id == group.Value, cancellationToken).ConfigureAwait(false);
+        var members = await database.Members.AsNoTracking().IgnoreQueryFilters()
             .Where(member => member.GroupId == group.Value)
             .OrderBy(member => member.JoinedAt).ThenBy(member => member.Id)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
@@ -237,6 +246,7 @@ internal sealed partial class PostgresGroupStore(GroupsDbContext database) : IGr
         {
             Invites = [.. invites.Select(RowMapping.ToInvite)],
             Guests = [.. guests.Select(RowMapping.ToGuest)],
+            Deletion = RowMapping.ToDeletion(row),
         };
     }
 

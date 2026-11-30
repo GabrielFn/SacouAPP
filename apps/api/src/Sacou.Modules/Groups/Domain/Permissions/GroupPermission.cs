@@ -30,4 +30,7 @@ internal enum GroupPermission
 
     /// <summary>Reports a member's name or the group's name and venue to the Sacou (E6.6): every active member, any role.</summary>
     ReportContent,
+
+    /// <summary>Deletes the group for every member (E6.10): only the admin.</summary>
+    DeleteGroup,
 }

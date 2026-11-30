@@ -13,6 +13,7 @@ using Sacou.Modules.Groups.ChangeMemberType;
 using Sacou.Modules.Groups.Contracts;
 using Sacou.Modules.Groups.CreateGroup;
 using Sacou.Modules.Groups.CreateInvite;
+using Sacou.Modules.Groups.DeleteGroup;
 using Sacou.Modules.Groups.DeleteSavedTemplate;
 using Sacou.Modules.Groups.GetGroup;
 using Sacou.Modules.Groups.GetGroupSettings;
@@ -56,6 +57,7 @@ public static class GroupsModule
         services.AddScoped<SetMemberLevelsHandler>();
         services.AddScoped<AddGuestHandler>();
         services.AddScoped<ReportContentHandler>();
+        services.AddScoped<DeleteGroupHandler>();
         services.AddSingleton<IInviteTokenGenerator, RandomInviteTokenGenerator>();
         services.AddScoped<IGroupMembership, StoreGroupMembership>();
         services.AddScoped<IGroupJoining, StoreGroupJoining>();
@@ -105,7 +107,8 @@ public static class GroupsModule
             .MapSetMemberLevels()
             .MapAddGuest()
             .MapCorrectGuest()
-            .MapReportContent();
+            .MapReportContent()
+            .MapDeleteGroup();
         return endpoints;
     }
 

@@ -23,6 +23,14 @@ internal sealed partial record Group(GroupId Id, GroupName Name, DateTimeOffset 
     /// <summary>The profile of every active guest without an account; a removed guest has none (ADR 0053, D9).</summary>
     public ImmutableArray<Guest> Guests { get; init; } = [];
 
+    /// <summary>
+    /// Set once the admin deleted the group (E6.10). Only the account deletion ever loads a deleted group; every other
+    /// write finds it missing.
+    /// </summary>
+    public GroupDeletion? Deletion { get; init; }
+
+    public bool IsDeleted => Deletion is not null;
+
     public IEnumerable<GroupMember> ActiveMembers => Members.Where(member => member.IsActive);
 
     /// <summary>The person's active member here, if any.</summary>

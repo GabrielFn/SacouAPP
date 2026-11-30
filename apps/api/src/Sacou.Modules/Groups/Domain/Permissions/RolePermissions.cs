@@ -32,7 +32,7 @@ internal static class RolePermissions
     private static readonly ImmutableHashSet<GroupPermission> Scorekeeping = EveryMember.Add(GroupPermission.WriteCourt);
 
     private static readonly ImmutableHashSet<GroupPermission> Everything = DayToDay.Union(
-        [GroupPermission.AssignAdminRole, GroupPermission.RemoveAdmin]);
+        [GroupPermission.AssignAdminRole, GroupPermission.RemoveAdmin, GroupPermission.DeleteGroup]);
 
     private static readonly ImmutableDictionary<GroupRole, ImmutableHashSet<GroupPermission>> Table =
         ImmutableDictionary<GroupRole, ImmutableHashSet<GroupPermission>>.Empty

@@ -24,6 +24,17 @@ public sealed class DeletionRulesTests
         Assert.True(DeletionRules.IsDeletionBlocker(group.Group, group.Founder.Id));
     }
 
+    /// <summary>E6.10: a deleted group is gone for every member, so the same sole admin blocks nothing there.</summary>
+    [Fact]
+    public void SoleAdmin_OfADeletedGroup_DoesNotBlock()
+    {
+        var group = GroupBuilder.WithFounder();
+        group.Add(GroupRole.Player);
+        group.Replace(group.Group.Delete(group.Founder.Id, GroupBuilder.Now).Value.Group);
+
+        Assert.False(DeletionRules.IsDeletionBlocker(group.Group, group.Founder.Id));
+    }
+
     [Fact]
     public void AnotherActiveAdmin_DoesNotBlock()
     {

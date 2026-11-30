@@ -7,13 +7,13 @@ using R = Sacou.Modules.Groups.Domain.Members.GroupRole;
 namespace Sacou.Modules.Groups.Tests.Domain;
 
 /// <summary>
-/// D3: all 64 combinations against a table written by hand from docs/dominio/grupos.md (Gabriel's answer
-/// to questions 16 and 23, and ADR 0053 D7 for the guests), never derived from the production table.
+/// D3: all 72 combinations against a table written by hand from docs/dominio/grupos.md (Gabriel's answer
+/// to questions 16 and 23, ADR 0053 D7 for the guests and E6.10 for the deletion), never derived from the production table.
 /// </summary>
 public sealed class RolePermissionsTests
 {
     private const int RoleCount = 4;
-    private const int PermissionCount = 17;
+    private const int PermissionCount = 18;
 
     public static readonly TheoryData<string, string, bool> Table = new()
     {
@@ -34,6 +34,7 @@ public sealed class RolePermissionsTests
         { nameof(R.Admin), nameof(P.WriteCourt), true },
         { nameof(R.Admin), nameof(P.DrawTeams), true },
         { nameof(R.Admin), nameof(P.ReportContent), true },
+        { nameof(R.Admin), nameof(P.DeleteGroup), true },
         { nameof(R.CoAdmin), nameof(P.ViewGroup), true },
         { nameof(R.CoAdmin), nameof(P.RenameGroup), true },
         { nameof(R.CoAdmin), nameof(P.ManageInvites), true },
@@ -51,6 +52,7 @@ public sealed class RolePermissionsTests
         { nameof(R.CoAdmin), nameof(P.WriteCourt), true },
         { nameof(R.CoAdmin), nameof(P.DrawTeams), true },
         { nameof(R.CoAdmin), nameof(P.ReportContent), true },
+        { nameof(R.CoAdmin), nameof(P.DeleteGroup), false },
         { nameof(R.Scorekeeper), nameof(P.ViewGroup), true },
         { nameof(R.Scorekeeper), nameof(P.RenameGroup), false },
         { nameof(R.Scorekeeper), nameof(P.ManageInvites), false },
@@ -68,6 +70,7 @@ public sealed class RolePermissionsTests
         { nameof(R.Scorekeeper), nameof(P.WriteCourt), true },
         { nameof(R.Scorekeeper), nameof(P.DrawTeams), false },
         { nameof(R.Scorekeeper), nameof(P.ReportContent), true },
+        { nameof(R.Scorekeeper), nameof(P.DeleteGroup), false },
         { nameof(R.Player), nameof(P.ViewGroup), true },
         { nameof(R.Player), nameof(P.RenameGroup), false },
         { nameof(R.Player), nameof(P.ManageInvites), false },
@@ -85,6 +88,7 @@ public sealed class RolePermissionsTests
         { nameof(R.Player), nameof(P.WriteCourt), false },
         { nameof(R.Player), nameof(P.DrawTeams), false },
         { nameof(R.Player), nameof(P.ReportContent), true },
+        { nameof(R.Player), nameof(P.DeleteGroup), false },
     };
 
     [Theory]

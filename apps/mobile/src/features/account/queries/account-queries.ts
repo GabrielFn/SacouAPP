@@ -13,7 +13,10 @@ import {
 } from "../model/delete-account-flow";
 import { exportMyData, type ExportFailure } from "../model/export-data";
 import type { PasswordHandoff } from "../model/password-handoff";
-import { createSingleFlight, type SingleFlight } from "../model/single-flight";
+import {
+  createSingleFlight,
+  type SingleFlight,
+} from "../../../services/single-flight/single-flight";
 
 /**
  * The preview of screen 30b: always read again (a role may have changed on another phone) and gone
