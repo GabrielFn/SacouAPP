@@ -223,4 +223,5 @@
 ## 29/11/2026
 - **E6.10 Parte 1 (#279), para a Parte 2:** (revisor) testar a corrida da entrada pelo link `/r` contra a exclusão do grupo; (segurança, baixo) `PostgresGroupSettingsStore.cs:71` trava `group_settings` e não `groups.groups`, e `ContentReportStore.cs:47` não trava: passar a `GroupRowLock.TryLockAsync` ou aceitar o risco. **Nenhum deploy da API entre a Parte 1 e a Parte 2** (exportação e cartinha sem o vínculo do grupo excluído; `/r` e lembrete vivos).
 - **E6.10, verificador (leve, Parte 2):** `dados-pessoais.md:47`, coluna Retenção dos convidados sem "ou até o grupo ser excluído"; `lgpd-checklist.md:42` ainda "Enquanto existir" e sem citar a restauração (pergunta 262).
+- **E6.10, testador (leve, Parte 2):** nenhum teste de integração prova que a linha de `groups.guests` some do banco (a sabotagem só foi pega no domínio); conferir no emulador que um Jogador não vê "Excluir grupo" e a ordem depois de "Denunciar grupo" com 2 admins.
 - **Percurso da E6.12 (T12, baixo):** pedidos de permissão fora de hora (dispositivos próximos, notificação de jogador para o admin, perfil de quadra que volta); dono a definir.
