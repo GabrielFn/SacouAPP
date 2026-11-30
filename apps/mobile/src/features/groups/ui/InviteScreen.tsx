@@ -164,6 +164,8 @@ function InviteBody({ model }: InviteBodyProps) {
         />
       );
     case "ready":
+      // Never null here: "ready" needs a link of the type on screen, and the type (so its texts) exists only once
+      // the settings loaded. The fallback only narrows the type, without a `!`.
       return typeTexts === null ? (
         <LoadingState accessibilityLabel={texts.loading} />
       ) : (

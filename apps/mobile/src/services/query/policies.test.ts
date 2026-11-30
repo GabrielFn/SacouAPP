@@ -112,6 +112,7 @@ describe("cacheEffectsOf (P5, golden)", () => {
   test.each([
     ["groups.last-admin", `groups/${G}/members`],
     ["groups.invite-limit", `groups/${G}/invites`],
+    ["groups.regulars-disabled", `groups/${G}/settings`],
     ["groups.template-limit", `groups/${G}/templates`],
   ] as const)("a 409 %s makes %s stale", (code, key) => {
     const effects = conflictEffects(G, failure({ kind: "problem", status: 409, code }));

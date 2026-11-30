@@ -1,5 +1,8 @@
 import type { MemberType } from "../../../services/api/sacou-api";
 
+/** The two types a group's link can have: the two links a phone may keep for a group, and the two it forgets. */
+export const INVITE_LINK_TYPES: readonly MemberType[] = ["dropIn", "regular"];
+
 /** The invite this phone created for a group and a type: the token is shown again without asking the server. */
 export interface StoredInviteLink {
   readonly inviteId: string;

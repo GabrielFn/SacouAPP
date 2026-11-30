@@ -11,11 +11,12 @@ import {
 } from "../../../services/query/invalidation";
 import type { ShareSheet } from "../../../services/share/share-sheet";
 import { whatsappUrl } from "../model/invite-link";
-import type { InviteLinkStore, StoredInviteLink } from "../ports/invite-link-store";
+import {
+  INVITE_LINK_TYPES,
+  type InviteLinkStore,
+  type StoredInviteLink,
+} from "../ports/invite-link-store";
 import { groupInvitesQuery } from "./group-queries";
-
-/** The two links a phone may keep for a group. */
-const INVITE_LINK_TYPES: readonly MemberType[] = ["regular", "dropIn"];
 
 export interface InviteFlowDeps {
   readonly api: SacouApi;

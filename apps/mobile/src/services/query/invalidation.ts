@@ -187,6 +187,8 @@ export function isConflict(error: unknown): boolean {
 const CONFLICT_STALE: Readonly<Record<string, (groupId: string) => SacouQueryKey>> = {
   "groups.last-admin": queryKeys.members,
   "groups.invite-limit": queryKeys.invites,
+  // A mensalista link refused because mensalistas went off (ADR 0090, D3a): the fresh settings turn 19d to avulso.
+  "groups.regulars-disabled": queryKeys.settings,
   "groups.template-limit": queryKeys.templates,
 };
 

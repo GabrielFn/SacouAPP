@@ -1,13 +1,15 @@
 import * as SecureStore from "expo-secure-store";
 
-import type { InviteLinkStore } from "../features/groups/ports/invite-link-store";
+import {
+  INVITE_LINK_TYPES,
+  type InviteLinkStore,
+} from "../features/groups/ports/invite-link-store";
 import type { MemberType } from "../services/api/sacou-api";
 import {
   decodeIndex,
   decodeInviteLink,
   encodeInviteLink,
   INVITE_INDEX_KEY,
-  INVITE_TYPES,
   inviteKeyOf,
 } from "./invite-link-codec";
 
@@ -37,7 +39,7 @@ async function forgetKey(groupId: string, memberType: MemberType): Promise<void>
 /** Both keys of the group; rejects if either one could not be deleted. */
 async function forgetGroup(groupId: string): Promise<void> {
   const results = await Promise.allSettled(
-    INVITE_TYPES.map((memberType) => forgetKey(groupId, memberType)),
+    INVITE_LINK_TYPES.map((memberType) => forgetKey(groupId, memberType)),
   );
   if (results.some((result) => result.status === "rejected")) {
     throw new Error("An invite key could not be deleted.");
@@ -84,7 +86,7 @@ export const secureStoreInviteLinkStore: InviteLinkStore = {
   forget: async (groupId, memberType) => {
     await forgetKey(groupId, memberType);
     // The group leaves the index only when its other link is gone too.
-    const others = INVITE_TYPES.filter((type) => type !== memberType);
+    const others = INVITE_LINK_TYPES.filter((type) => type !== memberType);
     const kept = await Promise.all(others.map((type) => readLink(groupId, type)));
     if (kept.every((link) => link === null)) await dropFromIndex(groupId);
   },

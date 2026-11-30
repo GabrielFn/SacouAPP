@@ -7,8 +7,6 @@ const KEY_PREFIX = "sacou.invite.";
 export const INVITE_INDEX_KEY = "sacou.invite-index";
 /** The avulso link keeps the key it always had, so a link stored before ADR 0090 reads as the avulso one. */
 const REGULAR_SUFFIX = ".regular";
-/** Both types a group's link can have, to forget them all. */
-export const INVITE_TYPES: readonly MemberType[] = ["dropIn", "regular"];
 
 /**
  * The key of a group's link of one type, or `null` for an ID that is not safe to use as a key: avulso in
