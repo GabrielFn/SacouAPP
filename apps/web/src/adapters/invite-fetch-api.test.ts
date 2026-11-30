@@ -31,12 +31,17 @@ function json(status: number, body: unknown): Response {
 describe("createInviteFetchApi", () => {
   it("previews with the token in the JSON body only, signed, and without a cookie", async () => {
     const { port, sent } = api(
-      json(200, { groupName: "Racha", activeMembers: 3, alreadyMember: false }),
+      json(200, {
+        groupName: "Racha",
+        activeMembers: 3,
+        alreadyMember: false,
+        memberType: "regular",
+      }),
     );
 
     expect(await port.preview(TOKEN)).toEqual({
       ok: true,
-      value: { groupName: "Racha", activeMembers: 3, alreadyMember: false },
+      value: { groupName: "Racha", activeMembers: 3, alreadyMember: false, memberType: "regular" },
     });
     const [request] = sent;
     expect(request?.url).toBe("/v1/invites/preview");
@@ -66,6 +71,14 @@ describe("createInviteFetchApi", () => {
       ok: false,
       failure: { kind: "unexpected" },
     });
+    // The page never guesses the type: missing or unknown is not a preview.
+    const base = { groupName: "Racha", activeMembers: 3, alreadyMember: false };
+    for (const memberType of [undefined, "Admin", "drop_in", 1]) {
+      expect(await api(json(200, { ...base, memberType })).port.preview(TOKEN)).toEqual({
+        ok: false,
+        failure: { kind: "unexpected" },
+      });
+    }
   });
 
   it("registers with POST /v1/me", async () => {

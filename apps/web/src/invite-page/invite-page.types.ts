@@ -1,10 +1,17 @@
 import type { Failure, Notice, SheetForm, SignInAttempt } from "../round-page/round-page.types";
 
-/** What `POST /v1/invites/preview` tells: the group's name, its active members, and whether the caller is one already. */
+/** The type the invite gives whoever comes in (ADR 0090): mensalista or avulso. */
+export type InviteMemberType = "regular" | "dropIn";
+
+/**
+ * What `POST /v1/invites/preview` tells: the group's name, its active members, whether the caller is one already, and
+ * the type the invite gives (E6.12 criterion 55).
+ */
 export interface InvitePreview {
   readonly groupName: string;
   readonly activeMembers: number;
   readonly alreadyMember: boolean;
+  readonly memberType: InviteMemberType;
 }
 
 /**
