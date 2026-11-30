@@ -9,7 +9,7 @@ const GROUP_GONE = "groups.group-not-found";
 const FORBIDDEN = "groups.forbidden";
 const NAME_LOCALE = "pt-BR";
 
-/** "Excluir grupo" at the end of screen 18 (E6.10, criterion 12): only the admin sees it, as only the admin may delete. */
+/** "Excluir grupo" in "Ajustes do grupo" (E6.10, criterion 12; E6.12, S9): only the admin sees it, as only the admin may delete. */
 export function canDeleteGroup(role: GroupRole): boolean {
   return role === "admin";
 }

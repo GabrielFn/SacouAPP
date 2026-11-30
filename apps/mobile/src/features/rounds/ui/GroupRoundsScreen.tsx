@@ -14,6 +14,7 @@ import { PillButton } from "../../../ui/PillButton";
 import { Screen } from "../../../ui/Screen";
 import { Text } from "../../../ui/Text";
 import { useNotesEntry } from "../../groups/hooks/use-notes-entry";
+import { GroupEndActions } from "../../groups/ui/GroupEndActions";
 import { groupScreenButtons, roleLine } from "../../groups/model/group-home";
 import {
   groupInviteHref,
@@ -235,7 +236,16 @@ export function GroupRoundsScreen({ groupId }: GroupRoundsScreenProps) {
         onLeft={() => {
           router.replace(groupsHref);
         }}
-      />
+      >
+        <GroupEndActions
+          groupId={groupId}
+          groupName={header.name}
+          role={header.role}
+          onDeleted={() => {
+            router.replace(groupsHref);
+          }}
+        />
+      </GroupAdjustments>
     </Screen>
   );
 }

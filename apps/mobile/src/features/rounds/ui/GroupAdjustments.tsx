@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
 import type { GroupRole } from "../../../services/api/sacou-api";
@@ -68,13 +69,23 @@ export interface GroupAdjustmentsProps {
   readonly model: GroupAdjustmentsModel;
   readonly onRules: () => void;
   readonly onLeft: () => void;
+  /** What closes the section after the lines: "Excluir grupo" and "Denunciar grupo" (E6.12, S9). */
+  readonly children?: ReactNode;
 }
 
 /**
- * "Ajustes do grupo" at the end of the group screen (E6.12, S4): Como jogamos, the name for who may rename
- * and "Sair do grupo", with the name sheet and the same leave confirmation as sheet 19c.
+ * "Ajustes do grupo" at the end of the group screen (E6.12, S4 and S9): Como jogamos, the name for who may
+ * rename and "Sair do grupo", with the name sheet and the same leave confirmation as sheet 19c; then the
+ * `children` (excluir and denunciar, each with its own rule of who sees it).
  */
-export function GroupAdjustments({ role, name, model, onRules, onLeft }: GroupAdjustmentsProps) {
+export function GroupAdjustments({
+  role,
+  name,
+  model,
+  onRules,
+  onLeft,
+  children,
+}: GroupAdjustmentsProps) {
   const { tokens } = useTheme();
   const { dispatch } = model;
   const lineOf = (row: AdjustmentRow) => {
@@ -122,6 +133,7 @@ export function GroupAdjustments({ role, name, model, onRules, onLeft }: GroupAd
       <SectionTitle>{adjustments.title}</SectionTitle>
       <View>{rows.map(lineOf)}</View>
       {model.leaveErrorText === null ? null : <ErrorStrip text={model.leaveErrorText} />}
+      {children}
       <RenameSheet model={model} />
       <ConfirmSheet
         visible={model.state.kind === "leave"}

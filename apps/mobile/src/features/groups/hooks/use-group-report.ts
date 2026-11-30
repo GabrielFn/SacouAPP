@@ -7,7 +7,7 @@ import { canReportGroup, reportBody, type ReportFlow } from "../model/report";
 import { reportContentMutation } from "../queries/report-mutations";
 import { useGroupMembers } from "../queries/use-group-queries";
 
-/** "Denunciar grupo" on screen 18 (E6.6): who sees the line, the open sheet and the status of the call. */
+/** "Denunciar grupo" in "Ajustes do grupo" (E6.6; E6.12, S9): who sees the line, the open sheet and the status of the call. */
 export interface GroupReportModel extends ReportFlow {
   readonly canReport: boolean;
   readonly open: () => void;

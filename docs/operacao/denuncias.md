@@ -1,6 +1,6 @@
 # Denúncias de conteúdo (E6.6)
 
-Qualquer membro denuncia, dentro do app, o apelido de outro membro (folha 19c, "Denunciar") ou o nome e o local do grupo (fim da tela 18, "Denunciar grupo"), com um de 4 motivos fechados. É o que a política de conteúdo gerado por usuário da Google Play pede ([google-play.md](google-play.md)). A denúncia fica em `groups.content_reports`, **só com IDs**: quem denunciou, quem foi denunciado (nulo para o grupo), o motivo e a data. Ninguém no app lê essa tabela. Regras e dados: [grupos.md](../dominio/grupos.md) (permissão `ReportContent`) e [dados-pessoais.md](../seguranca/dados-pessoais.md) ("Denúncia de conteúdo").
+Qualquer membro denuncia, dentro do app, o apelido de outro membro (folha 19c, "Denunciar") ou o nome e o local do grupo (fim de "Ajustes do grupo", na tela do grupo, "Denunciar grupo"; até a E6.12 ficava no fim da tela 18), com um de 4 motivos fechados. É o que a política de conteúdo gerado por usuário da Google Play pede ([google-play.md](google-play.md)). A denúncia fica em `groups.content_reports`, **só com IDs**: quem denunciou, quem foi denunciado (nulo para o grupo), o motivo e a data. Ninguém no app lê essa tabela. Regras e dados: [grupos.md](../dominio/grupos.md) (permissão `ReportContent`) e [dados-pessoais.md](../seguranca/dados-pessoais.md) ("Denúncia de conteúdo").
 
 ## Prazos (pergunta 234)
 

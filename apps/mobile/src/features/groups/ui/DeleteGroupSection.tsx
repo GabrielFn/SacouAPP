@@ -17,7 +17,7 @@ export interface DeleteGroupRowProps {
   readonly onPress: () => void;
 }
 
-/** "Excluir grupo", after "Denunciar grupo" at the end of screen 18 (E6.10, criterion 12), with its help under it. */
+/** "Excluir grupo" in "Ajustes do grupo" of the group screen (E6.10, criterion 12; E6.12, S9), with its help under it. */
 export function DeleteGroupRow({ onPress }: DeleteGroupRowProps) {
   const { tokens } = useTheme();
   return (
@@ -79,7 +79,7 @@ export interface DeleteGroupSectionProps {
   readonly onDeleted: () => void;
 }
 
-/** The end of screen 18 for the admin: the line and, while it is open, the dialog. Nothing for the other roles. */
+/** "Ajustes do grupo" for the admin: the line and, while it is open, the dialog. Nothing for the other roles. */
 export function DeleteGroupSection({
   groupId,
   groupName,
