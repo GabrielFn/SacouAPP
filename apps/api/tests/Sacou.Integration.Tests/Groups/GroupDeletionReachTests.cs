@@ -27,6 +27,9 @@ public sealed class GroupDeletionReachTests : IAsyncLifetime
     private const string NotFound = "groups.group-not-found";
     private const string LinkInvalidText = "Link inválido ou desativado.";
     private const int MembershipCeiling = 100;
+    private const int DeletedGroupMatches = 3;
+    private const int LiveGroupMatches = 2;
+    private const string VotingOn = """{"schemaVersion":1,"mvp":{"enabled":true,"voting":true}}""";
 
     private readonly RecordingPushGateway gateway = new();
     private readonly ApiWithDatabase api;
@@ -190,42 +193,91 @@ public sealed class GroupDeletionReachTests : IAsyncLifetime
     }
 
     /// <summary>
-    /// Criteria 26 and 27: the card counts the matches of the deleted group in a line without name nor modality, and the
-    /// export keeps the membership (status as stored, no name) and the attendance.
+    /// Criteria 26 and 27: the card counts the matches of the deleted group in a line without name nor modality, and its
+    /// totals add the matches of a live group (3 + 2 = 5); the export keeps the membership (status as stored, no name),
+    /// the attendance, the matches, the vote and the notification of the deleted group.
     /// </summary>
     [Fact]
     public async Task CardAndExport_KeepTheMembership_WithoutTheName()
     {
         using var client = api.CreateClient();
         var world = await GroupWorld.CreateAsync(api, client, GroupName);
+        var liveMember = world.MemberIds[A.OutsiderMember];
+        await world.InsertMemberAsync(A.OutsiderMember, "player", "active");
+        var person = world.MemberIds[A.OutsiderMember];
         await RoundCalls.ConfigureAttendanceAsync(world);
         var date = RoundCalls.FutureDate();
-        var round = (await RoundCalls.CreateAsync(world, RoundCalls.CreateBody(date)))["roundId"]!.GetValue<string>();
-        var (answered, _, _) = await RoundCalls.RespondAsync(world, world.Subjects[A.Player], round, going: true);
+        var created = await RoundCalls.CreateAsync(world, RoundCalls.CreateBody(date, settings: VotingOn));
+        var round = created["roundId"]!.GetValue<string>();
+        var (answered, _, _) = await RoundCalls.RespondAsync(world, world.Subjects[A.OutsiderMember], round, going: true);
         Assert.Equal(HttpStatusCode.OK, answered);
         var phone = CourtPhone.New();
-        for (var match = 0; match < 3; match++)
+        for (var match = 0; match < DeletedGroupMatches; match++)
         {
             _ = await CourtCalls.AcceptedAsync(world, A.Scorekeeper, round, phone,
-                [phone.MatchStarted(world.MemberIds[A.Admin], world.MemberIds[A.Player]), phone.Point("a"), phone.ManualEnd("a")]);
+                [phone.MatchStarted(world.MemberIds[A.Admin], person), phone.Point("a"), phone.ManualEnd("a")]);
+        }
+
+        await PlayInTheLiveGroupAsync(world, liveMember, date);
+        await N.RequestAsync(api, Request(world.GroupId, person, Guid.Parse(round)));
+        api.Clock.SetNow(created["startsAt"]!.GetValue<DateTimeOffset>().AddHours(1));
+        using (var closed = await world.SendAsync(A.Scorekeeper, HttpMethod.Post, RoundCalls.RoundPath(world, round) + "/close"))
+        {
+            Assert.Equal(HttpStatusCode.OK, closed.StatusCode);
+        }
+
+        using (var vote = await world.SendAsync(A.OutsiderMember, HttpMethod.Post, $"{RoundCalls.RoundPath(world, round)}/mvp-voting/vote",
+            $$"""{"candidateMemberId":"{{world.MemberIds[A.Admin]}}"}"""))
+        {
+            Assert.Equal(HttpStatusCode.Created, vote.StatusCode);
         }
 
         await DeleteAsync(world);
 
-        var season = await StatsCalls.MyStatsAsync(world, A.Player, date[..4]);
-        Assert.Equal(3, season["total"]!["matchesPlayed"]!.GetValue<int>());
+        var season = await StatsCalls.MyStatsAsync(world, A.OutsiderMember, date[..4]);
+        Assert.Equal(DeletedGroupMatches + LiveGroupMatches, season["total"]!["matchesPlayed"]!.GetValue<int>());
         var line = Assert.Single(season["groups"]!.AsArray(), item => item!["groupId"]!.GetValue<Guid>() == world.GroupId)!;
         Assert.Null(line["groupName"]);
         Assert.Null(line["modality"]);
-        Assert.Equal(3, line["matchesPlayed"]!.GetValue<int>());
+        Assert.Equal(DeletedGroupMatches, line["matchesPlayed"]!.GetValue<int>());
+        var live = Assert.Single(season["groups"]!.AsArray(), item => item!["groupId"]!.GetValue<Guid>() == world.OtherGroupId)!;
+        Assert.Equal(LiveGroupMatches, live["matchesPlayed"]!.GetValue<int>());
 
-        var export = await ExportAsync(world, A.Player);
+        var export = await ExportAsync(world, A.OutsiderMember);
         var membership = Assert.Single(export["groups"]!.AsArray(), item => item!["groupId"]!.GetValue<Guid>() == world.GroupId)!;
         Assert.Null(membership["groupName"]);
         Assert.Equal("active", membership["status"]!.GetValue<string>());
-        Assert.Equal(world.MemberIds[A.Player], membership["memberId"]!.GetValue<Guid>());
+        Assert.Equal(person, membership["memberId"]!.GetValue<Guid>());
         Assert.Contains(export["attendances"]!.AsArray(), item => item!["roundId"]!.GetValue<Guid>() == Guid.Parse(round));
+        var played = Assert.Single(export["stats"]!.AsArray(), item => item!["groupId"]!.GetValue<Guid>() == world.GroupId)!;
+        Assert.Equal(DeletedGroupMatches, played["matchesPlayed"]!.GetValue<int>());
+        var cast = Assert.Single(export["mvpVotes"]!.AsArray())!;
+        Assert.Equal((world.GroupId, world.MemberIds[A.Admin]), (cast["groupId"]!.GetValue<Guid>(), cast["candidateMemberId"]!.GetValue<Guid>()));
+        var notification = Assert.Single(export["notifications"]!["notifications"]!.AsArray())!;
+        Assert.Equal((world.GroupId, person), (notification["groupId"]!.GetValue<Guid>(), notification["memberId"]!.GetValue<Guid>()));
         Assert.DoesNotContain(GroupName, export.ToJsonString(), StringComparison.Ordinal);
+    }
+
+    /// <summary>The gap of part 1 closed by S2: the account's deletion erases the notifications and the phones of a deleted group's member.</summary>
+    [Fact]
+    public async Task AccountDeletion_ErasesTheNotificationsAndPhones_OfADeletedGroupsMember()
+    {
+        using var client = api.CreateClient();
+        var world = await GroupWorld.CreateAsync(api, client, GroupName);
+        var member = world.MemberIds[A.Player];
+        var token = N.Token();
+        await N.RegisterAsync(world, world.Subjects[A.Player], Guid.NewGuid(), token);
+        await N.RequestAsync(api, Request(world.GroupId, member, Guid.NewGuid()));
+        Assert.Equal(1, await N.NotificationsOfMemberAsync(api.ConnectionString, member));
+        Assert.Equal(1, await N.DeliveriesOfMemberAsync(api.ConnectionString, member));
+        await DeleteAsync(world);
+
+        using var deleted = await world.DeleteAccountAsync(A.Player);
+
+        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
+        Assert.Equal(0, await N.NotificationsOfMemberAsync(api.ConnectionString, member));
+        Assert.Equal(0, await N.DeliveriesOfMemberAsync(api.ConnectionString, member));
+        Assert.Equal(0, await N.CountAsync(api.ConnectionString, "SELECT count(*) FROM notifications.push_devices WHERE expo_token = @token", ("token", token)));
     }
 
     /// <summary>Criterion 28: the operator's panel lists the live groups only.</summary>
@@ -259,6 +311,33 @@ public sealed class GroupDeletionReachTests : IAsyncLifetime
         using var response = await world.SendAsync(actor, HttpMethod.Post, $"{GroupWorld.GroupsPath}/{groupId}/rounds", RoundCalls.CreateBody());
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return Guid.Parse((await RoundCalls.JsonAsync(response))["roundId"]!.GetValue<string>());
+    }
+
+    /// <summary>Two matches of <paramref name="liveMember"/>, the live group's admin, against the co-admin, on <paramref name="date"/>.</summary>
+    private async Task PlayInTheLiveGroupAsync(GroupWorld world, Guid liveMember, string date)
+    {
+        await world.InsertMemberAsync(A.CoAdmin, "player", "active", world.OtherGroupId);
+        var rival = await MemberIdAsync(world.OtherGroupId, world.Users[A.CoAdmin]);
+        var livePath = $"{GroupWorld.GroupsPath}/{world.OtherGroupId}/rounds";
+        using var created = await world.SendAsync(A.OutsiderMember, HttpMethod.Post, livePath, RoundCalls.CreateBody(date));
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var round = (await RoundCalls.JsonAsync(created))["roundId"]!.GetValue<string>();
+        var phone = CourtPhone.New();
+        for (var match = 0; match < LiveGroupMatches; match++)
+        {
+            using var response = await world.SendAsync(A.OutsiderMember, HttpMethod.Post, $"{livePath}/{round}/court-sessions/{phone.CourtSessionId}/events",
+                CourtPhone.Body([phone.MatchStarted(liveMember, rival), phone.Point("a"), phone.ManualEnd("a")]));
+            Assert.True(response.StatusCode == HttpStatusCode.OK, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        }
+    }
+
+    private async Task<Guid> MemberIdAsync(Guid groupId, Guid user)
+    {
+        await using var connection = await MemberRows.OpenAsync(api.ConnectionString);
+        await using var select = new NpgsqlCommand("SELECT id FROM groups.members WHERE group_id = @group AND user_id = @user", connection);
+        select.Parameters.AddWithValue("group", groupId);
+        select.Parameters.AddWithValue("user", user);
+        return (Guid)(await select.ExecuteScalarAsync(TestContext.Current.CancellationToken))!;
     }
 
     private static async Task<JsonArray> BlockersAsync(GroupWorld world)

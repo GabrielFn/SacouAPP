@@ -24,7 +24,19 @@ WHERE g.deleted_at IS NOT NULL AND m.user_id = '<user-id-do-admin>'
 ORDER BY g.deleted_at DESC;
 ```
 
-## 2. Restaurar
+## 2. Conferir que quem pede era Admin
+
+Antes de restaurar, confira o papel de quem pede no grupo, pelo `user_id` da conta que mandou o e-mail (de `identity.users`, pelo e-mail no Firebase):
+
+```sql
+SELECT role, status FROM groups.members WHERE group_id = '<id-do-grupo>' AND user_id = '<user-id>';
+```
+
+Só siga se a resposta for `role = admin` (o `status` fica `active`: a exclusão não mexe nos membros). Se vier outro papel, nenhuma linha, ou se a conta do e-mail não for a da pessoa, **não restaure**: responda que só quem era Admin do grupo pode pedir e não diga se o grupo existe nem quem o administrava.
+
+O teste de integração `GroupRestorationTests` roda este bloco também, lido deste arquivo.
+
+## 3. Restaurar
 
 Uma linha só, e só se o grupo ainda estiver excluído (a segunda vez não muda nada). Confira que a resposta é `UPDATE 1`:
 

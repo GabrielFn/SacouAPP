@@ -100,6 +100,8 @@ internal static partial class DeletedGroupReadRules
     [GeneratedRegex(@"^\s*(?:public|private|internal|protected)\b[^=;]*?\b(\w+)\s*\(", RegexOptions.CultureInvariant)]
     private static partial Regex MethodDeclaration();
 
+    // Known limit: the files are read one line at a time, so a raw SQL with the FROM (or JOIN) on one line and
+    // groups.members (or groups.groups) on the next is not caught; such a read needs a reviewer's eye.
     [GeneratedRegex(@"\b(?:from|join)\s+""?groups""?\s*\.\s*""?(?:groups|members)\b", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex RawGroupsRead();
 }
