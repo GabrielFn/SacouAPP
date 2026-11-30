@@ -37,6 +37,8 @@ export interface InviteScreenModel {
   readonly askRegenerate: () => void;
   readonly closeRegenerate: () => void;
   readonly regenerate: () => void;
+  readonly askDisable: (inviteId: string) => void;
+  readonly closeDisable: () => void;
 }
 
 interface ViewInput {
@@ -121,6 +123,12 @@ export function useInviteScreen(groupId: string, groupName: string): InviteScree
     },
     closeRegenerate: () => {
       dispatch({ type: "regenerate-closed" });
+    },
+    askDisable: (inviteId) => {
+      dispatch({ type: "disable-asked", inviteId });
+    },
+    closeDisable: () => {
+      dispatch({ type: "disable-closed" });
     },
     regenerate: () => {
       dispatch({ type: "regenerate-closed" });

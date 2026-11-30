@@ -81,10 +81,23 @@ describe("the reducers of screens 19 and 19d hold no token", () => {
   test("a new link clears 'Link copiado' and the confirmation", () => {
     const copied = inviteScreenReducer(initialInviteScreenState, { type: "copied" });
     const asked = inviteScreenReducer(copied, { type: "regenerate-asked" });
-    expect(asked).toEqual({ confirmingRegenerate: true, copied: true });
+    expect(asked).toEqual({
+      confirmingRegenerate: true,
+      copied: true,
+      disablingInviteId: null,
+    });
     expect(inviteScreenReducer(asked, { type: "regenerate-closed" }).confirmingRegenerate).toBe(
       false,
     );
     expect(inviteScreenReducer(asked, { type: "link-changed" })).toEqual(initialInviteScreenState);
+  });
+
+  test("asking to turn a listed link off keeps its id until the answer", () => {
+    const asked = inviteScreenReducer(initialInviteScreenState, {
+      type: "disable-asked",
+      inviteId: "old",
+    });
+    expect(asked.disablingInviteId).toBe("old");
+    expect(inviteScreenReducer(asked, { type: "disable-closed" }).disablingInviteId).toBeNull();
   });
 });

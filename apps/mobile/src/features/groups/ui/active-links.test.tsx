@@ -15,6 +15,8 @@ vi.mock("../../../theme/theme-context", () => ({
 }));
 vi.mock("../../../ui/Text", () => ({ Text: () => null }));
 vi.mock("../../../ui/Icons", () => ({ LinkIcon: () => null }));
+vi.mock("../../../ui/ConfirmSheet", () => ({ ConfirmSheet: "ConfirmSheet" }));
+vi.mock("../../../ui/ErrorStrip", () => ({ ErrorStrip: "ErrorStrip" }));
 vi.mock("./ListRowFrame", () => ({ ListRowFrame: () => null }));
 
 interface NodeProps {
@@ -36,6 +38,16 @@ function elementsIn(node: ReactNode): readonly ReactElement<NodeProps>[] {
   }
   return [element, ...elementsIn(element.props.children)];
 }
+
+const base = {
+  rows: [],
+  disabled: false,
+  onAsk: vi.fn(),
+  confirmingInviteId: null,
+  errorText: null,
+  onConfirm: vi.fn(),
+  onCancel: vi.fn(),
+};
 
 const invite = (inviteId: string, createdAt: string, useCount = 0): Invite => ({
   inviteId,
@@ -67,7 +79,7 @@ describe("ActiveLinks", () => {
   test("shows the title and one 'Desativar' per link; touching it turns that link off", () => {
     const onDisable = vi.fn();
     const nodes = elementsIn(
-      ActiveLinks({ rows: activeLinkRows([OLD, NEW], null), disabled: false, onDisable }),
+      ActiveLinks({ ...base, rows: activeLinkRows([OLD, NEW], null), onAsk: onDisable }),
     );
     expect(nodes.some((node) => node.props.children === "Links valendo")).toBe(true);
     const buttons = nodes.filter((node) => node.type === "Pressable");
@@ -81,12 +93,62 @@ describe("ActiveLinks", () => {
 
   test("while one is being turned off, the buttons are disabled", () => {
     const nodes = elementsIn(
-      ActiveLinks({ rows: activeLinkRows([OLD], null), disabled: true, onDisable: vi.fn() }),
+      ActiveLinks({ ...base, rows: activeLinkRows([OLD], null), disabled: true }),
     );
     expect(nodes.find((node) => node.type === "Pressable")?.props.disabled).toBe(true);
   });
 
+  test("touching Desativar only asks: the confirmation opens and nothing is revoked", () => {
+    const onAsk = vi.fn();
+    const onConfirm = vi.fn();
+    const nodes = elementsIn(
+      ActiveLinks({ ...base, rows: activeLinkRows([OLD], null), onAsk, onConfirm }),
+    );
+    nodes.find((node) => node.type === "Pressable")?.props.onPress?.();
+    expect(onAsk).toHaveBeenCalledWith("old");
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
+
+  test("the confirmation shows the texts, confirming revokes once, cancelling does not", () => {
+    const onConfirm = vi.fn();
+    const onCancel = vi.fn();
+    const nodes = elementsIn(
+      ActiveLinks({
+        ...base,
+        rows: activeLinkRows([OLD], null),
+        confirmingInviteId: "old",
+        onConfirm,
+        onCancel,
+      }),
+    );
+    const sheet = nodes.find((node) => node.type === "ConfirmSheet");
+    const props = sheet?.props as unknown as Record<string, unknown>;
+    expect(props.visible).toBe(true);
+    expect(props.title).toBe("Desativar este link?");
+    expect(props.body).toBe("Quem tiver este link não entra mais por ele.");
+    (props.onCancel as () => void)();
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    (props.onConfirm as () => void)();
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(onConfirm).toHaveBeenCalledWith("old");
+  });
+
+  test("without a question the confirmation is closed", () => {
+    const nodes = elementsIn(ActiveLinks({ ...base, rows: activeLinkRows([OLD], null) }));
+    const sheet = nodes.find((node) => node.type === "ConfirmSheet");
+    expect((sheet?.props as unknown as { visible: boolean }).visible).toBe(false);
+  });
+
+  test("a failed turn-off shows the error", () => {
+    const nodes = elementsIn(
+      ActiveLinks({ ...base, rows: activeLinkRows([OLD], null), errorText: "Sem conexão" }),
+    );
+    const strip = nodes.find((node) => node.type === "ErrorStrip");
+    expect((strip?.props as unknown as { text: string }).text).toBe("Sem conexão");
+  });
+
   test("without other links the section does not appear", () => {
-    expect(ActiveLinks({ rows: [], disabled: false, onDisable: vi.fn() })).toBeNull();
+    expect(ActiveLinks({ ...base, rows: [] })).toBeNull();
   });
 });
