@@ -25,7 +25,10 @@ vi.mock("react", async (importOriginal) => ({
     harness.effects.push(run);
   },
 }));
-vi.mock("react-native", () => ({ View: "View" }));
+vi.mock("react-native", () => ({
+  View: "View",
+  useWindowDimensions: () => ({ width: 360, height: 640 }),
+}));
 vi.mock("expo-router", () => ({ useIsFocused: () => harness.focused }));
 vi.mock("./tour-context", () => ({ useTour: () => harness.tour }));
 
@@ -60,7 +63,7 @@ describe("TourTarget", () => {
   beforeEach(() => {
     harness.focused = true;
     harness.tour = {
-      state: { current: STEP, awaitingHome: false },
+      state: { current: STEP, awaitingHome: false, scrollSettled: 0 },
       actions: {
         register: vi.fn(),
         unregister: vi.fn(),
@@ -68,6 +71,7 @@ describe("TourTarget", () => {
         skip: vi.fn(),
         restart: vi.fn(),
         homeLoaded: vi.fn(),
+        scrolled: vi.fn(),
       },
       meta: { total: 5 },
     };
@@ -90,7 +94,7 @@ describe("TourTarget", () => {
   test("a tap while another step is on show does not count", () => {
     harness.tour = {
       ...harness.tour,
-      state: { current: { ...STEP, step: "invite" }, awaitingHome: false },
+      state: { current: { ...STEP, step: "invite" }, awaitingHome: false, scrollSettled: 0 },
     };
     const { frame } = render();
     frame.onTouchStart(touch(50, 50));

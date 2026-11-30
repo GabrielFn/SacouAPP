@@ -2,6 +2,7 @@ import type { DependencyList, EffectCallback } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import { createFakeBackPress, type FakeBackPress } from "../../../adapters/fake-back-press";
+import { createFakeKeyboardVisibility } from "../../../adapters/fake-keyboard-visibility";
 import {
   initialTourState,
   tourReducer,
@@ -35,6 +36,10 @@ const harness = vi.hoisted<Harness>(() => ({
 vi.mock("react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react")>()),
   useReducer: () => [harness.state, harness.dispatch],
+  useState: (initial: unknown) => [
+    typeof initial === "function" ? (initial as () => unknown)() : initial,
+    vi.fn(),
+  ],
   useMemo: (make: () => unknown, _deps: DependencyList) => make(),
   useCallback: (callback: unknown, _deps: DependencyList) => callback,
   useRef: () => harness.written,
@@ -47,7 +52,11 @@ vi.mock("react-native", () => ({
   useWindowDimensions: () => ({ width: 360, height: 640 }),
 }));
 vi.mock("../../../services/services-context", () => ({
-  useServices: () => ({ tourMemory: harness.memory, backPress: harness.backPress }),
+  useServices: () => ({
+    tourMemory: harness.memory,
+    backPress: harness.backPress,
+    keyboard: createFakeKeyboardVisibility(),
+  }),
 }));
 vi.mock("./TourOverlay", () => ({ TourOverlay: "TourOverlay" }));
 
