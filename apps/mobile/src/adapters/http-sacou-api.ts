@@ -249,9 +249,13 @@ export function createHttpSacouApi(options: HttpSacouApiOptions): SacouApi {
       executeEmpty((init) =>
         client.POST("/v1/groups/{groupId}/reports", { ...init, ...group(groupId), body: report }),
       ),
-    createInvite: (groupId) =>
+    createInvite: (groupId, memberType) =>
       execute((init) =>
-        client.POST("/v1/groups/{groupId}/invites", { ...init, ...group(groupId) }),
+        client.POST("/v1/groups/{groupId}/invites", {
+          ...init,
+          ...group(groupId),
+          body: { memberType },
+        }),
       ),
     listInvites: (groupId) =>
       execute((init) => client.GET("/v1/groups/{groupId}/invites", { ...init, ...group(groupId) })),

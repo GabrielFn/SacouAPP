@@ -177,7 +177,10 @@ export interface SacouApi {
     levels: readonly MemberLevelItem[],
   ): Promise<ApiResult<readonly MemberLevelSet[]>>;
   /** The invite token comes back only here, in the result of the mutation, never in a query. */
-  createInvite(groupId: string): Promise<ApiResult<Schemas["CreateInviteResponse"]>>;
+  createInvite(
+    groupId: string,
+    memberType: MemberType,
+  ): Promise<ApiResult<Schemas["CreateInviteResponse"]>>;
   listInvites(groupId: string): Promise<ApiResult<readonly Invite[]>>;
   revokeInvite(groupId: string, inviteId: string): Promise<ApiResult<null>>;
   previewInvite(token: string): Promise<ApiResult<Schemas["PreviewInviteResponse"]>>;

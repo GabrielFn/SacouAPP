@@ -11,18 +11,28 @@ import { LinkIcon } from "../../../ui/Icons";
 import { LoadingState } from "../../../ui/LoadingState";
 import { QrCode } from "../../../ui/QrCode";
 import { Screen } from "../../../ui/Screen";
+import { SegmentedControl, type SegmentOption } from "../../../ui/SegmentedControl";
 import { Text } from "../../../ui/Text";
+import type { MemberType } from "../../../services/api/sacou-api";
 import { useActiveLinks } from "../hooks/use-active-links";
 import {
   useInviteScreen,
   type InviteScreenModel,
+  type InviteTypeChoice,
   type ReadyInvite,
 } from "../hooks/use-invite-screen";
+import type { InviteTypeTexts } from "../model/invite-link";
 import { groupMembersHref } from "../navigation";
 import { useGroup } from "../queries/use-group-queries";
 import { ActiveLinks } from "./ActiveLinks";
 
 const texts = strings.invite;
+
+/** Mensalista first: it is where the screen opens with mensalistas on (question 267). */
+const TYPE_OPTIONS: readonly SegmentOption<MemberType>[] = [
+  { value: "regular", label: texts.types.regular.name },
+  { value: "dropIn", label: texts.types.dropIn.name },
+];
 
 export interface LinkCardProps {
   readonly shown: string;
@@ -78,20 +88,20 @@ function LinkCard({ shown, copied, onCopy }: LinkCardProps) {
 
 export interface ReadyInviteViewProps {
   readonly invite: ReadyInvite;
-  readonly groupName: string;
+  readonly typeTexts: InviteTypeTexts;
   readonly model: InviteScreenModel;
 }
 
-function ReadyInviteView({ invite, groupName, model }: ReadyInviteViewProps) {
+function ReadyInviteView({ invite, typeTexts, model }: ReadyInviteViewProps) {
   return (
     <>
-      <QrCode matrix={invite.matrix} accessibilityLabel={texts.qrLabel(groupName)} />
+      <QrCode matrix={invite.matrix} accessibilityLabel={typeTexts.qrLabel} />
       <Text variant="muted" style={{ textAlign: "center" }}>
-        {texts.showOnCourt}
+        {typeTexts.qrHint}
       </Text>
       <LinkCard shown={invite.shown} copied={model.state.copied} onCopy={model.copy} />
       <Button
-        label={texts.whatsapp}
+        label={typeTexts.whatsapp}
         disabled={model.pending}
         onPress={model.sendOnWhatsApp}
         renderIcon={(color) => <LinkIcon color={color} />}
@@ -109,13 +119,34 @@ function ReadyInviteView({ invite, groupName, model }: ReadyInviteViewProps) {
   );
 }
 
+export interface InviteTypePickerProps {
+  readonly choice: InviteTypeChoice;
+  readonly help: string | null;
+}
+
+/** "Entra como" Mensalista or Avulso (criterion 48): each type shows its own link. */
+function InviteTypePicker({ choice, help }: InviteTypePickerProps) {
+  const { tokens } = useTheme();
+  return (
+    <View style={{ gap: tokens.spacing.s10 }}>
+      <Text variant="bodyStrong">{texts.typeLabel}</Text>
+      <SegmentedControl
+        accessibilityLabel={texts.typeLabel}
+        options={TYPE_OPTIONS}
+        selected={choice.selected}
+        onSelect={choice.choose}
+      />
+      {help === null ? null : <Text variant="muted">{help}</Text>}
+    </View>
+  );
+}
+
 export interface InviteBodyProps {
-  readonly groupName: string;
   readonly model: InviteScreenModel;
 }
 
-function InviteBody({ groupName, model }: InviteBodyProps) {
-  const { view } = model;
+function InviteBody({ model }: InviteBodyProps) {
+  const { view, texts: typeTexts } = model;
   switch (view.kind) {
     case "unavailable":
       return (
@@ -133,7 +164,11 @@ function InviteBody({ groupName, model }: InviteBodyProps) {
         />
       );
     case "ready":
-      return <ReadyInviteView invite={view.invite} groupName={groupName} model={model} />;
+      return typeTexts === null ? (
+        <LoadingState accessibilityLabel={texts.loading} />
+      ) : (
+        <ReadyInviteView invite={view.invite} typeTexts={typeTexts} model={model} />
+      );
   }
 }
 
@@ -189,7 +224,10 @@ export function InviteScreen({ groupId }: InviteScreenProps) {
         </Text>
         <Text variant="muted">{texts.intro}</Text>
       </View>
-      <InviteBody groupName={groupName} model={model} />
+      {model.typeChoice === null ? null : (
+        <InviteTypePicker choice={model.typeChoice} help={model.texts?.help ?? null} />
+      )}
+      <InviteBody model={model} />
       {model.view.kind === "ready" ? (
         <ActiveLinksSection
           groupId={groupId}

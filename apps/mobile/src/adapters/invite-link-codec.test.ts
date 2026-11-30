@@ -9,9 +9,15 @@ const TOKEN = "K7fQ2xAbCdEfGhIjKlMnOpQrStUvWxYz0123456789-";
 
 describe("the codec of the stored invite", () => {
   test("a group ID becomes a key the system store accepts; anything else does not", () => {
-    expect(inviteKeyOf(GROUP)).toBe(`sacou.invite.${GROUP}`);
-    expect(inviteKeyOf("../x")).toBeNull();
-    expect(inviteKeyOf("")).toBeNull();
+    expect(inviteKeyOf("../x", "dropIn")).toBeNull();
+    expect(inviteKeyOf("", "regular")).toBeNull();
+    expect(inviteKeyOf("a.b", "regular")).toBeNull();
+  });
+
+  /** ADR 0090, door 3 (criterion 51): the avulso link keeps the key of before, so a stored link reads as avulso. */
+  test("each type has its own key, and the avulso one is the key of before", () => {
+    expect(inviteKeyOf(GROUP, "dropIn")).toBe(`sacou.invite.${GROUP}`);
+    expect(inviteKeyOf(GROUP, "regular")).toBe(`sacou.invite.${GROUP}.regular`);
   });
 
   test("what is written reads back the same", () => {

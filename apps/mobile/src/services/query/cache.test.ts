@@ -70,7 +70,10 @@ function programmed(): FakeSacouApi {
     "listMemberLevels",
     apiOk([{ memberId: "m1", adminLevel: 3.5, reviewed: true, suggestedLevel: 4 }]),
   );
-  fake.respond("createInvite", apiOk({ inviteId: "i1", token: INVITE_TOKEN, expiresAt: null }));
+  fake.respond(
+    "createInvite",
+    apiOk({ inviteId: "i1", token: INVITE_TOKEN, expiresAt: null, memberType: "regular" }),
+  );
   return fake;
 }
 
@@ -148,7 +151,7 @@ describe("persist and restore (Q2, Q5)", () => {
     const fake = programmed();
     await loadAll(client, fake);
     const invite = new MutationObserver(client, {
-      mutationFn: () => unwrap(fake.api.createInvite(G)),
+      mutationFn: () => unwrap(fake.api.createInvite(G, "regular")),
     });
     await invite.mutate();
     await save(client, store);
@@ -306,7 +309,7 @@ describe("the cache follows the server (Q3, Q4, H6)", () => {
     const client = createSacouQueryClient();
     const fake = programmed();
     const observer = new MutationObserver(client, {
-      mutationFn: () => unwrap(fake.api.createInvite(G)),
+      mutationFn: () => unwrap(fake.api.createInvite(G, "regular")),
     });
 
     const created = await observer.mutate();

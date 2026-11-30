@@ -236,11 +236,11 @@ const OPERATIONS: readonly Operation[] = [
   ],
   [
     "createInvite",
-    (a) => a.createInvite(GROUP),
+    (a) => a.createInvite(GROUP, "regular"),
     "POST",
     "/v1/groups/{groupId}/invites",
     `/v1/groups/${GROUP}/invites`,
-    null,
+    { memberType: "regular" },
   ],
   [
     "listInvites",

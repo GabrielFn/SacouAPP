@@ -55,6 +55,7 @@ const invite = (inviteId: string, createdAt: string, useCount = 0): Invite => ({
   createdBy: "a",
   expiresAt: null,
   useCount,
+  memberType: "dropIn",
 });
 
 const OLD = invite("old", "2026-11-10T15:00:00Z", 3);
