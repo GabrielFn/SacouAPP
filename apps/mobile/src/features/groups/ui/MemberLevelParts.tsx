@@ -1,5 +1,6 @@
 import { Pressable, View } from "react-native";
 
+import { wallClockNow } from "../../../services/api/wall-clock";
 import { strings } from "../../../strings/pt-BR";
 import { useTheme } from "../../../theme/theme-context";
 import { LockIcon, WarningIcon } from "../../../ui/Icons";
@@ -72,7 +73,7 @@ export interface MemberLevelDialogProps {
 export function MemberLevelDialog({ model }: MemberLevelDialogProps) {
   const sheet = model.levelSheet;
   if (sheet === null) return null;
-  const row = memberRowModel(sheet.target);
+  const row = memberRowModel(sheet.target, wallClockNow());
   const { level } = sheet;
   return (
     <LevelSheet

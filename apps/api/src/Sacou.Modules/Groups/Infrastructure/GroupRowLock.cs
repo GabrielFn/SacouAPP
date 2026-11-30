@@ -9,8 +9,25 @@ namespace Sacou.Modules.Groups.Infrastructure;
 /// </summary>
 internal static class GroupRowLock
 {
-    /// <summary>False when the group does not exist; then nothing is locked.</summary>
+    /// <summary>
+    /// False when the group does not exist or was deleted (E6.10, door 2); then nothing is locked. Postgres, in READ
+    /// COMMITTED, checks the <c>WHERE</c> again after waiting for the lock, so a write that waited for the deletion
+    /// finds no row.
+    /// </summary>
     public static async Task<bool> TryLockAsync(GroupsDbContext database, GroupId group, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(database);
+        var locked = await database.Database
+            .SqlQuery<Guid>($"SELECT id AS \"Value\" FROM groups.groups WHERE id = {group.Value} AND deleted_at IS NULL FOR UPDATE")
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        return locked.Count > 0;
+    }
+
+    /// <summary>
+    /// The same lock on a deleted group too. Only the account deletion takes it (ADR 0056, D7): the person's members
+    /// in a deleted group lose their user id as in any other.
+    /// </summary>
+    public static async Task<bool> TryLockIncludingDeletedAsync(GroupsDbContext database, GroupId group, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(database);
         var locked = await database.Database

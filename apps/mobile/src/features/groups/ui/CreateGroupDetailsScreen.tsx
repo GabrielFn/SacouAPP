@@ -13,7 +13,7 @@ import { Text } from "../../../ui/Text";
 import { TextField } from "../../../ui/TextField";
 import { useCreateGroup, type CreateGroupModel } from "../hooks/use-create-group";
 import { isFromScratch, type GroupOrigin } from "../model/custom-blocks";
-import { createGroupCustomHref, createGroupHref, leaveWizardForNewRound } from "../navigation";
+import { createGroupCustomHref, createGroupHref, leaveWizardForGroup } from "../navigation";
 import { CourtOption } from "./CourtOption";
 import { SHEET_START, WhenAndWhereQuestion, YES_NO } from "./CreateGroupQuestions";
 import { QuestionSection } from "./QuestionSection";
@@ -45,7 +45,7 @@ export function CreateGroupDetailsScreen({ origin }: CreateGroupDetailsScreenPro
   const router = useRouter();
   const { tokens } = useTheme();
   const model = useCreateGroup(origin, (groupId) => {
-    leaveWizardForNewRound(router, groupId);
+    leaveWizardForGroup(router, groupId);
   });
   const { state, dispatch, errors } = model;
   const sheet = state.scheduleSheet;

@@ -15,7 +15,8 @@ internal static class DeletionRules
     {
         ArgumentNullException.ThrowIfNull(group);
         var person = group.ActiveMembers.SingleOrDefault(candidate => candidate.Id == member);
-        if (person is null || !person.IsActiveAdmin)
+        // E6.10: a deleted group is gone for every member, so there is no one to hand it to.
+        if (group.IsDeleted || person is null || !person.IsActiveAdmin)
         {
             return false;
         }

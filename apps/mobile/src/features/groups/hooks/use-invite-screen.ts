@@ -29,12 +29,16 @@ export interface InviteScreenModel {
   readonly view: InviteView;
   readonly state: InviteScreenState;
   readonly pending: boolean;
+  /** The id (never the token) of the link on the screen, so the list of other links leaves it out. */
+  readonly shownInviteId: string | null;
   readonly retry: () => void;
   readonly copy: () => void;
   readonly sendOnWhatsApp: () => void;
   readonly askRegenerate: () => void;
   readonly closeRegenerate: () => void;
   readonly regenerate: () => void;
+  readonly askDisable: (inviteId: string) => void;
+  readonly closeDisable: () => void;
 }
 
 interface ViewInput {
@@ -96,6 +100,7 @@ export function useInviteScreen(groupId: string, groupName: string): InviteScree
     }),
     state,
     pending: link.isPending,
+    shownInviteId: stored?.inviteId ?? null,
     retry: () => {
       mutate({ kind: "open" });
     },
@@ -118,6 +123,12 @@ export function useInviteScreen(groupId: string, groupName: string): InviteScree
     },
     closeRegenerate: () => {
       dispatch({ type: "regenerate-closed" });
+    },
+    askDisable: (inviteId) => {
+      dispatch({ type: "disable-asked", inviteId });
+    },
+    closeDisable: () => {
+      dispatch({ type: "disable-closed" });
     },
     regenerate: () => {
       dispatch({ type: "regenerate-closed" });

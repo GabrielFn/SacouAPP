@@ -32,6 +32,7 @@ public sealed class OpenApiContractTests
         "post /v1/round-links/attendance AnswerByRoundLink",
         "get /v1/groups/{groupId} GetGroup",
         "patch /v1/groups/{groupId} RenameGroup",
+        "delete /v1/groups/{groupId} DeleteGroup",
         "get /v1/groups/{groupId}/members ListGroupMembers",
         "put /v1/groups/{groupId}/members/{memberId}/role ChangeMemberRole",
         "put /v1/groups/{groupId}/members/{memberId}/type ChangeMemberType",

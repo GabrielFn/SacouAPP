@@ -8,6 +8,12 @@ internal sealed class GroupRow
     public required string Name { get; init; }
 
     public required DateTimeOffset CreatedAt { get; init; }
+
+    /// <summary>Set when the admin deleted the group (E6.10): every read but a closed list treats it as missing.</summary>
+    public DateTimeOffset? DeletedAt { get; init; }
+
+    /// <summary>The admin's member who deleted the group; set exactly when <see cref="DeletedAt"/> is.</summary>
+    public Guid? DeletedByMemberId { get; init; }
 }
 
 /// <summary>A row of <c>groups.members</c>. Enums as text, kept stable by <see cref="ColumnValues"/>.</summary>

@@ -3,6 +3,7 @@ import { authStrings } from "./auth.pt-BR";
 import { courtStrings } from "./court.pt-BR";
 import { courtPlayersStrings } from "./court-players.pt-BR";
 import { createGroupStrings } from "./create-group.pt-BR";
+import { deleteGroupStrings } from "./delete-group.pt-BR";
 import { drawStrings } from "./draw.pt-BR";
 import { groupsStrings } from "./groups.pt-BR";
 import { inviteStrings } from "./invite.pt-BR";
@@ -36,6 +37,7 @@ export const strings = {
   invite: inviteStrings,
   ratings: ratingsStrings,
   report: reportStrings,
+  deleteGroup: deleteGroupStrings,
   appName: "Sacou",
   a11y: { createGroup: "Criar grupo", back: "Voltar", logo: "Logo do Sacou" },
   catalog: {

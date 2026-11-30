@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 
 import { useServices } from "../../../services/services-context";
-import { createSingleFlight } from "../../account/model/single-flight";
+import { createSingleFlight } from "../../../services/single-flight/single-flight";
 import {
   cardShareReducer,
   initialCardShareState,

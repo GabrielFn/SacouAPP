@@ -23,5 +23,9 @@ internal sealed record GroupChange(Group Group, ImmutableArray<GroupMember> Chan
 
     public ImmutableArray<MemberLevel> NewLevels { get; init; } = [];
 
-    public bool IsEmpty => ChangedMembers.IsEmpty && ChangedInvites.IsEmpty && ChangedGuests.IsEmpty && RemovedGuests.IsEmpty && NewLevels.IsEmpty;
+    /// <summary>Set only by <see cref="Group.Delete"/>: the store writes the mark on the group row (E6.10).</summary>
+    public GroupDeletion? Deletion { get; init; }
+
+    public bool IsEmpty => ChangedMembers.IsEmpty && ChangedInvites.IsEmpty && ChangedGuests.IsEmpty && RemovedGuests.IsEmpty
+        && NewLevels.IsEmpty && Deletion is null;
 }

@@ -35,5 +35,18 @@ internal sealed class GroupsDbContext(DbContextOptions<GroupsDbContext> options)
         modelBuilder.ApplyConfiguration(new MemberLevelConfiguration());
         modelBuilder.ApplyConfiguration(new GuestConfiguration());
         modelBuilder.ApplyConfiguration(new ContentReportConfiguration());
+        HideDeletedGroups(modelBuilder);
+    }
+
+    /// <summary>
+    /// Door 3 of E6.10: a deleted group is a missing group for every read, and so is each member of it. The few reads
+    /// that must see one call <c>IgnoreQueryFilters()</c>, on a closed list (the account deletion, ADR 0089). The
+    /// filter also holds for <c>ExecuteUpdate</c>, so a rename that lands after the deletion changes nothing.
+    /// </summary>
+    private void HideDeletedGroups(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<GroupRow>().HasQueryFilter(group => group.DeletedAt == null);
+        modelBuilder.Entity<MemberRow>().HasQueryFilter(member =>
+            Set<GroupRow>().Any(group => group.Id == member.GroupId && group.DeletedAt == null));
     }
 }

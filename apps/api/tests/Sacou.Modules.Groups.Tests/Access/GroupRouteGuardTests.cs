@@ -20,9 +20,9 @@ public sealed class GroupRouteGuardTests
 
     /// <summary>
     /// Get, rename, list members, change role and type, remove, leave, and create, list and revoke invites, and the six
-    /// of the settings and the saved templates, and the three of the admin's levels, and the report of E6.6: the guard must see them, or it checks nothing.
+    /// of the settings and the saved templates, and the three of the admin's levels, the report of E6.6 and the deletion of E6.10: the guard must see them, or it checks nothing.
     /// </summary>
-    private const int GroupRoutes = 22;
+    private const int GroupRoutes = 23;
     /// <summary>The nine of the rounds, their close (E3.18, ADR 0072) and the publication of the teams (R100, ADR 0078).</summary>
     private const int RoundRoutes = 11;
 

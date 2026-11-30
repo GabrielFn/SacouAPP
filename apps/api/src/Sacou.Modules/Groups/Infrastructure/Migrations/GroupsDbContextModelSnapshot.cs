@@ -84,6 +84,14 @@ namespace Sacou.Modules.Groups.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedByMemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by_member_id");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text")
@@ -94,6 +102,8 @@ namespace Sacou.Modules.Groups.Infrastructure.Migrations
 
                     b.ToTable("groups", "groups", t =>
                         {
+                            t.HasCheckConstraint("ck_groups_deleted", "(deleted_at IS NULL) = (deleted_by_member_id IS NULL)");
+
                             t.HasCheckConstraint("ck_groups_name_length", "char_length(name) BETWEEN 1 AND 240");
                         });
                 });

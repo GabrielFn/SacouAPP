@@ -1,0 +1,42 @@
+/** The group screen (R97 part 2, D6; ADR 0075; E6.12): the rounds of a group and its way into the group. */
+export const groupRoundsStrings = {
+  /** The title while the name of the group is not known yet. */
+  title: "Rodadas",
+  newRound: "Nova rodada",
+  roleLine: {
+    admin: "Você é admin",
+    coAdmin: "Você é co-admin",
+    scorekeeper: "Você é placar",
+    player: "Você é jogador",
+  },
+  membersShortcut: "Membros",
+  membersLabel: (count: string) => `Membros, ${count}`,
+  settingsShortcut: "Como jogamos",
+  settingsHint: "Regras, dia, horário e local",
+  settingsLabel: "Como jogamos, regras, dia, horário e local",
+  firstSteps: {
+    title: "Grupo criado. Agora:",
+    invite: "1. Chamar a galera para o grupo",
+    round: "2. Marcar a primeira rodada",
+    newRound: "Nova rodada",
+  },
+  upcoming: "Próximas",
+  recent: "Recentes",
+  state: {
+    open: "Aberta",
+    live: "Rolando agora",
+    ended: "Encerrada · Ver resumo",
+    canceled: "Cancelada",
+  },
+  rowTitle: (date: string, state: string) => `${date} · ${state}`,
+  rowLabel: (date: string, state: string, venue: string) => `${date}, ${state}, ${venue}`,
+  noUpcoming: "Nenhuma rodada marcada.",
+  recentHint: "Rodadas encerradas recentemente.",
+  emptyTitle: "Nenhuma rodada por aqui",
+  emptyOrganizer: "Marque a próxima em Nova rodada.",
+  emptyPlayer: "Quando a organização marcar uma rodada, ela aparece aqui.",
+  loading: "Carregando as rodadas",
+  errorTitle: "Não deu para carregar as rodadas",
+  errorBody: "Confira a conexão e tente de novo.",
+  retry: "Tentar de novo",
+} as const;

@@ -19,7 +19,7 @@ public sealed class GroupsModelTests : IDisposable
 
     /// <summary>A new column means changing this test and docs/seguranca/dados-pessoais.md (minimization, D9).</summary>
     [Theory]
-    [InlineData(typeof(GroupRow), "groups", "created_at,id,name")]
+    [InlineData(typeof(GroupRow), "groups", "created_at,deleted_at,deleted_by_member_id,id,name")]
     [InlineData(typeof(MemberRow), "members", "group_id,id,joined_at,left_at,member_type,role,status,user_id")]
     [InlineData(typeof(InviteRow), "invites", "created_at,created_by_member_id,expires_at,group_id,id,revoked_at,token_hash,use_count")]
     [InlineData(typeof(GroupSettingsRow), "group_settings", "group_id,saved_template_id,schema_version,settings,template_key,updated_at,updated_by_member_id")]
