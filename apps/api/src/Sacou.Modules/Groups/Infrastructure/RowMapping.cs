@@ -18,6 +18,20 @@ internal static class RowMapping
         CreatedAt = group.CreatedAt,
     };
 
+    /// <summary>The mark of a deleted group, or null for a live one; the check constraint sets both columns together.</summary>
+    public static GroupDeletion? ToDeletion(GroupRow row) =>
+        row.DeletedAt is { } at && row.DeletedByMemberId is { } by ? new GroupDeletion(new MemberId(by), at) : null;
+
+    /// <summary>The group row with the mark of its deletion (E6.10), written whole under the group lock.</summary>
+    public static GroupRow ToRow(Group group, GroupDeletion deletion) => new()
+    {
+        Id = group.Id.Value,
+        Name = group.Name.Value,
+        CreatedAt = group.CreatedAt,
+        DeletedAt = deletion.DeletedAt,
+        DeletedByMemberId = deletion.DeletedBy.Value,
+    };
+
     public static MemberRow ToRow(GroupId group, GroupMember member) => new()
     {
         Id = member.Id.Value,

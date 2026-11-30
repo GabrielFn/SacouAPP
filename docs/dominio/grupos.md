@@ -48,6 +48,7 @@ Decisão do Gabriel (pergunta 16, 09/11/2026): o Co-admin faz o dia a dia, mas n
 | `DrawTeams` (sortear os times da rodada, vendo as notas; E3.6, [sorteio.md](sorteio.md)) | sim | sim | não | não |
 | `WriteCourt` (escrever o stream da quadra da rodada, todos os tipos de evento, inclusive o fim manual; E3.7, [ADR 0060](../arquitetura/adr/0060-sincronizacao-do-stream-da-quadra.md)) | sim | sim | sim | não |
 | `ReportContent` (denunciar o apelido de outro membro ou o nome e o local do grupo; E6.6, [operação](../operacao/denuncias.md)) | sim | sim | sim | sim |
+| `DeleteGroup` (excluir o grupo para todos; E6.10) | sim | não | não | não |
 
 \* Recusado se for o último Admin ativo. O Placar não ganha poder nenhum no grupo: o único a mais é escrever a quadra (`WriteCourt`, E3.7); assumir a quadra é da E3.8.
 
@@ -77,6 +78,7 @@ Decisão do Gabriel (pergunta 16, 09/11/2026): o Co-admin faz o dia a dia, mas n
 | `POST /v1/groups/{groupId}/guests` `{ requestId, name, primaryPosition?, level? }` | `ManageGuests` (e `ManageMemberLevels` com `level`) | 201 `{ memberId }`; o mesmo `requestId` no mesmo grupo dá 200 com o mesmo `memberId`, sem mudar nada |
 | `PUT /v1/groups/{groupId}/guests/{memberId}` `{ name, primaryPosition }` | `ManageGuests` | 200 `{ memberId, name, primaryPosition }`, com `Cache-Control: no-store`; os dois campos são obrigatórios e `primaryPosition: null` limpa a posição |
 | `POST /v1/groups/{groupId}/leave` | `Leave` | 204 |
+| `DELETE /v1/groups/{groupId}` | `DeleteGroup` | 204, sem corpo (a confirmação pelo nome é só do app). Marca o grupo como excluído (`deleted_at`, `deleted_by_member_id`), revoga os convites válidos e remove os convidados sem conta, apagando o nome deles, na mesma transação, sob a trava do grupo. Depois disso toda rota do grupo responde 404 `groups.group-not-found`, e a lista "meus grupos" não o mostra (E6.10, parte 1) |
 | `POST /v1/groups/{groupId}/invites` | `ManageInvites` | 201 `{ inviteId, token, expiresAt }`, a única vez que o token sai |
 | `GET /v1/groups/{groupId}/invites` | `ManageInvites` | 200 `[{ inviteId, createdAt, createdBy, expiresAt, useCount }]`, só os válidos, do mais antigo ao mais novo |
 | `DELETE /v1/groups/{groupId}/invites/{inviteId}` | `ManageInvites` | 204, também para um link já revogado ou expirado |

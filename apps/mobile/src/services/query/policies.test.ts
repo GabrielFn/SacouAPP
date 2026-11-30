@@ -57,6 +57,7 @@ describe("cacheEffectsOf (P5, golden)", () => {
     [{ type: "acceptInvite" }, ["invalidate groups"]],
     [{ type: "renameGroup", groupId: G }, [`invalidate groups/${G}`, "invalidate groups"]],
     [{ type: "leaveGroup", groupId: G }, [`remove groups/${G}`, "invalidate groups"]],
+    [{ type: "deleteGroup", groupId: G }, [`remove groups/${G}`, "invalidate groups"]],
     [{ type: "createInvite", groupId: G }, [`invalidate groups/${G}/invites`]],
     [{ type: "revokeInvite", groupId: G }, [`invalidate groups/${G}/invites`]],
     [{ type: "memberLevelsChanged", groupId: G }, [`invalidate groups/${G}/member-levels`]],

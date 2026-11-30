@@ -26,7 +26,7 @@ public sealed class GroupsSchemaTests(IntegrationDatabase database) : IAsyncLife
         Assert.Equal(
             [
                 "ck_content_reports_reason", "ck_group_settings_document", "ck_group_settings_one_template", "ck_group_settings_schema_version", "ck_group_settings_template_key",
-                "ck_groups_name_length", "ck_guests_name", "ck_guests_primary_position", "ck_invites_token_hash_length", "ck_invites_use_count", "ck_member_levels_level", "ck_members_left_at", "ck_members_member_type",
+                "ck_groups_deleted", "ck_groups_name_length", "ck_guests_name", "ck_guests_primary_position", "ck_invites_token_hash_length", "ck_invites_use_count", "ck_member_levels_level", "ck_members_left_at", "ck_members_member_type",
                 "ck_members_role", "ck_members_status", "ck_saved_templates_document", "ck_saved_templates_name_length", "ck_saved_templates_schema_version",
             ],
             await ReadAsync(connection, "SELECT conname FROM pg_constraint WHERE contype = 'c' AND connamespace = 'groups'::regnamespace ORDER BY conname"));

@@ -17,7 +17,7 @@ import {
 } from "../model/delete-account.reducer";
 import { blockerNotice, canDelete, type BlockerNotice } from "../model/delete-account.selectors";
 import { createPasswordHandoff } from "../model/password-handoff";
-import { createSingleFlight } from "../model/single-flight";
+import { createSingleFlight } from "../../../services/single-flight/single-flight";
 import {
   deleteAccountMutation,
   deletionBlockersQuery,

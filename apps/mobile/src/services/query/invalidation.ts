@@ -6,7 +6,7 @@ import { groupIdOf, queryKeys, type SacouQueryKey } from "./query-keys";
 /** A mutation that went through, as the cache needs to know it (D6). */
 export type MutationEvent =
   | { readonly type: "createGroup" | "acceptInvite" }
-  | { readonly type: "renameGroup" | "leaveGroup"; readonly groupId: string }
+  | { readonly type: "renameGroup" | "leaveGroup" | "deleteGroup"; readonly groupId: string }
   | { readonly type: "createInvite" | "revokeInvite"; readonly groupId: string }
   /** A level was set: the levels are read again (never persisted, ADR 0047). */
   | { readonly type: "memberLevelsChanged"; readonly groupId: string }
@@ -130,12 +130,25 @@ function isChildEvent(event: MutationEvent): event is ChildEvent {
   return event.type in STALE_CHILD;
 }
 
-/** What each mutation makes stale, pure and tested as a golden table (P5). */
-export function cacheEffectsOf(event: MutationEvent): readonly CacheEffect[] {
-  if (isMemberEvent(event)) return memberEffects(event);
-  if (isSettingsEvent(event)) return settingsEffects(event);
-  if (isRoundEvent(event)) return roundEffects(event);
-  if (isChildEvent(event)) return [invalidate(STALE_CHILD[event.type](event.groupId))];
+type GroupEvent = Extract<
+  MutationEvent,
+  { readonly type: "createGroup" | "acceptInvite" | "renameGroup" | "leaveGroup" | "deleteGroup" }
+>;
+
+const GROUP_EVENTS: ReadonlySet<MutationEvent["type"]> = new Set<GroupEvent["type"]>([
+  "createGroup",
+  "acceptInvite",
+  "renameGroup",
+  "leaveGroup",
+  "deleteGroup",
+]);
+
+function isGroupEvent(event: MutationEvent): event is GroupEvent {
+  return GROUP_EVENTS.has(event.type);
+}
+
+/** The list of groups, and the group itself: renamed, or gone for this person (left, or deleted in E6.10). */
+function groupEffects(event: GroupEvent): readonly CacheEffect[] {
   switch (event.type) {
     case "createGroup":
     case "acceptInvite":
@@ -143,13 +156,23 @@ export function cacheEffectsOf(event: MutationEvent): readonly CacheEffect[] {
     case "renameGroup":
       return [invalidate(queryKeys.group(event.groupId)), invalidate(queryKeys.groups())];
     case "leaveGroup":
+    case "deleteGroup":
       return [remove(queryKeys.group(event.groupId)), invalidate(queryKeys.groups())];
-    case "profileSaved":
-      return [
-        { action: "set", key: queryKeys.myProfile(), data: event.profile },
-        ...event.cachedGroupIds.map((groupId) => invalidate(queryKeys.members(groupId))),
-      ];
   }
+}
+
+/** What each mutation makes stale, pure and tested as a golden table (P5). */
+export function cacheEffectsOf(event: MutationEvent): readonly CacheEffect[] {
+  if (isMemberEvent(event)) return memberEffects(event);
+  if (isSettingsEvent(event)) return settingsEffects(event);
+  if (isRoundEvent(event)) return roundEffects(event);
+  if (isChildEvent(event)) return [invalidate(STALE_CHILD[event.type](event.groupId))];
+  if (isGroupEvent(event)) return groupEffects(event);
+  // Only "profileSaved" is left: a new event without a branch above fails the build on `event.profile`.
+  return [
+    { action: "set", key: queryKeys.myProfile(), data: event.profile },
+    ...event.cachedGroupIds.map((groupId) => invalidate(queryKeys.members(groupId))),
+  ];
 }
 
 const CONFLICT = 409;

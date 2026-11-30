@@ -118,11 +118,14 @@ internal sealed partial class PostgresGroupStore
         }
     }
 
-    /// <summary>A member of the person in a group this pass did not lock, committed while the pass waited for the person's lock.</summary>
+    /// <summary>
+    /// A member of the person in a group this pass did not lock, committed while the pass waited for the person's lock.
+    /// Deleted groups count: the pass locked them too (E6.10).
+    /// </summary>
     private async Task<bool> JoinedMeanwhileAsync(UserId user, IReadOnlyList<Group> locked, CancellationToken cancellationToken)
     {
         Guid[] known = [.. locked.Select(group => group.Id.Value)];
-        return await database.Members.AsNoTracking()
+        return await database.Members.AsNoTracking().IgnoreQueryFilters()
             .AnyAsync(member => member.UserId == user.Value && !known.Contains(member.GroupId), cancellationToken).ConfigureAwait(false);
     }
 
@@ -133,14 +136,14 @@ internal sealed partial class PostgresGroupStore
     /// </summary>
     private async Task<IReadOnlyList<Group>> LockGroupsOfAsync(UserId user, CancellationToken cancellationToken)
     {
-        var ids = await database.Members.AsNoTracking()
+        var ids = await database.Members.AsNoTracking().IgnoreQueryFilters()
             .Where(member => member.UserId == user.Value)
             .Select(member => member.GroupId).Distinct().OrderBy(id => id)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
         var groups = new List<Group>(ids.Count);
         foreach (var id in ids)
         {
-            if (await LockAndLoadAsync(new GroupId(id), cancellationToken).ConfigureAwait(false) is { } group)
+            if (await LockAndLoadIncludingDeletedAsync(new GroupId(id), cancellationToken).ConfigureAwait(false) is { } group)
             {
                 groups.Add(group);
             }
@@ -148,4 +151,13 @@ internal sealed partial class PostgresGroupStore
 
         return groups;
     }
+
+    /// <summary>
+    /// The one lock that takes a deleted group (E6.10, door 2): without it, <see cref="JoinedMeanwhileAsync"/> would
+    /// find the person's member in a group no pass can lock, and the erasure would give up with the user id written.
+    /// </summary>
+    private async Task<Group?> LockAndLoadIncludingDeletedAsync(GroupId group, CancellationToken cancellationToken) =>
+        await GroupRowLock.TryLockIncludingDeletedAsync(database, group, cancellationToken).ConfigureAwait(false)
+            ? await LoadLockedAsync(group, cancellationToken).ConfigureAwait(false)
+            : null;
 }

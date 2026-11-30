@@ -9,8 +9,9 @@ import { Screen } from "../../../ui/Screen";
 import { Text } from "../../../ui/Text";
 import { useGroupSettingsScreen } from "../hooks/use-group-settings-screen";
 import { templateLabelText } from "../model/group-settings.selectors";
-import { queueRuleHref } from "../navigation";
+import { groupsHref, queueRuleHref } from "../navigation";
 import { SETTINGS_SCREEN } from "../model/settings-layout";
+import { DeleteGroupSection } from "./DeleteGroupSection";
 import { GroupReportSection } from "./ReportGroupRow";
 import { SettingsBlockView } from "./SettingsBlockView";
 import { SettingsHeader } from "./SettingsHeader";
@@ -77,6 +78,14 @@ export function GroupSettingsScreen({ groupId }: GroupSettingsScreenProps) {
       ))}
       <SettingsSheets model={model} ready={ready} />
       <GroupReportSection groupId={groupId} />
+      <DeleteGroupSection
+        groupId={groupId}
+        groupName={ready.group.name}
+        role={ready.group.role}
+        onDeleted={() => {
+          router.replace(groupsHref);
+        }}
+      />
     </Screen>
   );
 }

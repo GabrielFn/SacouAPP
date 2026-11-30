@@ -179,6 +179,14 @@ const OPERATIONS: readonly Operation[] = [
     null,
   ],
   [
+    "deleteGroup",
+    (a) => a.deleteGroup(GROUP),
+    "DELETE",
+    "/v1/groups/{groupId}",
+    `/v1/groups/${GROUP}`,
+    null,
+  ],
+  [
     "reportContent",
     (a) => a.reportContent(GROUP, { reportedMemberId: MEMBER, reason: "impersonation" }),
     "POST",
@@ -367,8 +375,8 @@ afterEach(() => {
 });
 
 describe("every operation builds the request of the contract (H1)", () => {
-  test("the table covers the 36 operations", () => {
-    expect(new Set(OPERATIONS.map(([name]) => name.split(" ")[0])).size).toBe(36);
+  test("the table covers the 37 operations", () => {
+    expect(new Set(OPERATIONS.map(([name]) => name.split(" ")[0])).size).toBe(37);
   });
 
   test.each(OPERATIONS)("%s", async (_name, call, method, _template, path, body) => {
