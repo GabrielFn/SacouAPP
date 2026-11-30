@@ -64,9 +64,13 @@ describe("the reducers of screens 19 and 19d hold no token", () => {
     expect(opened).toEqual({ sheetMemberId: "m", level: null, confirm: null });
     const leaving = membersScreenReducer(opened, { type: "leave-asked" });
     expect(leaving).toEqual({ sheetMemberId: null, level: null, confirm: { kind: "leave" } });
-    const revoking = membersScreenReducer(leaving, { type: "revoke-asked", inviteId: "i" });
-    expect(revoking.confirm).toEqual({ kind: "revoke-invite", inviteId: "i" });
-    expect(membersScreenReducer(revoking, { type: "confirm-closed" })).toEqual(
+    const removing = membersScreenReducer(leaving, {
+      type: "member-confirm-asked",
+      kind: "remove",
+      memberId: "m",
+    });
+    expect(removing.confirm).toEqual({ kind: "remove", memberId: "m" });
+    expect(membersScreenReducer(removing, { type: "confirm-closed" })).toEqual(
       initialMembersScreenState,
     );
     expect(membersScreenReducer(opened, { type: "sheet-closed" })).toEqual(

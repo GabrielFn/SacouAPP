@@ -161,11 +161,15 @@ export interface MemberRowProps {
   readonly onOptions: (() => void) | null;
 }
 
-/** One row of screen 19: the initials, the nickname and role, the positions and, for admins, the level. */
-export function MemberRow({ model, own, level, onLevel, onOptions }: MemberRowProps) {
-  const { tokens } = useTheme();
+export interface MemberIdentityProps {
+  readonly model: MemberRowModel;
+  readonly own: boolean;
+}
+
+/** The avatar with the nickname, the badge (not for Jogador) and the line of positions. */
+function MemberIdentity({ model, own }: MemberIdentityProps) {
   return (
-    <ListRowFrame>
+    <>
       <Avatar initials={model.initials} dashed={model.dashedAvatar} own={own} />
       <HeadedBlock
         heading={
@@ -173,19 +177,56 @@ export function MemberRow({ model, own, level, onLevel, onOptions }: MemberRowPr
             <Text variant="bodyStrong" numberOfLines={1} style={{ flexShrink: 1 }}>
               {model.title}
             </Text>
-            <MemberBadge label={model.badgeLabel} look={model.badgeLook} />
+            {model.badge === null ? null : (
+              <MemberBadge label={model.badge.label} look={model.badge.look} />
+            )}
           </>
         }
       >
-        <Text variant="muted" numberOfLines={1}>
-          {model.detail}
-        </Text>
+        {model.detail === "" ? null : (
+          <Text variant="muted" numberOfLines={1}>
+            {model.detail}
+          </Text>
+        )}
       </HeadedBlock>
-      {level === null ? null : <LevelBadge model={level} onPress={onLevel} />}
-      {onOptions === null ? null : (
+    </>
+  );
+}
+
+/**
+ * One row of screen 19: the initials, the nickname and role, the positions and, for admins, the level.
+ * With options, the whole row opens the sheet 19c like the "⋯" does (E6.12, criterion 18): the "⋯" is only
+ * a hint and the screen reader reads one button, not two; the level has its own target.
+ */
+export function MemberRow({ model, own, level, onLevel, onOptions }: MemberRowProps) {
+  const { tokens } = useTheme();
+  const identityStyle = {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: tokens.spacing.s10,
+    minHeight: tokens.sizes.memberRowMin,
+  } as const;
+  return (
+    <ListRowFrame>
+      {onOptions === null ? (
+        <View style={identityStyle}>
+          <MemberIdentity model={model} own={own} />
+        </View>
+      ) : (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={model.optionsLabel}
+          onPress={onOptions}
+          style={identityStyle}
+        >
+          <MemberIdentity model={model} own={own} />
+        </Pressable>
+      )}
+      {level === null ? null : <LevelBadge model={level} onPress={onLevel} />}
+      {onOptions === null ? null : (
+        <Pressable
+          accessible={false}
           onPress={onOptions}
           style={{
             minWidth: tokens.sizes.moreButtonWidth,
