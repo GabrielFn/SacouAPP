@@ -45,6 +45,8 @@ A E4.5 liga o app às rotas de configuração do grupo da E3.3 ([ADR 0041](0041-
 
 **D7 · Tela 19d, convite (sensível).**
 
+> **Emenda (E6.12, [ADR 0090](0090-tipo-no-convite-do-grupo.md), D5 e D6):** um link guardado por grupo **e tipo** (`sacou.invite.<groupId>` para avulso, `sacou.invite.<groupId>.regular` para mensalista); a porta vira `read/save/forget(groupId, memberType)`, `remove(groupId)` e `clearAll()`; o link guardado só vale se o servidor o lista com o mesmo `inviteId` e o mesmo `memberType`.
+
 - **Um lugar para o token:** a porta `InviteLinkStore` (`read`, `save`, `remove`, `clearAll`), real sobre `expo-secure-store` com uma chave por grupo e um índice dos grupos (o armazenamento do sistema não lista as próprias chaves), falsa em memória. O token nasce no resultado da única mutação da tela (`gcTime: 0`), que também é quem o segura na memória enquanto a tela está aberta; nunca no cache do Query, no reducer, em parâmetro de rota ou em log. O link é montado na hora de desenhar, copiar ou mandar.
 - **Ao abrir:** se há link guardado e o `inviteId` ainda está em `listInvites`, usa ele; senão, apaga a cópia e cria outro. Uma falha ao gravar a cópia não perde o link: ele aparece, e outro é criado na próxima visita.
 - **Desativar e gerar outro:** revoga o mostrado (um `invite-not-found` conta como feito), apaga a cópia e cria outro, nessa ordem; recusa no meio mostra o erro e "Tentar de novo", que relê o guardado. "Revogar" na aba "Convites" apaga a cópia quando é o mesmo convite. Sair do grupo ou virar Placar ou Jogador apaga a cópia (o servidor já matou os links).
