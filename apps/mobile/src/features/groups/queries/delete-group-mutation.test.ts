@@ -107,6 +107,26 @@ describe("Excluir grupo (E6.10)", () => {
     expect(gone.count).toBe(1);
   });
 
+  test("an invite store that fails to forget still leaves no court session of the group", async () => {
+    const { fake, client, court } = await setup();
+    const store = {
+      ...createMemoryInviteLinkStore({ [GROUP]: LINK }),
+      remove: () => Promise.reject(new Error("storage")),
+    };
+    const options = deleteGroupMutation(
+      { api: fake.api, client, store, court },
+      GROUP,
+      createSingleFlight<null>(),
+      () => undefined,
+    );
+    fake.respond("deleteGroup", apiOk(null));
+
+    await new MutationObserver(client, options).mutate().catch(() => undefined);
+
+    expect((await court.load(COURT_OF_GROUP)).ok).toBe(false);
+    expect((await court.load(COURT_OF_OTHER)).ok).toBe(true);
+  });
+
   test("two taps in the same frame send one request", async () => {
     const { fake, observer } = await setup();
     fake.respond("deleteGroup", apiOk(null));
