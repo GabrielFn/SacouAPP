@@ -227,3 +227,5 @@
 
 ## 30/11/2026
 - **E6.12 S10 (#284), verificador (menor):** `SectionHead` em `features/groups/ui/MembersLists.tsx:40` liga o cabeçalho por `column: boolean`; mais fiel a react-composition-patterns passar `<LevelColumnHeader />` por `children`. `model/member-levels.test.ts:6` e `model/report.test.ts:7` ainda importam de `../hooks/use-members-screen` (já vinha da `main`). Fazer quando a tela 19 for mexida de novo.
+- **E6.12 Parte 2B, revisor (baixo):** o teste que reprova "revog" nos textos cobre só `apps/mobile/src/strings`; estender a `apps/web/src/strings.pt-BR.ts`.
+- **E6.12 Parte 2, teste no celular (o emulador não cobriu):** entrar por um link de mensalista com uma segunda conta e ver o tipo em Membros; a frase "você entra como mensalista" na página `/c` (login web não roda em localhost); Co-admin sem "Excluir grupo" em Ajustes do grupo.
