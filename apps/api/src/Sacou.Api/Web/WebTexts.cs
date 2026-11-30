@@ -99,6 +99,8 @@ internal static class WebTexts
     [
         "Envie do mesmo e-mail que você usa para entrar no Sacou.",
         "Diga o seu apelido no Sacou.",
+        // Question 293 (E6.9): the operator's confirmation with a code, so the person does not take it for a scam.
+        "Vamos mandar uma confirmação para o e-mail da conta. A exclusão acontece depois da sua resposta.",
         "A exclusão é feita em até 15 dias, e você recebe a confirmação por e-mail.",
         "Um pedido de outro endereço recebe uma resposta pedindo que você escreva do e-mail da conta.",
     ];

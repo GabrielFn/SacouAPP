@@ -99,6 +99,7 @@ public sealed class DataProtectionContactTests(SacouApiFactory factory) : IClass
     [InlineData("Envie do mesmo e-mail que você usa para entrar no Sacou.")]
     [InlineData("Diga o seu apelido no Sacou.")]
     [InlineData("em até 15 dias")]
+    [InlineData("Vamos mandar uma confirmação para o e-mail da conta. A exclusão acontece depois da sua resposta.")]
     [InlineData("Um pedido de outro endereço recebe uma resposta pedindo que você escreva do e-mail da conta.")]
     public async Task WithTheContact_TheBlockSaysHowToAsk(string text)
     {
