@@ -21,7 +21,7 @@ import { optionsLevelText } from "../model/member-levels";
 import { isOnlyYou, membersSections } from "../model/members-sections";
 import { memberName, membersHeader } from "../model/members.selectors";
 import { groupInviteHref, groupRatingsHref, groupsHref } from "../navigation";
-import { LevelNotices, MemberLevelDialog } from "./MemberLevelParts";
+import { LevelPrivacyLine, MemberLevelDialog, PendingNotesStrip } from "./MemberLevelParts";
 import { MemberOptionsSheet } from "./MemberOptionsSheet";
 import { MembersSectionsList } from "./MembersLists";
 import { ReportSentNotice } from "./ReportSentNotice";
@@ -102,6 +102,7 @@ function MembersDialogs({ model, onLeft }: MembersDialogsProps) {
             ? null
             : optionsLevelText(model.levelOf(model.sheet.target.memberId))
         }
+        levelHint={model.drawEnabled === false ? strings.ratings.optionsRow.drawOff : null}
         onLevel={(target) => {
           dispatch({ type: "level-opened", memberId: target.memberId });
         }}
@@ -164,6 +165,21 @@ function MembersLoading({ failure, onRetry }: MembersLoadingProps) {
   );
 }
 
+export interface PendingNotesProps {
+  readonly count: number;
+  readonly onReview: () => void;
+}
+
+/** The informative strip of the draw notes, only with something to check (criterion 64). */
+function PendingNotes({ count, onReview }: PendingNotesProps) {
+  return count === 0 ? null : <PendingNotesStrip count={count} onReview={onReview} />;
+}
+
+/** With the draw off the rows show no level (criterion 65); the sheet 19c still opens the 19a. */
+function rowLevelsOf(model: MembersScreenModel): MembersScreenModel["levelOf"] {
+  return model.drawEnabled === true ? model.levelOf : null;
+}
+
 /** Where "Convidar para o grupo" goes: the footer, or the body when the admin is alone (criterion 15a). */
 function inviteSlots(canInvite: boolean, alone: boolean) {
   return { footer: canInvite && !alone, body: canInvite && alone };
@@ -209,6 +225,7 @@ export function MembersScreen({ groupId }: MembersScreenProps) {
     />
   );
   const screenError = visibleError(model);
+  const rowLevels = rowLevelsOf(model);
   return (
     <Screen scroll footer={slots.footer ? invite : undefined}>
       <BackBar title={membersHeader(group.data.name, group.data.role)} fallbackHref={groupsHref} />
@@ -218,15 +235,14 @@ export function MembersScreen({ groupId }: MembersScreenProps) {
         </Text>
         <Text variant="muted">{texts.count(group.data.activeMembers)}</Text>
       </View>
+      {rowLevels === null ? null : <LevelPrivacyLine />}
       <TypeChangeNotice text={model.typeNotice} />
-      {model.levelOf === null ? null : (
-        <LevelNotices
-          pendingCount={model.pendingCount}
-          onReview={() => {
-            router.push(groupRatingsHref(groupId));
-          }}
-        />
-      )}
+      <PendingNotes
+        count={model.pendingCount}
+        onReview={() => {
+          router.push(groupRatingsHref(groupId));
+        }}
+      />
       {screenError === null ? null : <ErrorStrip text={screenError} />}
       <ReportSentNotice visible={model.report.sent} />
       <MembersSectionsList
@@ -237,7 +253,7 @@ export function MembersScreen({ groupId }: MembersScreenProps) {
         })}
         all={members.data}
         now={wallClockNow()}
-        levelOf={model.levelOf}
+        levelOf={rowLevels}
         onLevel={(memberId) => {
           model.dispatch({ type: "level-opened", memberId });
         }}

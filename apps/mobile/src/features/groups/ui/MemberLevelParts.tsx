@@ -1,10 +1,12 @@
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import { wallClockNow } from "../../../services/api/wall-clock";
 import { strings } from "../../../strings/pt-BR";
 import { useTheme } from "../../../theme/theme-context";
-import { LockIcon, WarningIcon } from "../../../ui/Icons";
+import { fontFamilies } from "../../../theme/tokens.data";
+import { LockIcon } from "../../../ui/Icons";
 import { LevelSheet } from "../../../ui/LevelSheet";
+import { InfoStrip } from "../../../ui/NoticeStrip";
 import { Text } from "../../../ui/Text";
 import type { MembersScreenModel } from "../hooks/use-members-screen";
 import { memberRowModel } from "../model/members.selectors";
@@ -14,52 +16,39 @@ import { memberRowModel } from "../model/members.selectors";
 
 const ratingTexts = strings.ratings;
 
-export interface PendingLevelsStripProps {
+export interface PendingNotesStripProps {
   readonly count: number;
   readonly onReview: () => void;
 }
 
-/** "3 notas para confirmar. O sorteio usa a sugestão até lá." with "Revisar" (opens 19b). */
-function PendingLevelsStrip({ count, onReview }: PendingLevelsStripProps) {
-  const { colors, tokens } = useTheme();
+/** "⚖ 3 notas do sorteio para conferir." with "Conferir" (opens 19b): the informative strip (criterion 64). */
+export function PendingNotesStrip({ count, onReview }: PendingNotesStripProps) {
   return (
-    <Pressable
-      accessibilityRole="link"
+    <InfoStrip
+      text={ratingTexts.pending.count(count)}
+      action={ratingTexts.pending.review}
       accessibilityLabel={ratingTexts.pendingLabel(count)}
       onPress={onReview}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: tokens.spacing.s10,
-        minHeight: tokens.sizes.levelBadgeHeight,
-        paddingHorizontal: tokens.spacing.m,
-        borderRadius: tokens.radii.button,
-        backgroundColor: colors.noticeFill,
-        borderWidth: tokens.borderWidths.thin,
-        borderColor: colors.waitingBorder,
-      }}
-    >
-      <WarningIcon />
-      <Text style={{ flex: 1 }}>
-        <Text variant="bodyStrong">{ratingTexts.pending.count(count)}</Text>
-        {` ${ratingTexts.pending.body}`}
-      </Text>
-      <Text variant="bodyStrong" style={{ color: colors.infoText }}>
-        {ratingTexts.pending.review}
-      </Text>
-    </Pressable>
+    />
   );
 }
 
-/** "A nota é usada no sorteio. Só admins veem." */
-function LevelPrivacyLine() {
+/** "Só admins veem a nota. Ela serve para equilibrar os times.", under the title (criterion 66). */
+export function LevelPrivacyLine() {
+  return <Text variant="muted">{ratingTexts.privacyRow}</Text>;
+}
+
+/** "🔒 NOTA DO SORTEIO", the head of the column of the levels at the right of the first section. */
+export function LevelColumnHeader() {
   const { tokens } = useTheme();
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.spacing.s6 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.spacing.xs }}>
       <LockIcon />
-      <Text variant="muted" style={{ flex: 1 }}>
-        {`${ratingTexts.privacyRow} `}
-        <Text variant="bodyStrong">{ratingTexts.privacyRowStrong}</Text>
+      <Text
+        variant="muted"
+        style={{ fontFamily: fontFamilies.body700, fontSize: tokens.fontSizes.small }}
+      >
+        {ratingTexts.columnHeader}
       </Text>
     </View>
   );
@@ -96,20 +85,5 @@ export function MemberLevelDialog({ model }: MemberLevelDialogProps) {
         model.dispatch({ type: "level-closed" });
       }}
     />
-  );
-}
-
-export interface LevelNoticesProps {
-  readonly pendingCount: number;
-  readonly onReview: () => void;
-}
-
-/** The pending strip, when something waits, and the privacy line under the tabs. */
-export function LevelNotices({ pendingCount, onReview }: LevelNoticesProps) {
-  return (
-    <>
-      {pendingCount === 0 ? null : <PendingLevelsStrip count={pendingCount} onReview={onReview} />}
-      <LevelPrivacyLine />
-    </>
   );
 }

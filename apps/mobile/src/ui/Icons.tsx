@@ -264,7 +264,22 @@ export function RulesIcon({ color }: IconProps) {
   );
 }
 
-/** The warning of the "N notas para confirmar" strip (Membros.dc.html). */
+/** A scale, before the draw notes to check: what they are for is balancing the teams (E6.12, criterion 64). */
+export function BalanceIcon({ color }: IconProps) {
+  const { colors, tokens } = useTheme();
+  return (
+    <StrokeIcon
+      color={color ?? colors.text}
+      size={tokens.sizes.chevronIcon}
+      strokeWidth={HEADER_STROKE_WIDTH}
+    >
+      <Path d="M12 4v16M8 20h8M5 7h14" />
+      <Path d="M5 7l-3 6a3 3 0 0 0 6 0L5 7zM19 7l-3 6a3 3 0 0 0 6 0l-3-6z" />
+    </StrokeIcon>
+  );
+}
+
+/** The warning of a strip that asks for attention. */
 export function WarningIcon({ color }: IconProps) {
   const { tokens } = useTheme();
   return (

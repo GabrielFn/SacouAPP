@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
   inviteBaseUrl: null as string | null,
   canInvite: true,
   canRate: false,
+  drawEnabled: undefined as boolean | undefined,
   pendingCount: 0,
   reportSent: false,
   members: [] as readonly Member[],
@@ -36,6 +37,7 @@ vi.mock("../hooks/use-members-screen", () => ({
     typeNotice: state.typeNotice,
     canInvite: state.canInvite,
     levelOf: state.canRate ? () => ({ kind: "none", reviewed: false }) : null,
+    drawEnabled: state.drawEnabled,
     pendingCount: state.pendingCount,
     levelSheet: null,
     errorText: null,
@@ -61,7 +63,10 @@ vi.mock("../../../ui/Icons", () => ({
 }));
 vi.mock("./MemberOptionsSheet", () => ({ MemberOptionsSheet: () => null }));
 vi.mock("./MemberLevelParts", () => ({
-  LevelNotices: function LevelNotices() {
+  LevelPrivacyLine: function LevelPrivacyLine() {
+    return null;
+  },
+  PendingNotesStrip: function PendingNotesStrip() {
     return null;
   },
   MemberLevelDialog: () => null,
@@ -78,6 +83,20 @@ const childNames = (): readonly string[] => {
   return children.flatMap((child) =>
     child !== null && child !== false && typeof child.type === "function" ? [child.type.name] : [],
   );
+};
+
+/** The count handed to the strip of the draw notes; 0 draws nothing. */
+const pendingNotesCount = (): number | undefined => {
+  const screen = MembersScreen({ groupId: "g" }) as Element;
+  const children = [screen.props.children].flat(2) as readonly (Element | null | false)[];
+  const strip = children.find(
+    (child) =>
+      child !== null &&
+      child !== false &&
+      typeof child.type === "function" &&
+      child.type.name === "PendingNotes",
+  );
+  return (strip as ReactElement<{ count: number }> | undefined)?.props.count;
 };
 
 const footerOf = (): unknown =>
@@ -104,19 +123,36 @@ describe("the invite footer of screen 19", () => {
   });
 });
 
-describe("the level is only for admins and co-admins (ADR 0047)", () => {
+describe("the level is only for admins and co-admins (ADR 0047; criteria 64 to 66)", () => {
   beforeEach(() => {
     state.canRate = false;
-    state.pendingCount = 3;
+    state.drawEnabled = true;
+    state.pendingCount = 0;
   });
 
   test("Placar and Jogador see no pending strip and no privacy line", () => {
-    expect(childNames()).not.toContain("LevelNotices");
+    expect(pendingNotesCount()).toBe(0);
+    expect(childNames()).not.toContain("LevelPrivacyLine");
   });
 
-  test("an admin sees N notas para confirmar and Só admins veem", () => {
+  test("an admin with the draw on sees the informative strip and the privacy line", () => {
     state.canRate = true;
-    expect(childNames()).toContain("LevelNotices");
+    state.pendingCount = 3;
+    expect(pendingNotesCount()).toBe(3);
+    expect(childNames()).toContain("LevelPrivacyLine");
+  });
+
+  test("nothing pending: the privacy line stays, the strip leaves", () => {
+    state.canRate = true;
+    expect(pendingNotesCount()).toBe(0);
+    expect(childNames()).toContain("LevelPrivacyLine");
+  });
+
+  test.each([false, undefined])("the draw %s: no strip and no privacy line", (drawEnabled) => {
+    state.canRate = true;
+    state.drawEnabled = drawEnabled;
+    expect(pendingNotesCount()).toBe(0);
+    expect(childNames()).not.toContain("LevelPrivacyLine");
   });
 });
 

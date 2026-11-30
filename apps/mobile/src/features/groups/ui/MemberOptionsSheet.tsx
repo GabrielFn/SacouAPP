@@ -58,17 +58,21 @@ function RoleChips({ chips, lastAdmin, disabled, onRole }: RoleChipsProps) {
 
 export interface LevelRowProps {
   readonly text: string;
+  /** "Usada quando o sorteio estiver ligado." under the title while the draw is off (criterion 65). */
+  readonly hint: string | null;
   readonly disabled: boolean;
   readonly onPress: () => void;
 }
 
 /** "Nota do sorteio · 4,0 · sugerida": opens the sheet 19a (admins only, ADR 0047). */
-function LevelRow({ text, disabled, onPress }: LevelRowProps) {
+function LevelRow({ text, hint, disabled, onPress }: LevelRowProps) {
   const { colors, tokens } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={levelTexts.label(text)}
+      accessibilityLabel={
+        hint === null ? levelTexts.label(text) : `${levelTexts.label(text)}. ${hint}`
+      }
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -84,9 +88,10 @@ function LevelRow({ text, disabled, onPress }: LevelRowProps) {
         backgroundColor: colors.surface,
       }}
     >
-      <Text variant="bodyStrong" style={{ flex: 1 }}>
-        {levelTexts.title}
-      </Text>
+      <View style={{ flex: 1 }}>
+        <Text variant="bodyStrong">{levelTexts.title}</Text>
+        {hint === null ? null : <Text variant="muted">{hint}</Text>}
+      </View>
       <Text variant="muted">{text}</Text>
       <ChevronRightIcon color={colors.textMuted} />
     </Pressable>
@@ -166,6 +171,8 @@ export interface MemberOptionsSheetProps {
   readonly onLeave: () => void;
   /** "Nota do sorteio" and its text; `null` for who cannot see the levels. */
   readonly levelText: string | null;
+  /** Said under "Nota do sorteio" while the draw of the group is off; `null` with it on. */
+  readonly levelHint: string | null;
   readonly onLevel: (target: Member) => void;
   readonly onRemove: (target: Member) => void;
   /** "Denunciar" on another row, for every role (E6.6). */
@@ -184,6 +191,7 @@ export function MemberOptionsSheet({
   onType,
   onLeave,
   levelText,
+  levelHint,
   onLevel,
   onRemove,
   onReport,
@@ -217,6 +225,7 @@ export function MemberOptionsSheet({
       {options.showsLevel && levelText !== null ? (
         <LevelRow
           text={levelText}
+          hint={levelHint}
           disabled={pending}
           onPress={() => {
             onLevel(target);

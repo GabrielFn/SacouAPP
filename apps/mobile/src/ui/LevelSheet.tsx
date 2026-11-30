@@ -9,6 +9,7 @@ import { Button } from "./Button";
 import { Chip } from "./Chip";
 import { ErrorStrip } from "./ErrorStrip";
 import { LockIcon, MinusIcon, PlusIcon } from "./Icons";
+import { levelDescription } from "./level-description";
 import {
   LEVEL_SHORTCUTS,
   canStep,
@@ -68,7 +69,10 @@ export interface LevelPickerProps {
   readonly onChange: (tenths: LevelTenths) => void;
 }
 
-/** The big number between minus and plus, the shortcuts 1 to 5 and the two ends of the scale. */
+/**
+ * The big number between minus and plus, the phrase of its level under it (criterion 70), the shortcuts 1
+ * to 5 and the two ends of the scale.
+ */
 function LevelPicker({ value, disabled, onChange }: LevelPickerProps) {
   const { tokens } = useTheme();
   const step = (direction: -1 | 1) => {
@@ -115,6 +119,9 @@ function LevelPicker({ value, disabled, onChange }: LevelPickerProps) {
           <PlusIcon />
         </StepButton>
       </View>
+      <Text variant="muted" style={{ textAlign: "center" }}>
+        {levelDescription(value)}
+      </Text>
       <View
         accessibilityRole="toolbar"
         accessibilityLabel={texts.shortcuts}
@@ -144,7 +151,7 @@ function LevelPicker({ value, disabled, onChange }: LevelPickerProps) {
 
 export interface LevelSheetProps {
   readonly visible: boolean;
-  /** The nickname; "Nota de {name}". */
+  /** The nickname; "Nota do sorteio de {name}". */
   readonly name: string;
   /** "Ponteira · líbero · mensalista". */
   readonly detail: string;
@@ -163,7 +170,7 @@ export interface LevelSheetProps {
 }
 
 /**
- * The sheet 19a, "Nota de Bia" (NotaMembro.dc.html). Controlled: the owner keeps the draft (screen 19,
+ * The sheet 19a, "Nota do sorteio de Bia" (NotaMembro.dc.html). Controlled: the owner keeps the draft (screen 19,
  * and later the guest of 21a), so the sheet holds no state. The level is private (ADR 0047): nothing here
  * logs it.
  */
