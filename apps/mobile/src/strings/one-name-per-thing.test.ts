@@ -25,13 +25,38 @@ function leavesOf(value: unknown, path: string): readonly Leaf[] {
   );
 }
 
-const TEXT_FILE = /.pt-BR.ts$/;
+const TEXT_FILE = /\.pt-BR\.ts$/;
 const textFiles = readdirSync(__dirname).filter((file) => TEXT_FILE.test(file));
 const modules = import.meta.glob<Record<string, unknown>>("./*.pt-BR.ts", { eager: true });
 
-/** Every export of every `*.pt-BR.ts` file of the folder, by the name of the export. */
-const ALL_TEXTS: readonly Leaf[] = Object.values(modules).flatMap((module) =>
-  Object.entries(module).flatMap(([name, value]) => leavesOf(value, name)),
+/** The exports whose name does not follow `<file>Strings`: by file and export, only these. */
+const IRREGULAR_ROOT: Readonly<Record<string, string>> = {
+  "./api-errors.pt-BR.ts#apiErrorTexts": "apiErrors",
+};
+
+/** `./delete-group.pt-BR.ts` → `deleteGroup`. */
+function camelOf(file: string): string {
+  return file
+    .replace(/^\.\//, "")
+    .replace(TEXT_FILE, "")
+    .replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase());
+}
+
+/**
+ * The path the app reads (`membersStrings.x` is `strings.members.x`, so `members.x`). An export only gets the
+ * short root when its name matches its own file (`membersStrings` in `members.pt-BR.ts`) or the closed
+ * irregular list: the same name in another file, or any other export, keeps `file#export` as its root, so it
+ * never falls into the closed list of the invite of the group below.
+ */
+function rootOf(file: string, name: string): string {
+  const key = `${file}#${name}`;
+  const own = camelOf(file);
+  return IRREGULAR_ROOT[key] ?? (name === `${own}Strings` ? own : key);
+}
+
+/** Every export of every `*.pt-BR.ts` file of the folder, by the path the app reads. */
+const ALL_TEXTS: readonly Leaf[] = Object.entries(modules).flatMap(([file, module]) =>
+  Object.entries(module).flatMap(([name, value]) => leavesOf(value, rootOf(file, name))),
 );
 
 /** The closed list of the texts of the invite of the group: screen 19d, the group screen, 19 and its errors. */
@@ -41,22 +66,15 @@ const GROUP_INVITE_KEYS: readonly RegExp[] = [
   /^members\.onlyYou\.body$/,
   /^members\.sheet\.removeHelp$/,
   /^apiErrors\.groups\.invite-/,
+  // The deletion warns that the invites of the group stop working: it names the invite of the group itself.
   /^deleteGroup\.body$/,
 ];
 
 const INVITE_WORD = /convid|convit/i;
 const NO_ACCOUNT_PLAYER = /jogador(es)? sem conta/i;
 
-/** `membersStrings.x` and `strings.members.x` are the same text: `members.x`; `apiErrorTexts.x` is `apiErrors.x`. */
-function logicalPath(path: string): string {
-  return path
-    .replace(/^strings\./, "")
-    .replace(/^apiErrorTexts\./, "apiErrors.")
-    .replace(/^(\w+)Strings\./, "$1.");
-}
-
 function isGroupInviteKey(path: string): boolean {
-  return GROUP_INVITE_KEYS.some((key) => key.test(logicalPath(path)));
+  return GROUP_INVITE_KEYS.some((key) => key.test(path));
 }
 
 /** The texts that break the rule, by path. */
@@ -72,7 +90,7 @@ function misnamedTexts(leaves: readonly Leaf[]): readonly string[] {
 
 describe("one name for each thing in the app (criterion 36)", () => {
   test("the walk reaches the texts it guards", () => {
-    const paths = ALL_TEXTS.map((leaf) => logicalPath(leaf.path));
+    const paths = ALL_TEXTS.map((leaf) => leaf.path);
     expect(paths).toContain("members.inviteToGroup");
     expect(paths).toContain("rounds.guest.open");
     expect(paths).toContain("apiErrors.groups.role-needs-account");
@@ -95,6 +113,14 @@ describe("one name for each thing in the app (criterion 36)", () => {
     ["invite.whatsapp", "Mandar convite no WhatsApp", []],
   ])("%s = %j → %j", (path, text, refused) => {
     expect(misnamedTexts([{ path, text }])).toEqual(refused);
+  });
+
+  test("an export named like an invite one, in another file, is not let through", () => {
+    const planted = { inviteStrings: { a: "Convide alguém para a rodada" } };
+    const leaves = Object.entries(planted).flatMap(([name, value]) =>
+      leavesOf(value, rootOf("./rounds.pt-BR.ts", name)),
+    );
+    expect(misnamedTexts(leaves)).toEqual(["./rounds.pt-BR.ts#inviteStrings.a"]);
   });
 });
 
