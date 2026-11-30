@@ -55,7 +55,7 @@ export interface ActiveLinksProps {
   readonly onCancel: () => void;
 }
 
-/** "Links valendo": the other valid links with "Desativar"; no section when there are none (provisional, S8). */
+/** "Links valendo (N)": every valid link with its type and "Desativar"; no section when there are none (criterion 54). */
 export function ActiveLinks({
   rows,
   disabled,
@@ -70,7 +70,7 @@ export function ActiveLinks({
   return (
     <View style={{ gap: tokens.spacing.s10 }}>
       <Text variant="bodyStrong" accessibilityRole="header">
-        {texts.title}
+        {texts.title(rows.length)}
       </Text>
       {errorText === null ? null : <ErrorStrip text={errorText} />}
       <View

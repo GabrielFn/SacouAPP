@@ -106,6 +106,19 @@ public sealed class InviteHandlerTests
         Assert.Equal(members, store.Locked!.Members.Length);
     }
 
+    /// <summary>E6.12 criterion 55: the preview tells the type the invite gives, so the page says "você entra como ...".</summary>
+    [Theory]
+    [InlineData(ContractType.Regular)]
+    [InlineData(ContractType.DropIn)]
+    public async Task Preview_TellsTheInvitesType(ContractType memberType)
+    {
+        var created = await new CreateInviteHandler(store, settings, tokens, time).HandleAsync(FounderAccess(), memberType, TestContext.Current.CancellationToken);
+
+        var preview = await Preview(Guid.NewGuid()).HandleAsync(created.Value.Token, TestContext.Current.CancellationToken);
+
+        Assert.Equal(memberType, preview.Value.MemberType);
+    }
+
     /// <summary>ADR 0090, D3a: the handler reads the group's mensalistas switch; off, or a group without settings, refuses the mensalista link.</summary>
     [Theory]
     [InlineData(true, true)]

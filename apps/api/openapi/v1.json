@@ -9340,7 +9340,8 @@
         "required": [
           "groupName",
           "activeMembers",
-          "alreadyMember"
+          "alreadyMember",
+          "memberType"
         ],
         "type": "object",
         "properties": {
@@ -9353,6 +9354,9 @@
           },
           "alreadyMember": {
             "type": "boolean"
+          },
+          "memberType": {
+            "$ref": "#/components/schemas/MemberType"
           }
         },
         "additionalProperties": false

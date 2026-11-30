@@ -11,7 +11,7 @@ export const REPORT_REASONS: readonly ReportReason[] = [
   "spam",
 ];
 
-/** Whom the report is about: a member of the list (sheet 19c) or the group itself (screen 18). */
+/** Whom the report is about: a member of the list (sheet 19c) or the group itself ("Ajustes do grupo"). */
 export type ReportTarget =
   | { readonly kind: "member"; readonly memberId: string; readonly name: string }
   | { readonly kind: "group" };
@@ -28,7 +28,7 @@ export interface ReportFlow {
 }
 
 /**
- * "Denunciar grupo" at the end of screen 18 (E6.6, criterion 13): for every active member but the only admin, who
+ * "Denunciar grupo" at the end of "Ajustes do grupo" (E6.6, criterion 13; E6.12, S9): for every active member but the only admin, who
  * wrote the name and the venue and changes them instead. Hidden until the members are known.
  */
 export function canReportGroup(members: readonly Member[] | undefined): boolean {

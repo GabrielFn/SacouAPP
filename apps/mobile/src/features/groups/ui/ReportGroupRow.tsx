@@ -14,7 +14,7 @@ export interface ReportGroupRowProps {
   readonly onPress: () => void;
 }
 
-/** "Denunciar grupo", the last line of screen 18 (E6.6, question 232): opens the sheet of the reasons. */
+/** "Denunciar grupo", the last line of "Ajustes do grupo" (E6.6, question 232; E6.12, S9): opens the sheet of the reasons. */
 export function ReportGroupRow({ onPress }: ReportGroupRowProps) {
   const { tokens } = useTheme();
   return (
@@ -31,7 +31,7 @@ export interface GroupReportSectionProps {
   readonly groupId: string;
 }
 
-/** The end of screen 18: the line, "Denúncia enviada" after a report, and the sheet while it is open. */
+/** The end of "Ajustes do grupo": the line, "Denúncia enviada" after a report, and the sheet while it is open. */
 export function GroupReportSection({ groupId }: GroupReportSectionProps) {
   const report = useGroupReport(groupId);
   if (!report.canReport) return null;

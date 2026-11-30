@@ -29,6 +29,17 @@ public sealed class InvitePageTests(SacouApiFactory factory) : IClassFixture<Sac
         Assert.DoesNotContain("<script>", html, StringComparison.Ordinal);
     }
 
+    /// <summary>E6.12 criterion 56: the invite page is the group's, never the round's.</summary>
+    [Fact]
+    public async Task BrandTag_IsTheGroupInvite()
+    {
+        using var response = await GetAsync(Path);
+        var html = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+
+        Assert.Contains("<span class=\"brand-tag\">Convite do grupo</span>", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Lista da rodada", html, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Page_HasTheHeadersOfTheRoundPage_NeverStored_AndNoCookie()
     {

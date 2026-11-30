@@ -590,7 +590,7 @@ Depois do merge da E6.10, o que é do grupo sai das regras do jogo.
 **Acceptance Criteria**
 
 58. WHERE quem abre a tela do grupo é Admin the seção "Ajustes do grupo" SHALL mostrar "Excluir grupo" (variante `dangerOutline`) com o texto de ajuda da E6.10, e tocar SHALL abrir o mesmo diálogo da E6.10 (nome digitado), com o mesmo resultado
-59. WHEN qualquer membro abre a seção THEN SHALL ver "Denunciar grupo", que abre o mesmo fluxo da E6.6
+59. WHEN qualquer membro abre a seção THEN SHALL ver "Denunciar grupo", que abre o mesmo fluxo da E6.6 (com a regra de quem vê da E6.6, `canReportGroup`: o único Admin não vê; decidido na Parte 2B, revisor de 30/11)
 60. The tela 18 SHALL deixar de mostrar "Excluir grupo" e "Denunciar grupo" (pergunta 276) e terminar no bloco "MVP do dia", como `design/mvp/AjustesGrupo.dc.html`
 
 ## Percurso no emulador

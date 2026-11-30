@@ -17,7 +17,12 @@ function json(status: number, body: unknown): Response {
   });
 }
 
-const PREVIEW = { groupName: "Vôlei de quinta", activeMembers: 14, alreadyMember: false };
+const PREVIEW = {
+  groupName: "Vôlei de quinta",
+  activeMembers: 14,
+  alreadyMember: false,
+  memberType: "regular" as const,
+};
 
 function fakeAuth(log: string[], options: { user?: SessionUser | null; popup?: AuthOutcome } = {}) {
   let user: SessionUser | null = options.user ?? null;

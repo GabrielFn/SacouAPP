@@ -1258,6 +1258,7 @@ export interface components {
       /** Format: int32 */
       activeMembers: number;
       alreadyMember: boolean;
+      memberType: components["schemas"]["MemberType"];
     };
     /** @enum {string} */
     PrimaryPosition: "any" | "setter" | "outsideHitter" | "opposite" | "middleBlocker" | "libero";

@@ -181,6 +181,23 @@ public sealed class RoundPageTests(SacouApiFactory factory) : IClassFixture<Saco
         Assert.Contains("ZZNICK1", readOnly, StringComparison.Ordinal);
     }
 
+    /// <summary>E6.12 criterion 56: the round page says what it is, never "Convite do grupo", whichever way it renders.</summary>
+    [Fact]
+    public async Task BrandTag_IsTheRoundList_ValidInvalidAndCanceled()
+    {
+        var valid = await PageAsync(RoundPageFixture.NineOfTwelve());
+        var canceled = await PageAsync(RoundPageFixture.NineOfTwelve() with { State = PublicRoundState.Canceled });
+        using var invalidResponse = await GetAsync(RoundPageFixture.NineOfTwelve(), "/r/" + RoundPageFixture.OtherCode);
+        var invalid = await invalidResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.NotFound, invalidResponse.StatusCode);
+        Assert.All([valid, canceled, invalid], html =>
+        {
+            Assert.Contains("<span class=\"brand-tag\">Lista da rodada</span>", html, StringComparison.Ordinal);
+            Assert.DoesNotContain("Convite do grupo", html, StringComparison.Ordinal);
+        });
+    }
+
     private async Task<string> PageAsync(PublicRoundSummary summary)
     {
         using var response = await GetAsync(summary, Path);

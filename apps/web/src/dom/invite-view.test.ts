@@ -38,7 +38,12 @@ function elements(): InviteElements {
 }
 
 const browser = { embedded: false };
-const PREVIEW = { groupName: "<b>Racha</b>", activeMembers: 14, alreadyMember: false };
+const PREVIEW = {
+  groupName: "<b>Racha</b>",
+  activeMembers: 14,
+  alreadyMember: false,
+  memberType: "regular" as const,
+};
 
 function draw(state: InvitePageState): InviteElements {
   const page = elements();
@@ -66,10 +71,19 @@ describe("renderInvitePage", () => {
   it("the preview: the group's name as text, its members, and ENTRAR NO GRUPO", () => {
     const page = draw({ step: "preview", preview: PREVIEW, failure: null });
     expect(page.title.textContent).toBe("<b>Racha</b>");
-    expect(page.detail.textContent).toBe("14 membros");
+    expect(page.detail.textContent).toBe("14 membros · você entra como mensalista");
     expect(page.join).toMatchObject({ hidden: false, disabled: false });
     expect(page.signIn.hidden).toBe(true);
     expect(page.signOut.hidden).toBe(false);
+  });
+
+  it("an avulso invite says so; one person reads in the singular", () => {
+    const avulso = { ...PREVIEW, activeMembers: 1, memberType: "dropIn" as const };
+    const page = draw({ step: "preview", preview: avulso, failure: null });
+    expect(page.detail.textContent).toBe("1 membro · você entra como avulso");
+    expect(draw({ step: "joining", preview: avulso }).detail.textContent).toBe(
+      "1 membro · você entra como avulso",
+    );
   });
 
   it("joined, and already a member, each with its line", () => {
@@ -81,6 +95,8 @@ describe("renderInvitePage", () => {
       "Você já está nesse grupo. Abra o app para ver as rodadas.",
     );
     expect(already.join.hidden).toBe(true);
+    // E6.12 criterion 55: a member is told they are in, never the type they "would" enter as.
+    expect(already.detail.textContent).not.toMatch(/entra como|mensalista|avulso/);
   });
 
   it("a dead link says so, with no button", () => {

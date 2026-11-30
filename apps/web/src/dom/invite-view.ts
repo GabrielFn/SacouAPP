@@ -75,7 +75,7 @@ function titleOf(state: InvitePageState): string {
 
 function detailOf(state: InvitePageState): string | null {
   if (state.step === "preview" || state.step === "joining") {
-    return webStrings.invite.members(state.preview.activeMembers);
+    return webStrings.invite.joinsAs(state.preview.activeMembers, state.preview.memberType);
   }
   if (state.step === "joined") {
     return state.alreadyMember ? webStrings.invite.alreadyMember : webStrings.invite.joined;

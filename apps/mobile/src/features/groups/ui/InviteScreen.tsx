@@ -22,6 +22,7 @@ import {
   type ReadyInvite,
 } from "../hooks/use-invite-screen";
 import type { InviteTypeTexts } from "../model/invite-link";
+import { canManageInvites } from "../model/members.selectors";
 import { groupMembersHref } from "../navigation";
 import { useGroup } from "../queries/use-group-queries";
 import { ActiveLinks } from "./ActiveLinks";
@@ -176,27 +177,23 @@ function InviteBody({ model }: InviteBodyProps) {
 
 export interface ActiveLinksSectionProps {
   readonly groupId: string;
-  readonly shownInviteId: string | null;
-  readonly confirmingInviteId: string | null;
-  readonly onAsk: (inviteId: string) => void;
-  readonly onCancel: () => void;
+  readonly model: InviteScreenModel;
 }
 
-/** The end of the 19d: the other links still valid, which can be turned off from here. */
-export function ActiveLinksSection({
-  groupId,
-  shownInviteId,
-  confirmingInviteId,
-  onAsk,
-  onCancel,
-}: ActiveLinksSectionProps) {
-  const links = useActiveLinks(groupId, shownInviteId);
+/** The end of the 19d: every valid link, which can be turned off from here (criterion 54). */
+export function ActiveLinksSection({ groupId, model }: ActiveLinksSectionProps) {
+  const links = useActiveLinks({
+    groupId,
+    shownInviteId: model.shownInviteId,
+    regenerateShown: model.regenerate,
+  });
+  const onCancel = model.closeDisable;
   return (
     <ActiveLinks
       rows={links.rows}
-      disabled={links.pending}
-      onAsk={onAsk}
-      confirmingInviteId={confirmingInviteId}
+      disabled={links.pending || model.pending}
+      onAsk={model.askDisable}
+      confirmingInviteId={model.state.disablingInviteId}
       errorText={links.errorText}
       onConfirm={(inviteId) => {
         onCancel();
@@ -217,6 +214,8 @@ export function InviteScreen({ groupId }: InviteScreenProps) {
   const group = useGroup(groupId);
   const groupName = group.data?.name ?? "";
   const model = useInviteScreen(groupId, groupName);
+  // "Links valendo" only for Admin and Co-admin (criterion 54); the list route is theirs too.
+  const organizer = group.data !== undefined && canManageInvites(group.data.role);
   return (
     <Screen scroll>
       <BackBar title={texts.header(groupName)} fallbackHref={groupMembersHref(groupId)} />
@@ -230,15 +229,10 @@ export function InviteScreen({ groupId }: InviteScreenProps) {
         <InviteTypePicker choice={model.typeChoice} help={model.texts?.help ?? null} />
       )}
       <InviteBody model={model} />
-      {model.view.kind === "ready" ? (
-        <ActiveLinksSection
-          groupId={groupId}
-          shownInviteId={model.shownInviteId}
-          confirmingInviteId={model.state.disablingInviteId}
-          onAsk={model.askDisable}
-          onCancel={model.closeDisable}
-        />
+      {model.view.kind === "ready" && organizer ? (
+        <ActiveLinksSection groupId={groupId} model={model} />
       ) : null}
+      <Text variant="muted">{texts.roundHint}</Text>
       <ConfirmSheet
         visible={model.state.confirmingRegenerate}
         title={texts.regenerateConfirmTitle}

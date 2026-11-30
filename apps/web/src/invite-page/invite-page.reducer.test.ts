@@ -3,7 +3,12 @@ import { describe, expect, it } from "vitest";
 import { initialInvitePageState, invitePageReducer } from "./invite-page.reducer";
 import type { InvitePageState, InvitePreview } from "./invite-page.types";
 
-const PREVIEW: InvitePreview = { groupName: "Racha", activeMembers: 3, alreadyMember: false };
+const PREVIEW: InvitePreview = {
+  groupName: "Racha",
+  activeMembers: 3,
+  alreadyMember: false,
+  memberType: "regular",
+};
 const previewing: InvitePageState = { step: "previewing" };
 const shown: InvitePageState = { step: "preview", preview: PREVIEW, failure: null };
 
@@ -84,4 +89,14 @@ describe("invitePageReducer", () => {
     const failed: InvitePageState = { step: "failed", failure: { kind: "inviteInvalid" } };
     expect(invitePageReducer(failed, { type: "signedOut" })).toBe(failed);
   });
+
+  it.each(["regular", "dropIn"] as const)(
+    "E6.12 criterion 55: a member of the group goes to 'already a member' with no type (%s invite)",
+    (memberType) => {
+      const member = { ...PREVIEW, alreadyMember: true, memberType };
+      const next = invitePageReducer(previewing, { type: "previewLoaded", preview: member });
+      expect(next).toEqual({ step: "joined", groupName: "Racha", alreadyMember: true });
+      expect(JSON.stringify(next)).not.toContain(memberType);
+    },
+  );
 });

@@ -1,4 +1,11 @@
+import type { InviteMemberType } from "./invite-page/invite-page.types";
 import type { Failure, FailureKind, Standing } from "./round-page/round-page.types";
+
+/** The type in the invite page's line, lower case as it reads mid-sentence. */
+const INVITE_TYPE_NAMES = {
+  regular: "mensalista",
+  dropIn: "avulso",
+} as const satisfies Record<InviteMemberType, string>;
 
 /** What the page knows of the avulsos' window, read from the server's `data-` attributes; the invite page has none. */
 export interface DropInContext {
@@ -70,7 +77,9 @@ export const webStrings = {
     signIn: "ENTRAR PRA VER O CONVITE",
     retry: "VER O CONVITE",
     sheetTitle: "Entrar pra ver o convite",
-    members: (count: number) => (count === 1 ? "1 membro" : `${String(count)} membros`),
+    /** "14 membros · você entra como mensalista" (E6.12 criterion 55): the type the invite gives. */
+    joinsAs: (count: number, memberType: InviteMemberType) =>
+      `${count === 1 ? "1 membro" : `${String(count)} membros`} · você entra como ${INVITE_TYPE_NAMES[memberType]}`,
     joined: "Você entrou. Baixe o app para ver as rodadas.",
     alreadyMember: "Você já está nesse grupo. Abra o app para ver as rodadas.",
   },

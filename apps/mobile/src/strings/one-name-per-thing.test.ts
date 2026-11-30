@@ -143,6 +143,27 @@ describe("the new names (criteria 33, 34, 35 and 38)", () => {
   });
 });
 
+describe("the 19d names (criteria 53 and 54)", () => {
+  test.each([
+    [strings.invite.roundHint, "Só para uma rodada? Mande o link da rodada, na tela da rodada."],
+    [strings.invite.activeLinks.title(2), "Links valendo (2)"],
+    [
+      strings.invite.activeLinks.row("Mensalista", "12 nov", 3),
+      "Mensalista · criado em 12 nov · 3 entradas",
+    ],
+    [strings.invite.activeLinks.confirmTitle, "Desativar este link?"],
+    [strings.invite.activeLinks.confirmBody, "Quem tiver este link não entra mais por ele."],
+  ])("%s", (text, expected) => {
+    expect(text).toBe(expected);
+  });
+
+  test("taking an invite out of use is desativar, never revogar", () => {
+    expect(ALL_TEXTS.filter((leaf) => /revog/i.test(leaf.text)).map((leaf) => leaf.path)).toEqual(
+      [],
+    );
+  });
+});
+
 /**
  * The draw level says what it does (E6.12, criteria 62 and 63; ADR 0047, D3 and D5): in the pilot the draw
  * uses only the admin's level, the suggestion or 3,0, so no text of the level screens says that the matches
