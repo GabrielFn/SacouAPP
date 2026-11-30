@@ -114,6 +114,22 @@ describe("the lines of Ajustes do grupo, by role (criterion 21)", () => {
     }
   });
 
+  test("a long value is cut at its end, in its own box, and never runs over the label", () => {
+    const { found } = draw(modelOf(CLOSED), "admin");
+    const lineCount = named(found, "Pressable").length;
+    const boxes = named(found, "View").filter(
+      (box) => (box.props.style as { overflow?: string } | undefined)?.overflow === "hidden",
+    );
+    const values = named(found, "Text").filter((text) => text.props.numberOfLines === 1);
+    const labels = named(found, "Text").filter(
+      (text) => (text.props.style as { flexShrink?: number } | undefined)?.flexShrink === 0,
+    );
+    expect(boxes).toHaveLength(lineCount);
+    expect(values).toHaveLength(lineCount);
+    for (const value of values) expect(value.props.ellipsizeMode).toBe("tail");
+    expect(labels).toHaveLength(lineCount);
+  });
+
   test("Como jogamos opens screen 18; Nome opens the sheet with today's name; Sair asks first", () => {
     const model = modelOf(CLOSED);
     const { found, onRules } = draw(model, "admin");
