@@ -1,6 +1,8 @@
 using System.Net;
 using System.Text.Json.Nodes;
 using Npgsql;
+using Sacou.Integration.Tests.Matches;
+using Sacou.Integration.Tests.Sessions;
 using Xunit;
 using A = Sacou.Integration.Tests.Groups.GroupActor;
 
@@ -27,13 +29,19 @@ public sealed class GroupDeletionTests(IntegrationDatabase database) : IAsyncLif
 
     public async ValueTask DisposeAsync() => await api.DisposeAsync();
 
-    /// <summary>Criterion 1: 204, the mark with the admin's member, and every member, settings and invite row still there.</summary>
+    /// <summary>Criterion 1: 204, the mark with the admin's member, and every member, level, settings and invite row still there.</summary>
     [Fact]
     public async Task Admin_DeletesTheGroup_AndOnlyTheMarkChanges()
     {
         using var client = api.CreateClient();
         var world = await GroupWorld.CreateAsync(api, client, GroupName);
+        using (var level = await LevelCalls.SetAsync(world, A.Admin, world.MemberIds[A.Player], "4"))
+        {
+            Assert.Equal(HttpStatusCode.OK, level.StatusCode);
+        }
+
         var membersBefore = await MemberSnapshotAsync(world.GroupId);
+        var levelsBefore = await LevelSnapshotAsync(world.GroupId);
 
         using var response = await DeleteAsync(world, A.Admin);
 
@@ -42,6 +50,8 @@ public sealed class GroupDeletionTests(IntegrationDatabase database) : IAsyncLif
         Assert.Equal(world.MemberIds[A.Admin], mark.DeletedBy);
         Assert.InRange(api.Clock.GetUtcNow() - mark.DeletedAt!.Value, TimeSpan.Zero, ClockTolerance);
         Assert.Equal(membersBefore, await MemberSnapshotAsync(world.GroupId));
+        Assert.NotEmpty(levelsBefore);
+        Assert.Equal(levelsBefore, await LevelSnapshotAsync(world.GroupId));
         Assert.Equal(1L, await CountAsync("SELECT count(*) FROM groups.group_settings WHERE group_id = @group", world.GroupId));
         Assert.Equal(1L, await CountAsync("SELECT count(*) FROM groups.invites WHERE group_id = @group", world.GroupId));
     }
@@ -170,6 +180,7 @@ public sealed class GroupDeletionTests(IntegrationDatabase database) : IAsyncLif
     {
         using var client = api.CreateClient();
         var world = await GroupWorld.CreateAsync(api, client, GroupName);
+        var round = await CourtCalls.RoundAsync(world);
         using var deleted = await DeleteAsync(world, A.Admin);
 
         foreach (var actor in new[] { A.Admin, A.Player })
@@ -178,6 +189,13 @@ public sealed class GroupDeletionTests(IntegrationDatabase database) : IAsyncLif
             await AssertProblemAsync(await world.SendAsync(actor, HttpMethod.Get, world.GroupPath + "/members"), HttpStatusCode.NotFound, NotFound);
             await AssertProblemAsync(await world.SendAsync(actor, HttpMethod.Get, world.GroupPath + "/rounds"), HttpStatusCode.NotFound, NotFound);
             await AssertProblemAsync(await world.SendAsync(actor, HttpMethod.Post, world.GroupPath + "/leave"), HttpStatusCode.NotFound, NotFound);
+            await AssertProblemAsync(
+                await world.SendAsync(actor, HttpMethod.Post, RoundCalls.RoundsPath(world), RoundCalls.CreateBody(RoundCalls.FutureDate())),
+                HttpStatusCode.NotFound, NotFound);
+            var phone = CourtPhone.New();
+            await AssertProblemAsync(
+                await CourtCalls.SendAsync(world, actor, round, phone, [phone.MatchStarted(world.MemberIds[A.Admin], world.MemberIds[A.Player])]),
+                HttpStatusCode.NotFound, NotFound);
             Assert.DoesNotContain(world.GroupId, await MyGroupIdsAsync(world, actor));
         }
 
@@ -246,8 +264,7 @@ public sealed class GroupDeletionTests(IntegrationDatabase database) : IAsyncLif
         await MarkDeletedAsync(holder, world.GroupId, world.MemberIds[A.Admin]);
         await transaction.CommitAsync(TestContext.Current.CancellationToken);
 
-        using var raced = await racing;
-        Assert.NotEqual(HttpStatusCode.OK, raced.StatusCode);
+        await AssertProblemAsync(await racing, HttpStatusCode.Forbidden, Forbidden);
         await AssertProblemAsync(
             await world.SendAsync(A.CoAdmin, HttpMethod.Patch, world.GroupPath, """{"name":"Outro nome"}"""), HttpStatusCode.NotFound, NotFound);
         Assert.Equal(GroupName, await NameAsync(world.GroupId));
@@ -388,6 +405,24 @@ public sealed class GroupDeletionTests(IntegrationDatabase database) : IAsyncLif
         await using var connection = await MemberRows.OpenAsync(api.ConnectionString);
         await using var select = new NpgsqlCommand(
             "SELECT concat_ws('|', id, user_id, role, member_type, status, joined_at, left_at) FROM groups.members WHERE group_id = @id ORDER BY id",
+            connection);
+        select.Parameters.AddWithValue("id", groupId);
+        await using var reader = await select.ExecuteReaderAsync(TestContext.Current.CancellationToken);
+        var rows = new List<string>();
+        while (await reader.ReadAsync(TestContext.Current.CancellationToken))
+        {
+            rows.Add(reader.GetString(0));
+        }
+
+        return rows;
+    }
+
+    /// <summary>Every level row of the group, whole and in a stable order: the admin's notes stay until the purge (E6.11).</summary>
+    private async Task<List<string>> LevelSnapshotAsync(Guid groupId)
+    {
+        await using var connection = await MemberRows.OpenAsync(api.ConnectionString);
+        await using var select = new NpgsqlCommand(
+            "SELECT concat_ws('|', member_id, level_tenths, set_by_member_id, set_at) FROM groups.member_levels WHERE group_id = @id ORDER BY member_id",
             connection);
         select.Parameters.AddWithValue("id", groupId);
         await using var reader = await select.ExecuteReaderAsync(TestContext.Current.CancellationToken);
