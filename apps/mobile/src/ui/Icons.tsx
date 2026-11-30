@@ -249,6 +249,21 @@ export function AlertCircleIcon({ color }: IconProps) {
   );
 }
 
+/** A sheet with lines, before "Como jogamos" on the group screen. */
+export function RulesIcon({ color }: IconProps) {
+  const { colors, tokens } = useTheme();
+  return (
+    <StrokeIcon
+      color={color ?? colors.text}
+      size={tokens.sizes.chevronIcon}
+      strokeWidth={HEADER_STROKE_WIDTH}
+    >
+      <Path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z" />
+      <Path d="M14 3.5V8h4M8.5 12.5h7M8.5 16h7" />
+    </StrokeIcon>
+  );
+}
+
 /** The warning of the "N notas para confirmar" strip (Membros.dc.html). */
 export function WarningIcon({ color }: IconProps) {
   const { tokens } = useTheme();

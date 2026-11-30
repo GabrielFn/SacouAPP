@@ -5,17 +5,22 @@
 export interface InviteScreenState {
   readonly confirmingRegenerate: boolean;
   readonly copied: boolean;
+  /** The id of the listed link waiting for the "Desativar este link?" answer. */
+  readonly disablingInviteId: string | null;
 }
 
 export type InviteScreenAction =
   | { readonly type: "regenerate-asked" }
   | { readonly type: "regenerate-closed" }
+  | { readonly type: "disable-asked"; readonly inviteId: string }
+  | { readonly type: "disable-closed" }
   | { readonly type: "copied" }
   | { readonly type: "link-changed" };
 
 export const initialInviteScreenState: InviteScreenState = {
   confirmingRegenerate: false,
   copied: false,
+  disablingInviteId: null,
 };
 
 export function inviteScreenReducer(
@@ -27,10 +32,14 @@ export function inviteScreenReducer(
       return { ...state, confirmingRegenerate: true };
     case "regenerate-closed":
       return { ...state, confirmingRegenerate: false };
+    case "disable-asked":
+      return { ...state, disablingInviteId: action.inviteId };
+    case "disable-closed":
+      return { ...state, disablingInviteId: null };
     case "copied":
       return { ...state, copied: true };
     case "link-changed":
       // "Link copiado" spoke of the old link.
-      return { confirmingRegenerate: false, copied: false };
+      return initialInviteScreenState;
   }
 }

@@ -1,11 +1,10 @@
 import type { LevelTenths } from "../../../ui/skill-level";
 
-/** What waits for a "yes" on screen 19: leaving, removing or reporting someone (E6.6), or revoking one invite. */
+/** What waits for a "yes" on screen 19: leaving, removing or reporting someone (E6.6). */
 export type MembersConfirm =
   | { readonly kind: "leave" }
   | { readonly kind: "remove"; readonly memberId: string }
-  | { readonly kind: "report"; readonly memberId: string }
-  | { readonly kind: "revoke-invite"; readonly inviteId: string };
+  | { readonly kind: "report"; readonly memberId: string };
 
 /**
  * The sheet 19a of one member. `draft` is only what the admin typed and the server does not have yet:
@@ -40,7 +39,6 @@ export type MembersScreenAction =
       readonly kind: "remove" | "report";
       readonly memberId: string;
     }
-  | { readonly type: "revoke-asked"; readonly inviteId: string }
   | { readonly type: "confirm-closed" };
 
 export const initialMembersScreenState: MembersScreenState = {
@@ -83,8 +81,6 @@ export function membersScreenReducer(
       return onlyConfirm({ kind: "leave" });
     case "member-confirm-asked":
       return onlyConfirm({ kind: action.kind, memberId: action.memberId });
-    case "revoke-asked":
-      return onlyConfirm({ kind: "revoke-invite", inviteId: action.inviteId });
     case "confirm-closed":
       return { ...state, confirm: null };
   }

@@ -1,8 +1,14 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useReducer } from "react";
 
 import { errorTextOf } from "../../../services/api/api-error-text";
-import type { GroupRole, Member, MemberLevel, MemberType } from "../../../services/api/sacou-api";
+import type {
+  GroupRole,
+  Member,
+  MemberLevel,
+  MemberType,
+  SacouApi,
+} from "../../../services/api/sacou-api";
 import { useServices } from "../../../services/services-context";
 import { levelOf as wireLevel, type LevelTenths } from "../../../ui/skill-level";
 import { canManageLevels, memberActions, type MemberSheet } from "../model/member-actions";
@@ -20,9 +26,9 @@ import {
   type LevelSheetState,
   type MembersScreenState,
 } from "../model/members-screen.reducer";
-import { canManageInvites, memberName } from "../model/members.selectors";
+import { canManageInvites, memberName, typeNoticeOf } from "../model/members.selectors";
+import { groupMembersQuery } from "../queries/group-queries";
 import { reportBody, type ReportFlow, type ReportTarget } from "../model/report";
-import { revokeListedInvite } from "../queries/invite-link-flow";
 import { setLevelMutation } from "../queries/level-mutations";
 import { reportContentMutation } from "../queries/report-mutations";
 import {
@@ -31,12 +37,7 @@ import {
   leaveGroupMutation,
   removeMemberMutation,
 } from "../queries/member-mutations";
-import {
-  useGroup,
-  useGroupInvites,
-  useGroupMembers,
-  useMemberLevels,
-} from "../queries/use-group-queries";
+import { useGroup, useGroupSettings, useMemberLevels } from "../queries/use-group-queries";
 
 /** The sheet 19a of one member, derived each render from the cache and the draft of the reducer. */
 export interface LevelSheetModel {
@@ -69,8 +70,11 @@ export function levelSheetOf(
 
 export interface MembersScreenModel {
   readonly group: ReturnType<typeof useGroup>;
-  readonly members: ReturnType<typeof useGroupMembers>;
-  readonly invites: ReturnType<typeof useGroupInvites>;
+  readonly members: ReturnType<typeof useMembersQuery>;
+  /** `regulars.enabled` of the group; `true` (the default of a new group) while it loads. */
+  readonly regularsEnabled: boolean;
+  /** "Joao agora é mensalista." after the last change of type that went through, else `null`. */
+  readonly typeNotice: string | null;
   readonly state: MembersScreenState;
   readonly dispatch: (action: MembersScreenAction) => void;
   /** The sheet 19c of the open row, derived from the cache each render (frontend.md, rule 1). */
@@ -86,7 +90,6 @@ export interface MembersScreenModel {
   readonly changeRole: (target: Member, role: GroupRole) => void;
   readonly changeType: (target: Member, memberType: MemberType) => void;
   readonly leave: (onLeft: () => void) => void;
-  readonly revokeInvite: (inviteId: string) => void;
   readonly removeMember: (target: Member) => void;
   readonly saveLevel: (memberId: string, tenths: LevelTenths) => void;
   /** The report of E6.6, apart from the member writes: its error shows in its own sheet. */
@@ -121,6 +124,35 @@ export function sheetOf(
   return me === undefined || target === undefined ? null : memberActions(me, target, members);
 }
 
+/** The options of the members query of screen 19: "always" is what the test of criterion 5 holds. */
+export function membersScreenQuery(api: SacouApi, groupId: string) {
+  return { ...groupMembersQuery(api, groupId), refetchOnMount: "always" } as const;
+}
+
+/**
+ * The members, read again whenever screen 19 opens, even with the 60 s cache still fresh: who just
+ * accepted the invite must show up (E6.12, criterion 5). Only this screen asks for it.
+ */
+function useMembersQuery(groupId: string) {
+  const { sacouApi } = useServices();
+  return useQuery(membersScreenQuery(sacouApi, groupId));
+}
+
+/** `regulars.enabled` of the group: `true`, the default of a new group, while it loads or fails. */
+function useRegularsEnabled(groupId: string): boolean {
+  const settings = useGroupSettings(groupId);
+  return settings.data?.settings.attendance.regularsEnabled ?? true;
+}
+
+function pendingCountOf(
+  levelOf: LevelLookup,
+  members: readonly Member[] | undefined,
+  levels: readonly MemberLevel[] | undefined,
+): number {
+  if (levelOf === null || members === undefined || levels === undefined) return 0;
+  return pendingReviews(members, levels).length;
+}
+
 /** Screen 19: the queries, the reducer and the writes; the screen only draws (D6). */
 export function useMembersScreen(groupId: string): MembersScreenModel {
   const { sacouApi, inviteLinkStore } = useServices();
@@ -128,8 +160,8 @@ export function useMembersScreen(groupId: string): MembersScreenModel {
   const deps = { api: sacouApi, client, store: inviteLinkStore };
   const group = useGroup(groupId);
   const canInvite = group.data !== undefined && canManageInvites(group.data.role);
-  const members = useGroupMembers(groupId);
-  const invites = useGroupInvites(groupId, canInvite);
+  const members = useMembersQuery(groupId);
+  const regularsEnabled = useRegularsEnabled(groupId);
   const canRate = group.data !== undefined && canManageLevels(group.data.role);
   const levels = useMemberLevels(groupId, canRate);
   const levelOf = canRate ? levelLookupOf(levels.data) : null;
@@ -139,25 +171,20 @@ export function useMembersScreen(groupId: string): MembersScreenModel {
   const leave = useMutation(leaveGroupMutation(deps, groupId));
   const remove = useMutation(removeMemberMutation(deps, groupId));
   const setLevel = useMutation(setLevelMutation(deps, groupId));
-  const revoke = useMutation({
-    mutationFn: (inviteId: string) => revokeListedInvite(deps, groupId, inviteId),
-  });
   const report = useMemberReport(groupId, members.data, state, dispatch);
-  const writes = [role, type, leave, revoke, remove, setLevel];
+  const writes = [role, type, leave, remove, setLevel];
   const failed = writes.find((write) => write.isError);
   return {
     group,
     members,
-    invites,
+    regularsEnabled,
+    typeNotice: type.isSuccess ? typeNoticeOf(type.variables) : null,
     state,
     dispatch,
     sheet: sheetOf(members.data, state.sheetMemberId),
     canInvite,
     levelOf,
-    pendingCount:
-      levelOf === null || members.data === undefined || levels.data === undefined
-        ? 0
-        : pendingReviews(members.data, levels.data).length,
+    pendingCount: pendingCountOf(levelOf, members.data, levels.data),
     levelSheet: levelSheetOf(members.data, levelOf, state.level),
     pending: writes.some((write) => write.isPending),
     errorText: failed === undefined ? null : errorTextOf(failed.error),
@@ -170,10 +197,6 @@ export function useMembersScreen(groupId: string): MembersScreenModel {
     leave: (onLeft) => {
       dispatch({ type: "confirm-closed" });
       leave.mutate(undefined, { onSuccess: onLeft });
-    },
-    revokeInvite: (inviteId) => {
-      dispatch({ type: "confirm-closed" });
-      revoke.mutate(inviteId);
     },
     removeMember: (target) => {
       dispatch({ type: "confirm-closed" });

@@ -3,13 +3,22 @@ export const membersStrings = {
   title: "Membros",
   header: (groupName: string, roleText: string) => `${groupName} · você é ${roleText}`,
   roleInHeader: { admin: "admin", coAdmin: "co-admin", scorekeeper: "placar", player: "jogador" },
-  count: (total: number) => (total === 1 ? "1 membro" : `${String(total)} membros`),
-  tabs: {
-    label: "Tipo de membro",
+  count: (total: number) => `${String(total)} no grupo`,
+  sections: {
     regular: (total: number) => `Mensalistas (${String(total)})`,
     dropIn: (total: number) => `Avulsos (${String(total)})`,
-    invites: "Convites",
+    all: (total: number) => `No grupo (${String(total)})`,
+    noAccount: (total: number) => `Sem conta no app (${String(total)})`,
+    noRegular: "Ninguém é mensalista ainda. Toque na pessoa para mudar.",
   },
+  onlyYou: { title: "Só você por enquanto.", body: "Chame a galera com o convite do grupo." },
+  inviteToGroup: "Convidar para o grupo",
+  joined: {
+    today: "entrou hoje",
+    yesterday: "entrou ontem",
+    on: (day: string) => `entrou em ${day}`,
+  },
+  typeChanged: (name: string, type: string) => `${name} agora é ${type}.`,
   row: {
     you: "Você",
     since: (day: string) => `Membro desde ${day}`,
@@ -22,11 +31,9 @@ export const membersStrings = {
     yourOptions: "Suas opções",
   },
   months: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
-  empty: "Ninguém aqui ainda.",
   loading: "Carregando os membros",
   loadError: "Não deu para carregar os membros",
   retry: "Tentar de novo",
-  footer: { inviteLink: "Convidar por link", qr: "QR do grupo" },
   sheet: {
     close: "Fechar",
     role: "Papel",
@@ -44,15 +51,5 @@ export const membersStrings = {
       "Você deixa de ver as rodadas deste grupo. Para voltar, precisa de um link novo.",
     leaveConfirm: "Sair",
     cancel: "Cancelar",
-  },
-  invites: {
-    empty: "Nenhum convite valendo.",
-    created: (day: string, uses: number) =>
-      `Criado em ${day} · ${uses === 1 ? "1 entrada" : `${String(uses)} entradas`}`,
-    revoke: "Revogar",
-    revokeLabel: (day: string) => `Revogar o convite criado em ${day}`,
-    revokeConfirmTitle: "Revogar este convite?",
-    revokeConfirmBody: "Quem tiver este link não entra mais por ele.",
-    loadError: "Não deu para carregar os convites",
   },
 } as const;

@@ -1,22 +1,33 @@
 import { useRouter } from "expo-router";
 import { View } from "react-native";
 
+import { useServices } from "../../../services/services-context";
 import { strings } from "../../../strings/pt-BR";
 import { useTheme } from "../../../theme/theme-context";
 import { fontFamilies } from "../../../theme/tokens.data";
 import { BackBar } from "../../../ui/BackBar";
+import { Button } from "../../../ui/Button";
 import { EmptyState } from "../../../ui/EmptyState";
-import { PlusIcon } from "../../../ui/Icons";
+import { LinkIcon, PlusIcon } from "../../../ui/Icons";
 import { LoadingState } from "../../../ui/LoadingState";
 import { OfflineBanner } from "../../../ui/OfflineBanner";
 import { PillButton } from "../../../ui/PillButton";
 import { Screen } from "../../../ui/Screen";
 import { Text } from "../../../ui/Text";
-import { groupsHref } from "../../groups/navigation";
+import { groupScreenButtons, roleLine } from "../../groups/model/group-home";
+import {
+  groupInviteHref,
+  groupMembersHref,
+  groupSettingsHref,
+  groupsHref,
+} from "../../groups/navigation";
+import { useGroupHeader, type GroupHeaderModel } from "../hooks/use-group-header";
 import { useGroupRounds, type GroupRoundsModel } from "../hooks/use-group-rounds";
 import type { GroupRoundItem } from "../model/group-rounds";
 import { createRoundHref, roundHref, summaryHref } from "../navigation";
+import { FirstStepsCard } from "./FirstStepsCard";
 import { GroupRoundRow } from "./GroupRoundRow";
+import { GroupShortcuts } from "./GroupShortcuts";
 
 const { groupRounds } = strings.rounds;
 
@@ -117,14 +128,55 @@ export interface GroupRoundsScreenProps {
   readonly groupId: string;
 }
 
+export interface GroupTitleProps {
+  readonly header: GroupHeaderModel;
+  readonly showNewRound: boolean;
+  readonly onNewRound: () => void;
+}
+
+/** The back button with the name of the group, "+ Nova rodada" beside it and the role under it. */
+function GroupTitle({ header, showNewRound, onNewRound }: GroupTitleProps) {
+  const { tokens } = useTheme();
+  return (
+    <>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.spacing.s10 }}>
+        <View style={{ flex: 1 }}>
+          <BackBar
+            title={header.name ?? groupRounds.title}
+            fallbackHref={groupsHref}
+            look="heading"
+          />
+        </View>
+        {showNewRound ? (
+          <PillButton
+            label={groupRounds.newRound}
+            onPress={onNewRound}
+            renderIcon={(color) => <PlusIcon color={color} />}
+          />
+        ) : null}
+      </View>
+      {header.role === undefined ? null : <Text variant="muted">{roleLine(header.role)}</Text>}
+    </>
+  );
+}
+
 /**
- * "Rodadas do grupo" (R97 part 2, D6; ADR 0075): the next rounds and the recent ones of a group, and
- * "Nova rodada" for who organizes. It has no reducer: it only reads the cache and navigates.
+ * The group screen (R97 part 2, D6; ADR 0075; E6.12): the name and the role, the shortcuts "Membros" and
+ * "Como jogamos", "Convidar para o grupo" for who organizes, then the next rounds and the recent ones.
+ * Right after the group is created, the card "Grupo criado" takes the place of "+ Nova rodada" and of
+ * that invite button. It has no reducer: it only reads the cache and navigates.
  */
 export function GroupRoundsScreen({ groupId }: GroupRoundsScreenProps) {
   const router = useRouter();
-  const { tokens } = useTheme();
+  const { inviteBaseUrl } = useServices();
   const model = useGroupRounds(groupId);
+  const header = useGroupHeader(groupId);
+  const buttons = groupScreenButtons({
+    role: header.role,
+    activeMembers: header.activeMembers,
+    roundCount: model.kind === "list" ? model.roundCount : undefined,
+    inviteBaseUrl,
+  });
   const open = (item: GroupRoundItem) => {
     router.push(
       item.target === "summary"
@@ -132,29 +184,39 @@ export function GroupRoundsScreen({ groupId }: GroupRoundsScreenProps) {
         : roundHref(groupId, item.card.roundId),
     );
   };
+  const newRound = () => {
+    router.push(createRoundHref(groupId));
+  };
+  const invite = () => {
+    router.push(groupInviteHref(groupId));
+  };
   return (
     <Screen scroll>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.spacing.s10 }}>
-        <View style={{ flex: 1 }}>
-          <BackBar title={groupRounds.title} fallbackHref={groupsHref} look="heading" />
-        </View>
-        {model.kind === "list" && model.canCreate ? (
-          <PillButton
-            label={groupRounds.newRound}
-            onPress={() => {
-              router.push(createRoundHref(groupId));
-            }}
-            renderIcon={(color) => <PlusIcon color={color} />}
-          />
-        ) : null}
-      </View>
-      {model.kind === "list" && model.groupName !== "" ? (
-        <Text variant="muted">{model.groupName}</Text>
-      ) : null}
+      <GroupTitle header={header} showNewRound={buttons.newRoundPill} onNewRound={newRound} />
       {model.kind === "list" && model.bannerText !== null ? (
         <OfflineBanner text={model.bannerText} />
       ) : null}
-      <GroupRoundsContent model={model} onOpen={open} />
+      {buttons.firstSteps ? (
+        <FirstStepsCard onInvite={buttons.cardInvite ? invite : null} onNewRound={newRound} />
+      ) : null}
+      <GroupShortcuts
+        activeMembers={header.activeMembers}
+        onMembers={() => {
+          router.push(groupMembersHref(groupId));
+        }}
+        onSettings={() => {
+          router.push(groupSettingsHref(groupId));
+        }}
+      />
+      {buttons.inviteButton ? (
+        <Button
+          label={strings.members.inviteToGroup}
+          variant="outline"
+          onPress={invite}
+          renderIcon={(color) => <LinkIcon color={color} />}
+        />
+      ) : null}
+      {buttons.firstSteps ? null : <GroupRoundsContent model={model} onOpen={open} />}
     </Screen>
   );
 }

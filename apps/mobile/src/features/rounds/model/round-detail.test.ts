@@ -17,7 +17,7 @@ import { queryKeys } from "../../../services/query/query-keys";
 import { afterCreateGroupHref } from "../../groups/navigation";
 import { withLeaf } from "../../groups/model/settings-patch";
 import { canDraw } from "../../draw/model/can-draw";
-import { createRoundHref, PENDING_ROUND_SCREENS, roundHref } from "../navigation";
+import { groupRoundsHref, PENDING_ROUND_SCREENS, roundHref } from "../navigation";
 import { createRoundMutation, roundScope } from "../queries/round-mutations";
 import { hasRoundLayer, roundChips, sourceReader } from "./round-chips";
 import {
@@ -264,8 +264,8 @@ describe("one route for every role", () => {
 });
 
 describe("navigation", () => {
-  test("'Criar grupo' ends on the new round of that group", () => {
-    expect(afterCreateGroupHref("g1")).toEqual(createRoundHref("g1"));
+  test("'Criar grupo' ends on the group screen, not on 'Nova rodada' (E6.12)", () => {
+    expect(afterCreateGroupHref("g1")).toEqual(groupRoundsHref("g1"));
     expect(roundHref("g1", "r1")).toEqual({
       pathname: "/groups/[groupId]/rounds/[roundId]",
       params: { groupId: "g1", roundId: "r1" },

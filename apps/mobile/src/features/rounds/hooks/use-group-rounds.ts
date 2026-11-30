@@ -12,9 +12,10 @@ export type GroupRoundsModel =
   | {
       readonly kind: "list";
       readonly view: GroupRoundsView;
-      readonly groupName: string;
       /** Only who organizes sees "Nova rodada"; unknown while the groups are loading. */
       readonly canCreate: boolean;
+      /** Every round the group has, of any state: the card "Grupo criado" needs to know there is none. */
+      readonly roundCount: number;
       /** "Sem conexão · atualizado há 2 h" over kept data, else null. */
       readonly bannerText: string | null;
     };
@@ -43,8 +44,8 @@ export function useGroupRounds(groupId: string): GroupRoundsModel {
   return {
     kind: "list",
     view: groupRoundsView(groupId, rounds.data, wallClockNow()),
-    groupName: group?.name ?? "",
     canCreate: group !== undefined && organizes(group.role),
+    roundCount: rounds.data.length,
     bannerText: offlineBannerText({
       online,
       dataUpdatedAt: rounds.dataUpdatedAt,
