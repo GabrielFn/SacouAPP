@@ -18,6 +18,7 @@ import { roundsStrings } from "./rounds.pt-BR";
 import { settingsStrings } from "./settings.pt-BR";
 import { skillLevelsStrings } from "./skill-levels.pt-BR";
 import { summaryStrings } from "./summary.pt-BR";
+import { tourStrings } from "./tour.pt-BR";
 
 export const strings = {
   auth: authStrings,
@@ -40,6 +41,7 @@ export const strings = {
   skillLevels: skillLevelsStrings,
   report: reportStrings,
   deleteGroup: deleteGroupStrings,
+  tour: tourStrings,
   appName: "Sacou",
   a11y: { createGroup: "Criar grupo", back: "Voltar", logo: "Logo do Sacou" },
   catalog: {

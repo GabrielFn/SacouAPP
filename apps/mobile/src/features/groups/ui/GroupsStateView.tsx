@@ -3,8 +3,11 @@ import type { ReactNode } from "react";
 import { apiErrorText } from "../../../services/api/api-error-text";
 import type { MyGroup } from "../../../services/api/sacou-api";
 import { strings } from "../../../strings/pt-BR";
+import { Button } from "../../../ui/Button";
 import { EmptyState } from "../../../ui/EmptyState";
 import { LoadingState } from "../../../ui/LoadingState";
+import type { TourStepId } from "../../tour/model/tour-steps";
+import { TourTarget } from "../../tour/ui/TourTarget";
 import type { GroupsViewState } from "../model/groups-view-state";
 
 export interface GroupsStateViewProps {
@@ -14,9 +17,36 @@ export interface GroupsStateViewProps {
   readonly renderList: (groups: readonly MyGroup[]) => ReactNode;
   /** The empty list offers "Criar grupo". */
   readonly onCreateGroup: () => void;
+  /** The tour step that explains the "Criar grupo" of the empty list; only the home passes it (E6.13). */
+  readonly tourStep?: TourStepId;
 }
 
 const { states } = strings.groups;
+
+export interface EmptyGroupsProps {
+  readonly onCreateGroup: () => void;
+  readonly tourStep?: TourStepId;
+}
+
+/** "Você ainda não tem grupos": with a tour step, the button is wrapped so the tour can light it. */
+function EmptyGroups({ onCreateGroup, tourStep }: EmptyGroupsProps) {
+  if (tourStep === undefined) {
+    return (
+      <EmptyState
+        title={states.emptyTitle}
+        body={states.emptyBody}
+        actions={[{ label: strings.groups.createGroup, onPress: onCreateGroup }]}
+      />
+    );
+  }
+  return (
+    <EmptyState title={states.emptyTitle} body={states.emptyBody}>
+      <TourTarget step={tourStep} eligible>
+        <Button label={strings.groups.createGroup} onPress={onCreateGroup} />
+      </TourTarget>
+    </EmptyState>
+  );
+}
 
 /** One place that answers every state of the groups query, shared by the home and the list (D5). */
 export function GroupsStateView({
@@ -24,6 +54,7 @@ export function GroupsStateView({
   onRetry,
   renderList,
   onCreateGroup,
+  tourStep,
 }: GroupsStateViewProps) {
   switch (state.kind) {
     case "loading":
@@ -40,13 +71,7 @@ export function GroupsStateView({
         />
       );
     case "empty":
-      return (
-        <EmptyState
-          title={states.emptyTitle}
-          body={states.emptyBody}
-          actions={[{ label: strings.groups.createGroup, onPress: onCreateGroup }]}
-        />
-      );
+      return <EmptyGroups onCreateGroup={onCreateGroup} tourStep={tourStep} />;
     case "list":
       return renderList(state.groups);
   }

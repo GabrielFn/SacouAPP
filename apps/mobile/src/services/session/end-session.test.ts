@@ -28,6 +28,7 @@ import {
   createStoredOnboardingSkip,
   ONBOARDING_SKIP_KEY,
 } from "../../adapters/stored-onboarding-skip";
+import { TOUR_KEY } from "../../adapters/stored-tour-memory";
 import { strings } from "../../strings/pt-BR";
 import type { SessionIdentity, SessionSnapshot } from "../auth/auth-session";
 import { signOutReasonText } from "../../features/auth/model/auth-failure-text";
@@ -195,6 +196,15 @@ describe("endSession", () => {
     expect(harness.store.entries().has(ONBOARDING_SKIP_KEY)).toBe(false);
     expect(harness.onboardingSkip.snapshot()).toBe("notSkipped");
     expect(harness.client.getQueryData(queryKeys.myProfile())).toBeUndefined();
+  });
+
+  test("the admin tour record of the phone stays after Sair (E6.13, criterion 14)", async () => {
+    const harness = setup();
+    await harness.store.setItem(TOUR_KEY, '{"v":1,"done":["createGroup"],"skipped":false}');
+    await harness.ender.end("signedOut");
+    expect(harness.store.entries().get(TOUR_KEY)).toBe(
+      '{"v":1,"done":["createGroup"],"skipped":false}',
+    );
   });
 
   test("clearSession removes the nickname from memory and from sacou-cache.db", async () => {

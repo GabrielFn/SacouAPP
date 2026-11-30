@@ -1,5 +1,5 @@
 import { cardAvatarColor, cardLabelColor, cardMeshColor } from "./card-tokens.data";
-import { courtPalette, nightAlpha, nightRgb, palette } from "./tokens.data";
+import { courtPalette, nightAlpha, nightRgb, palette, tourScrimAlpha } from "./tokens.data";
 
 export const THEME_ROLES = [
   "background",
@@ -45,6 +45,7 @@ export const THEME_ROLES = [
   "cardAvatarSurface",
   "cardLabel",
   "cardMesh",
+  "tourScrim",
 ] as const;
 
 export type ThemeRole = (typeof THEME_ROLES)[number];
@@ -77,6 +78,8 @@ const memberColors = {
   meterBand: palette.meterBand,
   // The chosen row of the MVP ballot (VotarMvp.dc.html).
   choiceFill: palette.choiceFill,
+  // The dark veil of the admin tour (E6.13): the same 62% of the night as the scrim of the sheets.
+  tourScrim: nightWithAlpha(tourScrimAlpha),
   // The player card (Perfil.dc.html .kc): the avatar blue, the labels and the mesh over the night.
   cardAvatarSurface: cardAvatarColor,
   cardLabel: cardLabelColor,

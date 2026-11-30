@@ -17,6 +17,8 @@ import { GroupsStateView } from "../../features/groups/ui/GroupsStateView";
 import { roundHref, summaryHref } from "../../features/rounds/navigation";
 import { HomeRoundCards } from "../../features/rounds/ui/HomeRoundCards";
 import { useHasUnreadNotifications } from "../../features/notifications/hooks/use-push-session";
+import { homeGroupCount } from "../../features/tour/model/tour.selectors";
+import { useTour } from "../../features/tour/ui/tour-context";
 import { BellButton } from "../../features/notifications/ui/BellButton";
 import { strings } from "../../strings/pt-BR";
 import { useTheme } from "../../theme/theme-context";
@@ -49,6 +51,14 @@ export default function HomeScreen() {
       router.replace(courtHref("court", target));
     }
   }, [resume, router]);
+  // Tells the tour whether this is a new account (no group) or one from before it (E6.13, criterion 29).
+  const tour = useTour();
+  const { awaitingHome } = tour.state;
+  const groupCount = homeGroupCount(state);
+  const { homeLoaded } = tour.actions;
+  useEffect(() => {
+    if (awaitingHome && groupCount !== null) homeLoaded(groupCount);
+  }, [awaitingHome, groupCount, homeLoaded]);
   const goToCreateGroup = () => {
     router.push(createGroupHref);
   };
@@ -96,6 +106,7 @@ export default function HomeScreen() {
         state={state}
         onRetry={retry}
         onCreateGroup={goToCreateGroup}
+        tourStep="createGroup"
         renderList={(groups) => (
           <HomeRoundCards
             groups={groups}
