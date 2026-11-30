@@ -16,11 +16,21 @@ public interface IOperationCommand
 /// </summary>
 public static class OperationCommands
 {
+    /// <summary>The command named, with the exact name and case, by the first argument; null starts the server.</summary>
     public static IOperationCommand? TryMatch(IReadOnlyList<string> args)
     {
         ArgumentNullException.ThrowIfNull(args);
-        return args.Count > 0 && string.Equals(args[0], ReapplyDeletionsCommand.Name, StringComparison.Ordinal)
-            ? new ReapplyDeletionsCommand([.. args.Skip(1)])
-            : null;
+        if (args.Count == 0)
+        {
+            return null;
+        }
+
+        IReadOnlyList<string> rest = [.. args.Skip(1)];
+        return args[0] switch
+        {
+            ReapplyDeletionsCommand.Name => new ReapplyDeletionsCommand(rest),
+            DeleteAccountCommand.Name => new DeleteAccountCommand(rest),
+            _ => null,
+        };
     }
 }

@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Microsoft.Extensions.Logging;
+using Sacou.Modules.Identity.AccountErasure;
 using Sacou.Modules.Identity.Authentication;
 using Sacou.Modules.Identity.Contracts;
 using Sacou.Modules.Identity.Domain.Accounts;
@@ -14,6 +15,7 @@ namespace Sacou.Modules.Identity.DeleteMyAccount;
 /// each module erases the person's links under its own locks, checking the blockers (<see cref="ErasureMode.Checked"/>);
 /// the Identity writes the tombstone and deletes the user and the profile; a last sweep erases whatever joined in
 /// between. A failure in the middle is cured by calling again: every step finds only what is left. No event (D8).
+/// Steps (2) to (4) are <see cref="AccountErasureSteps"/>, shared with the operator's <c>delete-account</c> (E6.9).
 /// </summary>
 internal sealed partial class DeleteMyAccountHandler(
     IUserStore users,
@@ -22,6 +24,8 @@ internal sealed partial class DeleteMyAccountHandler(
     TimeProvider time,
     ILogger<DeleteMyAccountHandler> logger)
 {
+    private readonly AccountErasureSteps steps = new(deletedAccounts, erasures);
+
     public async Task<AccountDeletion> HandleAsync(ClaimsPrincipal principal, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(principal);
@@ -44,28 +48,15 @@ internal sealed partial class DeleteMyAccountHandler(
             return AccountDeletion.Deleted;
         }
 
-        var blocking = await EraseAsync(user, ErasureMode.Checked, cancellationToken).ConfigureAwait(false);
-        if (blocking.Count > 0)
+        var erased = await steps.RunAsync(user, subject.Value, ErasurePasses.ByOwner, now, cancellationToken).ConfigureAwait(false);
+        if (erased.IsBlocked)
         {
-            Blocked(logger, AccountErrors.DeletionBlocked.Code, blocking.Count);
-            return AccountDeletion.Blocked(blocking);
+            Blocked(logger, AccountErrors.DeletionBlocked.Code, erased.Groups.Count);
+            return AccountDeletion.Blocked(erased.Groups);
         }
 
-        await deletedAccounts.DeleteAsync(user, subject.Value, now, cancellationToken).ConfigureAwait(false);
-        await EraseAsync(user, ErasureMode.Sweep, cancellationToken).ConfigureAwait(false);
         Deleted(logger);
         return AccountDeletion.Deleted;
-    }
-
-    private async Task<IReadOnlyList<Guid>> EraseAsync(UserId user, ErasureMode mode, CancellationToken cancellationToken)
-    {
-        var blocking = new List<Guid>();
-        foreach (var erasure in erasures)
-        {
-            blocking.AddRange(await erasure.EraseAsync(user.Value, mode, cancellationToken).ConfigureAwait(false));
-        }
-
-        return [.. blocking.Order()];
     }
 
     /// <summary>No user, member or group id, no name (ADR 0056, D11).</summary>
