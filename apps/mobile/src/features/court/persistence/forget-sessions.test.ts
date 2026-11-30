@@ -200,3 +200,50 @@ describe("forgetSessionsOf in one transaction (SQLite, E6.8)", () => {
     expect(await snapshotOf(log, [...SESSIONS_OF_A, ...KEPT])).toEqual(before);
   });
 });
+
+const OTHER_GROUP = "g0000000-0000-4000-8000-000000000002";
+const OTHER_GROUP_SESSION = "c0000000-0000-4000-8000-0000000000e1";
+const ROUND_OTHER = "r0000000-0000-4000-8000-00000000000e";
+const SESSIONS_OF_GROUP = [...SESSIONS_OF_A, B_OPEN, NO_OWNER] as const;
+
+describe.each([
+  ["SQLite", realLog],
+  ["fake", fakeLog],
+])("forgetSessionsOfGroup, the court of a group deleted here (%s, E6.10)", (_name, open) => {
+  test("the sessions of the group leave whole, of every account; another group and the samples stay", async () => {
+    const { log } = await open();
+    await seed(log);
+    await must(
+      log.openSession(OTHER_GROUP_SESSION, {
+        groupId: OTHER_GROUP,
+        roundId: ROUND_OTHER,
+        ownerKey: KEY_A,
+        openedAt: SESSIONS_OF_GROUP.length + 1,
+      }),
+    );
+    const kept = [SAMPLE, OTHER_GROUP_SESSION];
+    const before = await snapshotOf(log, kept);
+    const device = await must(log.getDeviceId());
+
+    expect(await log.forgetSessionsOfGroup(GROUP)).toEqual({
+      ok: true,
+      value: SESSIONS_OF_GROUP.length,
+    });
+
+    for (const id of SESSIONS_OF_GROUP) {
+      expect(await log.load(id)).toEqual({ ok: false, error: { code: "session-not-found" } });
+    }
+    expect(await snapshotOf(log, kept)).toEqual(before);
+    expect(await must(log.getDeviceId())).toBe(device);
+    expect(await must(log.findSessionsToSync(DEVICE))).toEqual([]);
+  });
+
+  test("an empty ID and a group without sessions forget nothing; a second call finds nothing more", async () => {
+    const { log } = await open();
+    await seed(log);
+    expect(await log.forgetSessionsOfGroup("")).toEqual({ ok: true, value: 0 });
+    expect(await log.forgetSessionsOfGroup(OTHER_GROUP)).toEqual({ ok: true, value: 0 });
+    await must(log.forgetSessionsOfGroup(GROUP));
+    expect(await log.forgetSessionsOfGroup(GROUP)).toEqual({ ok: true, value: 0 });
+  });
+});

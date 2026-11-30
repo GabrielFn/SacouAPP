@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useReducer, useState } from "react";
 
 import { useServices } from "../../../services/services-context";
+import { useCourtRuntime } from "../../court/hooks/court-runtime-context";
 import { createSingleFlight } from "../../../services/single-flight/single-flight";
 import { deleteGroupErrorText, deleteNameMatches } from "../model/delete-group";
 import {
@@ -35,15 +36,22 @@ export function useDeleteGroup(
   onDeleted: () => void,
 ): DeleteGroupModel {
   const { sacouApi, inviteLinkStore } = useServices();
+  // Screen 18 is inside the DatabaseGate: the log of the court is open (criterion 33).
+  const { log } = useCourtRuntime();
   const client = useQueryClient();
   const [dialog, dispatch] = useReducer(deleteGroupDialogReducer, closedDeleteGroupDialog);
   // Never changed, only kept across renders: a second tap in the same frame joins the first call (single-flight.ts).
   const [flight] = useState(() => createSingleFlight<null>());
   const deletion = useMutation(
-    deleteGroupMutation({ api: sacouApi, client, store: inviteLinkStore }, groupId, flight, () => {
-      dispatch({ type: "closed" });
-      onDeleted();
-    }),
+    deleteGroupMutation(
+      { api: sacouApi, client, store: inviteLinkStore, court: log },
+      groupId,
+      flight,
+      () => {
+        dispatch({ type: "closed" });
+        onDeleted();
+      },
+    ),
   );
   const matches = dialog.kind === "open" && deleteNameMatches(dialog.typed, groupName);
   const canConfirm = matches && !deletion.isPending;

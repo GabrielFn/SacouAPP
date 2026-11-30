@@ -147,6 +147,18 @@ describe("cacheEffectsOf (P5, golden)", () => {
       { action: "remove", key: ["groups", G] },
       { action: "invalidate", key: ["groups"] },
     ]);
+    // E6.10, criterion 30: a deleted group answers the same 404 from any of its reads.
+    for (const key of [
+      queryKeys.group(G),
+      queryKeys.settings(G),
+      queryKeys.rounds(G),
+      queryKeys.round(G, "r1"),
+    ]) {
+      expect(groupGoneEffects(key, gone)).toEqual([
+        { action: "remove", key: ["groups", G] },
+        { action: "invalidate", key: ["groups"] },
+      ]);
+    }
     expect(groupGoneEffects(queryKeys.groups(), gone)).toEqual([]);
     expect(groupGoneEffects(queryKeys.group(G), failure({ kind: "offline" }))).toEqual([]);
   });
