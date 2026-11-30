@@ -1,13 +1,10 @@
 import type { Member, Round } from "../../../services/api/sacou-api";
-import { strings } from "../../../strings/pt-BR";
-import { ConfirmSheet } from "../../../ui/ConfirmSheet";
 import type { RoundScreenModel } from "../hooks/use-round-screen";
 import { holdsSpot, presenceCounts } from "../model/presence-card";
 import type { RoundSettingsView } from "../model/round-detail";
 import { adminPresence } from "../model/round-screen-view";
+import { LeaveListSheet } from "./LeaveListSheet";
 import { OrganizerPresence } from "./PresenceCard";
-
-const { presence } = strings.rounds;
 
 export interface AdminPresenceProps {
   readonly round: Round;
@@ -39,22 +36,7 @@ export function AdminPresence({ round, settings, members, model }: AdminPresence
   );
 }
 
-/** "Sair da lista?" of the own answer, the same confirmation as screen 26 (E6.12, criterion 31). */
+/** "Sair da lista?" of the own answer on screen 06, with the body the card of who organizes gives. */
 export function AdminLeaveSheet({ round, settings, members, model }: AdminPresenceProps) {
-  const card = adminPresence(round, settings, members, model.now);
-  return (
-    <ConfirmSheet
-      visible={model.state.sheet.kind === "leave"}
-      title={presence.leaveTitle}
-      body={card?.actions.kind === "leave" ? (card.actions.leaveBody ?? "") : ""}
-      confirmLabel={presence.leaveConfirm}
-      cancelLabel={presence.keep}
-      onConfirm={() => {
-        model.respond("notGoing");
-      }}
-      onCancel={() => {
-        model.dispatch({ type: "sheet-closed" });
-      }}
-    />
-  );
+  return <LeaveListSheet card={adminPresence(round, settings, members, model.now)} model={model} />;
 }

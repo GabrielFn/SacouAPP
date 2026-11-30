@@ -13,6 +13,7 @@ import { Text } from "../../../ui/Text";
 import { TextField } from "../../../ui/TextField";
 import { adjustmentRows, type AdjustmentRow } from "../../groups/model/group-adjustments";
 import type { GroupAdjustmentsModel } from "../hooks/use-group-adjustments";
+import { SectionTitle } from "./SectionTitle";
 
 const { adjustments, rename } = strings.rounds.groupRounds;
 const leaveTexts = strings.members.sheet;
@@ -118,13 +119,7 @@ export function GroupAdjustments({ role, name, model, onRules, onLeft }: GroupAd
   if (rows.length === 0) return null;
   return (
     <View style={{ gap: tokens.spacing.s10 }}>
-      <Text
-        variant="muted"
-        accessibilityRole="header"
-        style={{ fontFamily: fontFamilies.body700, fontSize: tokens.fontSizes.small }}
-      >
-        {adjustments.title}
-      </Text>
+      <SectionTitle>{adjustments.title}</SectionTitle>
       <View>{rows.map(lineOf)}</View>
       {model.leaveErrorText === null ? null : <ErrorStrip text={model.leaveErrorText} />}
       <RenameSheet model={model} />

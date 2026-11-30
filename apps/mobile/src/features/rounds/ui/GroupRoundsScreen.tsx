@@ -4,7 +4,6 @@ import { View } from "react-native";
 import { useServices } from "../../../services/services-context";
 import { strings } from "../../../strings/pt-BR";
 import { useTheme } from "../../../theme/theme-context";
-import { fontFamilies } from "../../../theme/tokens.data";
 import { BackBar } from "../../../ui/BackBar";
 import { Button } from "../../../ui/Button";
 import { EmptyState } from "../../../ui/EmptyState";
@@ -30,6 +29,7 @@ import { FirstStepsCard } from "./FirstStepsCard";
 import { GroupAdjustments } from "./GroupAdjustments";
 import { GroupRoundRow } from "./GroupRoundRow";
 import { GroupShortcuts } from "./GroupShortcuts";
+import { SectionTitle } from "./SectionTitle";
 
 const { groupRounds } = strings.rounds;
 
@@ -48,13 +48,7 @@ function RoundsSection({ title, items, emptyText, hint, onOpen }: RoundsSectionP
   const showHint = hint !== undefined && items.length > 0;
   return (
     <View style={{ gap: tokens.spacing.s10 }}>
-      <Text
-        variant="muted"
-        accessibilityRole="header"
-        style={{ fontFamily: fontFamilies.body700, fontSize: tokens.fontSizes.small }}
-      >
-        {title}
-      </Text>
+      <SectionTitle>{title}</SectionTitle>
       {showEmpty ? <Text variant="muted">{emptyText}</Text> : null}
       {items.map((item) => (
         <GroupRoundRow key={item.card.roundId} item={item} onOpen={onOpen} />

@@ -143,7 +143,7 @@ describe("leaving the list asks first, as on screen 26 (criterion 31)", () => {
     const presence = presenceOf(tree) as Element;
     (presence.props.onAskLeave as () => void)();
     expect(dispatch).toHaveBeenCalledWith({ type: "leave-asked" });
-    const [sheet] = all(tree, ["AdminLeaveSheet"]).filter(
+    const [sheet] = all(tree, ["AdminLeaveSheet", "LeaveListSheet"]).filter(
       (element) => element.props.title === "Sair da lista?",
     );
     expect(sheet?.props.visible).toBe(true);

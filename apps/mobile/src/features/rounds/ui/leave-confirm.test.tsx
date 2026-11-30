@@ -5,6 +5,7 @@ import type { Group } from "../../../services/api/sacou-api";
 import type { RoundScreenModel } from "../hooks/use-round-screen";
 import { attendanceRound } from "../model/attendance.test.fixture";
 import { roundSettingsOf } from "../model/round-detail";
+import { LeaveListSheet } from "./LeaveListSheet";
 import { PlayerRoundScreen } from "./PlayerRoundScreen";
 import { PresenceFooter } from "./PresenceFooter";
 
@@ -76,7 +77,8 @@ describe("the leave button asks before leaving (R101, 3b)", () => {
       members: [],
       model,
     });
-    const [sheet] = findNamed(tree, "ConfirmSheet");
+    const [leave] = findNamed(tree, "LeaveListSheet");
+    const [sheet] = findNamed(LeaveListSheet(leave?.props as never), "ConfirmSheet");
     expect(sheet?.props.visible).toBe(true);
     expect(respond).not.toHaveBeenCalled();
     (sheet?.props.onCancel as () => void)();
