@@ -47,6 +47,8 @@ internal sealed class InviteRow
 
     public required Guid CreatedByMemberId { get; init; }
 
+    public required string MemberType { get; init; }
+
     public required DateTimeOffset CreatedAt { get; init; }
 
     public DateTimeOffset? ExpiresAt { get; init; }

@@ -25,22 +25,25 @@ internal sealed record GroupMember(
     public static GroupMember Founder(UserId user, DateTimeOffset now) =>
         new(MemberId.New(now), user, GroupRole.Admin, MemberType.DropIn, MembershipStatus.Active, now, LeftAt: null);
 
-    /// <summary>Someone new, through an invite: a player and a drop-in, whom the admin may promote or mark regular.</summary>
-    public static GroupMember Joining(UserId user, DateTimeOffset now) =>
-        new(MemberId.New(now), user, GroupRole.Player, MemberType.DropIn, MembershipStatus.Active, now, LeftAt: null);
+    /// <summary>
+    /// Someone new, through a way in: a player, with the type of that way (the invite's, or avulso through the
+    /// link of a round; ADR 0090, door 4). The admin may promote them or change the type later.
+    /// </summary>
+    public static GroupMember Joining(UserId user, MemberType type, DateTimeOffset now) =>
+        new(MemberId.New(now), user, GroupRole.Player, type, MembershipStatus.Active, now, LeftAt: null);
 
     /// <summary>A guest without an account (ADR 0053, D1): a player and a drop-in for ever, with a member id of its own.</summary>
     public static GroupMember Guest(DateTimeOffset now) =>
         new(MemberId.New(now), UserId: null, GroupRole.Player, MemberType.DropIn, MembershipStatus.Active, now, LeftAt: null);
 
     /// <summary>
-    /// Someone who left, back through an invite: the same id, so the same history, but as a new player and
-    /// drop-in. A role is never restored, so an admin who left never comes back an admin (ADR 0040, D9).
+    /// Someone who left, back through a way in: the same id, so the same history, but as a new player with the
+    /// type of that way (ADR 0090). A role is never restored, so an admin who left never comes back an admin (ADR 0040, D9).
     /// </summary>
-    public GroupMember Return(DateTimeOffset now) => this with
+    public GroupMember Return(MemberType type, DateTimeOffset now) => this with
     {
         Role = GroupRole.Player,
-        Type = MemberType.DropIn,
+        Type = type,
         Status = MembershipStatus.Active,
         JoinedAt = now,
         LeftAt = null,

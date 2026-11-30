@@ -3007,6 +3007,22 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CreateInviteRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
         "responses": {
           "403": {
             "description": "Forbidden",
@@ -3034,6 +3050,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CreateInviteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A body that does not bind (no code), or a rule refusal (with code).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -8080,11 +8106,27 @@
         },
         "additionalProperties": false
       },
+      "CreateInviteRequest": {
+        "type": "object",
+        "properties": {
+          "memberType": {
+            "enum": [
+              "regular",
+              "dropIn"
+            ],
+            "type": "string",
+            "description": "Mensalista (MemberType.Regular) or avulso (MemberType.DropIn).",
+            "default": "dropIn"
+          }
+        },
+        "additionalProperties": false
+      },
       "CreateInviteResponse": {
         "required": [
           "inviteId",
           "token",
-          "expiresAt"
+          "expiresAt",
+          "memberType"
         ],
         "type": "object",
         "properties": {
@@ -8101,6 +8143,9 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "memberType": {
+            "$ref": "#/components/schemas/MemberType"
           }
         },
         "additionalProperties": false
@@ -8536,7 +8581,8 @@
           "createdAt",
           "createdBy",
           "expiresAt",
-          "useCount"
+          "useCount",
+          "memberType"
         ],
         "type": "object",
         "properties": {
@@ -8562,6 +8608,9 @@
           "useCount": {
             "type": "integer",
             "format": "int32"
+          },
+          "memberType": {
+            "$ref": "#/components/schemas/MemberType"
           }
         },
         "additionalProperties": false

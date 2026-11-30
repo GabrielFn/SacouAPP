@@ -8,6 +8,7 @@ using Sacou.Modules.Groups.PreviewInvite;
 using Sacou.Modules.Groups.Tests.Domain;
 using Sacou.Modules.Identity.Contracts;
 using Xunit;
+using ContractType = Sacou.Modules.Groups.Contracts.MemberType;
 
 namespace Sacou.Modules.Groups.Tests.Access;
 
@@ -31,7 +32,7 @@ public sealed class InviteHandlerTests
     {
         var handler = new CreateInviteHandler(store, tokens, time);
 
-        var created = await handler.HandleAsync(FounderAccess(), TestContext.Current.CancellationToken);
+        var created = await handler.HandleAsync(FounderAccess(), ContractType.DropIn, TestContext.Current.CancellationToken);
 
         Assert.Equal(FixedToken, created.Value.Token);
         Assert.Equal(1, tokens.Calls);
@@ -45,7 +46,7 @@ public sealed class InviteHandlerTests
     [Fact]
     public async Task PreviewAndAccept_OfTheCreatedToken_Work()
     {
-        var created = await new CreateInviteHandler(store, tokens, time).HandleAsync(FounderAccess(), TestContext.Current.CancellationToken);
+        var created = await new CreateInviteHandler(store, tokens, time).HandleAsync(FounderAccess(), ContractType.DropIn, TestContext.Current.CancellationToken);
         var person = Guid.NewGuid();
 
         var preview = await Preview(person).HandleAsync(created.Value.Token, TestContext.Current.CancellationToken);
@@ -90,7 +91,7 @@ public sealed class InviteHandlerTests
     [Fact]
     public async Task Accept_OfAnAccountDeletedMeanwhile_IsNotRegistered_AndJoinsNobody()
     {
-        var created = await new CreateInviteHandler(store, tokens, time).HandleAsync(FounderAccess(), TestContext.Current.CancellationToken);
+        var created = await new CreateInviteHandler(store, tokens, time).HandleAsync(FounderAccess(), ContractType.DropIn, TestContext.Current.CancellationToken);
         var members = store.Locked!.Members.Length;
 
         var accepted = await Accept(Guid.NewGuid(), stillRegistered: false).HandleAsync(created.Value.Token, TestContext.Current.CancellationToken);

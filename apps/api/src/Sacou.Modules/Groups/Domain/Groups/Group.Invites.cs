@@ -13,7 +13,11 @@ namespace Sacou.Modules.Groups.Domain.Groups;
 /// </summary>
 internal sealed partial record Group
 {
-    public Result<GroupChange> CreateInvite(MemberId actorId, InviteId id, InviteTokenHash tokenHash, DateTimeOffset now)
+    /// <summary>
+    /// A link that makes whoever comes in a <paramref name="memberType"/> (ADR 0090). A mensalista link is the
+    /// same as marking someone mensalista, so it also needs <see cref="GroupPermission.ChangeMemberType"/>.
+    /// </summary>
+    public Result<GroupChange> CreateInvite(MemberId actorId, InviteId id, InviteTokenHash tokenHash, MemberType memberType, DateTimeOffset now)
     {
         var actor = FindInviteManager(actorId);
         if (actor.IsFailure)
@@ -21,12 +25,17 @@ internal sealed partial record Group
             return Result.Failure<GroupChange>(actor.Error);
         }
 
+        if (memberType == MemberType.Regular && !RolePermissions.Allows(actor.Value.Role, GroupPermission.ChangeMemberType))
+        {
+            return Result.Failure<GroupChange>(GroupErrors.Forbidden);
+        }
+
         if (Invites.Count(invite => invite.IsValidAt(now)) >= InviteRules.MaxActiveInvites)
         {
             return Result.Failure<GroupChange>(GroupErrors.InviteLimit);
         }
 
-        var created = GroupInvite.Create(id, tokenHash, actor.Value.Id, now);
+        var created = GroupInvite.Create(id, tokenHash, actor.Value.Id, memberType, now);
         return Result.Success(new GroupChange(this with { Invites = Invites.Add(created) }, []) { ChangedInvites = [created] });
     }
 
@@ -51,7 +60,7 @@ internal sealed partial record Group
     /// <summary>
     /// Order: the invite (valid now, else the one answer for every dead link), then the person. Already
     /// active: a success without effect, and no use counted. Removed: refused (Gabriel, question 19). Left
-    /// or new: the ceilings, then in as a player, and the invite counts one use.
+    /// or new: the ceilings, then in as a player with the invite's type (ADR 0090), and the invite counts one use.
     /// </summary>
     public Result<GroupChange> Accept(InviteId inviteId, UserId person, int personActiveGroups, DateTimeOffset now)
     {
@@ -61,7 +70,7 @@ internal sealed partial record Group
             return Result.Failure<GroupChange>(GroupErrors.InviteInvalid);
         }
 
-        var joined = Join(person, personActiveGroups, now);
+        var joined = Join(person, invite.MemberType, personActiveGroups, now);
         return joined.IsFailure || joined.Value.ChangedMembers.IsEmpty
             ? joined
             : Result.Success(joined.Value.Group.WithInvites([invite.CountUse()], joined.Value.ChangedMembers));
@@ -73,10 +82,13 @@ internal sealed partial record Group
     /// in as a player and an avulso.
     /// </summary>
     public Result<GroupChange> JoinAsDropIn(UserId person, int personActiveGroups, DateTimeOffset now) =>
-        Join(person, personActiveGroups, now);
+        Join(person, MemberType.DropIn, personActiveGroups, now);
 
-    /// <summary>The person part of a way in: already in, removed, the ceilings, then in as a player and an avulso.</summary>
-    private Result<GroupChange> Join(UserId person, int personActiveGroups, DateTimeOffset now)
+    /// <summary>
+    /// The person part of a way in: already in (nothing changes, not even the type: ADR 0090, door 4), removed,
+    /// the ceilings, then in as a player with <paramref name="type"/>.
+    /// </summary>
+    private Result<GroupChange> Join(UserId person, MemberType type, int personActiveGroups, DateTimeOffset now)
     {
         var existing = Members.SingleOrDefault(member => member.UserId == person);
         if (existing is { IsActive: true })
@@ -95,7 +107,7 @@ internal sealed partial record Group
             return Result.Failure<GroupChange>(admitted.Error);
         }
 
-        var joined = existing is null ? GroupMember.Joining(person, now) : existing.Return(now);
+        var joined = existing is null ? GroupMember.Joining(person, type, now) : existing.Return(type, now);
         var members = existing is null ? Members.Add(joined) : Members.Replace(existing, joined);
         return Result.Success(new GroupChange(this with { Members = members }, [joined]));
     }

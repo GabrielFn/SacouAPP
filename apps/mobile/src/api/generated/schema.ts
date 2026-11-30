@@ -920,12 +920,21 @@ export interface components {
       /** Format: uuid */
       memberId: string;
     };
+    CreateInviteRequest: {
+      /**
+       * @description Mensalista (MemberType.Regular) or avulso (MemberType.DropIn).
+       * @default dropIn
+       * @enum {string}
+       */
+      memberType: "regular" | "dropIn";
+    };
     CreateInviteResponse: {
       /** Format: uuid */
       inviteId: string;
       token: string;
       /** Format: date-time */
       expiresAt: null | string;
+      memberType: components["schemas"]["MemberType"];
     };
     CreateRoundRequest: {
       localDate: null | string;
@@ -1048,6 +1057,7 @@ export interface components {
       expiresAt: null | string;
       /** Format: int32 */
       useCount: number;
+      memberType: components["schemas"]["MemberType"];
     };
     JsonElement: unknown;
     JsonNode: unknown;
@@ -3990,7 +4000,11 @@ export interface operations {
       };
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody?: {
+      content: {
+        "application/json": null | components["schemas"]["CreateInviteRequest"];
+      };
+    };
     responses: {
       /** @description Created */
       201: {
@@ -3999,6 +4013,15 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["CreateInviteResponse"];
+        };
+      };
+      /** @description A body that does not bind (no code), or a rule refusal (with code). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
         };
       };
       /** @description Not signed in, or the ID token was refused. */

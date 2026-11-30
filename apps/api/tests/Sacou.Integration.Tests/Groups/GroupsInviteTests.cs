@@ -112,7 +112,7 @@ public sealed class GroupsInviteTests(IntegrationDatabase database) : IAsyncLife
         var only = Assert.Single(listed)!.AsObject();
         Assert.Equal(second.Id, only["inviteId"]!.GetValue<Guid>());
         Assert.Equal(world.MemberIds[A.CoAdmin], only["createdBy"]!.GetValue<Guid>());
-        Assert.Equal(["createdAt", "createdBy", "expiresAt", "inviteId", "useCount"], [.. only.Select(field => field.Key).Order(StringComparer.Ordinal)]);
+        Assert.Equal(["createdAt", "createdBy", "expiresAt", "inviteId", "memberType", "useCount"], [.. only.Select(field => field.Key).Order(StringComparer.Ordinal)]);
     }
 
     /// <summary>M12: revoked, expired, missing and malformed tokens get the same body, byte for byte, on both routes.</summary>

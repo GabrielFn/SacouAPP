@@ -21,10 +21,10 @@ public sealed class RoundListNamesTests
     [Fact]
     public async Task Names_AreTheNicknameOrTheGuestName_WithTheMensalistaMark()
     {
-        var regular = GroupMember.Joining(new UserId(Guid.NewGuid()), Now) with { Type = DomainMemberType.Regular };
-        var withoutProfile = GroupMember.Joining(new UserId(Guid.NewGuid()), Now);
+        var regular = GroupMember.Joining(new UserId(Guid.NewGuid()), DomainMemberType.DropIn, Now) with { Type = DomainMemberType.Regular };
+        var withoutProfile = GroupMember.Joining(new UserId(Guid.NewGuid()), DomainMemberType.DropIn, Now);
         var guest = GroupMember.Guest(Now);
-        var notAsked = GroupMember.Joining(new UserId(Guid.NewGuid()), Now);
+        var notAsked = GroupMember.Joining(new UserId(Guid.NewGuid()), DomainMemberType.DropIn, Now);
         var store = new FakeGroupStore
         {
             Roster =

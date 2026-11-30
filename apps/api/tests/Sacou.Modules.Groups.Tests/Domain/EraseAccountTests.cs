@@ -138,7 +138,7 @@ public sealed class EraseAccountTests
     {
         var id = InviteId.New(GroupBuilder.Now);
         var hash = InviteTokenHash.From([.. Guid.NewGuid().ToByteArray(), .. Guid.NewGuid().ToByteArray()]);
-        world.Replace(world.Group.CreateInvite(creator, id, hash, GroupBuilder.Now).Value.Group);
+        world.Replace(world.Group.CreateInvite(creator, id, hash, MemberType.DropIn, GroupBuilder.Now).Value.Group);
         return id;
     }
 }
