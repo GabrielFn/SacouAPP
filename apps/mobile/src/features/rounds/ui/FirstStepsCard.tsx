@@ -5,6 +5,7 @@ import { useTheme } from "../../../theme/theme-context";
 import { Button } from "../../../ui/Button";
 import { LinkIcon } from "../../../ui/Icons";
 import { Text } from "../../../ui/Text";
+import { TourTarget } from "../../tour/ui/TourTarget";
 
 const { firstSteps } = strings.rounds.groupRounds;
 
@@ -37,16 +38,20 @@ export function FirstStepsCard({ onInvite, onNewRound }: FirstStepsCardProps) {
       <View style={{ gap: tokens.spacing.s }}>
         <Text>{firstSteps.invite}</Text>
         {onInvite === null ? null : (
-          <Button
-            label={strings.members.inviteToGroup}
-            onPress={onInvite}
-            renderIcon={(color) => <LinkIcon color={color} />}
-          />
+          <TourTarget step="invite" eligible>
+            <Button
+              label={strings.members.inviteToGroup}
+              onPress={onInvite}
+              renderIcon={(color) => <LinkIcon color={color} />}
+            />
+          </TourTarget>
         )}
       </View>
       <View style={{ gap: tokens.spacing.s }}>
         <Text>{firstSteps.round}</Text>
-        <Button label={firstSteps.newRound} variant="outline" onPress={onNewRound} />
+        <TourTarget step="newRound" eligible>
+          <Button label={firstSteps.newRound} variant="outline" onPress={onNewRound} />
+        </TourTarget>
       </View>
     </View>
   );
