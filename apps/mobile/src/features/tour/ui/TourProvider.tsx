@@ -34,17 +34,17 @@ export function TourProvider({ children }: TourProviderProps) {
   );
 
   useEffect(() => {
-    let alive = true;
+    const alive = { value: true };
     tourMemory.load().then(
       (record) => {
-        if (alive) dispatch({ type: "loaded", record });
+        if (alive.value) dispatch({ type: "loaded", record });
       },
       () => {
-        if (alive) dispatch({ type: "loadFailed" });
+        if (alive.value) dispatch({ type: "loadFailed" });
       },
     );
     return () => {
-      alive = false;
+      alive.value = false;
     };
   }, [tourMemory, dispatch]);
 

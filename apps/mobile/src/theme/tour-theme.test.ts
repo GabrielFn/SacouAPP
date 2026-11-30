@@ -3,7 +3,8 @@ import { describe, expect, test } from "vitest";
 import { contrastRatio } from "./contrast";
 import { createScaledTokens } from "./scale";
 import { themes } from "./themes";
-import { accessibilityFloors, tourBalloonWidthRatio, tourScrimAlpha } from "./tokens.data";
+import { accessibilityFloors } from "./tokens.data";
+import { tourBalloonWidthRatio, tourScrimAlpha } from "./tour-tokens.data";
 
 const AA_TEXT = 4.5;
 const WINDOW_WIDTHS = [320, 390, 430];

@@ -16,13 +16,16 @@ function isObject(value: unknown): value is Readonly<Record<string, unknown>> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function parseRecord(raw: string): TourRecord {
-  let parsed: unknown;
+function parseJson(raw: string): unknown {
   try {
-    parsed = JSON.parse(raw);
+    return JSON.parse(raw);
   } catch {
-    return CLOSED;
+    return undefined;
   }
+}
+
+function parseRecord(raw: string): TourRecord {
+  const parsed = parseJson(raw);
   if (!isObject(parsed) || parsed.v !== TOUR_RECORD_VERSION) return CLOSED;
   const stored: readonly unknown[] = Array.isArray(parsed.done) ? parsed.done : [];
   return {

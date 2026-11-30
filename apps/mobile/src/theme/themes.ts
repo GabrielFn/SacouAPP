@@ -1,5 +1,6 @@
 import { cardAvatarColor, cardLabelColor, cardMeshColor } from "./card-tokens.data";
-import { courtPalette, nightAlpha, nightRgb, palette, tourScrimAlpha } from "./tokens.data";
+import { courtPalette, nightAlpha, nightRgb, palette } from "./tokens.data";
+import { tourScrimAlpha } from "./tour-tokens.data";
 
 export const THEME_ROLES = [
   "background",

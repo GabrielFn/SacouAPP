@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { useWindowDimensions, View, type LayoutChangeEvent } from "react-native";
+import { StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { strings } from "../../../strings/pt-BR";
 import { useTheme } from "../../../theme/theme-context";
-import { tourBalloonWidthRatio } from "../../../theme/tokens.data";
+import { tourBalloonWidthRatio } from "../../../theme/tour-tokens.data";
 import { balloonPlacement } from "../model/balloon-placement";
 import type { CurrentStep } from "../model/tour.selectors";
 import type { TargetRect } from "../model/tour-steps";
@@ -12,6 +12,8 @@ import { useTour } from "./tour-context";
 import { TourBalloon } from "./TourBalloon";
 
 const NOT_MEASURED = 0;
+const BOTH_SIDES = 2;
+const HALF = 2;
 
 /** The four dark strips around the lit button: they swallow the touch, the hole lets it through. */
 function scrimStrips(lit: TargetRect, width: number, height: number): readonly TargetRect[] {
@@ -29,8 +31,8 @@ function inflate(rect: TargetRect, by: number): TargetRect {
   return {
     x: rect.x - by,
     y: rect.y - by,
-    width: rect.width + by * 2,
-    height: rect.height + by * 2,
+    width: rect.width + by * BOTH_SIDES,
+    height: rect.height + by * BOTH_SIDES,
   };
 }
 
@@ -56,10 +58,7 @@ function TourStepLayer({ current }: TourStepLayerProps) {
   };
   const last = current.number === current.total;
   return (
-    <View
-      style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0 }}
-      pointerEvents="box-none"
-    >
+    <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
       {scrimStrips(lit, window.width, window.height).map((strip) => (
         <View
           key={`${String(strip.x)}-${String(strip.y)}`}
@@ -89,7 +88,7 @@ function TourStepLayer({ current }: TourStepLayerProps) {
       />
       <TourBalloon.Frame
         width={balloonWidth}
-        left={(window.width - balloonWidth) / 2}
+        left={(window.width - balloonWidth) / HALF}
         top={placement.top}
         hidden={balloonHeight === NOT_MEASURED}
         onLayout={onBalloonLayout}

@@ -9,10 +9,10 @@ const VIEW: TourView = { window: { width: 390, height: 844 }, keyboardOpen: fals
 const INSIDE: TargetRect = { x: 20, y: 300, width: 200, height: 48 };
 
 function run(actions: readonly TourAction[]): TourState {
-  return actions.reduce(tourReducer, {
+  return actions.reduce<TourState>(tourReducer, {
     progress: { kind: "loading" },
     targets: {},
-  } as TourState);
+  });
 }
 
 const READY: readonly TourAction[] = [

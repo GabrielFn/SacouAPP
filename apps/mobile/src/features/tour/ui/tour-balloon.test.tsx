@@ -51,13 +51,19 @@ describe("TourBalloon", () => {
   });
 
   test("the counter reads 'N de 5' and 'Passo N de 5' for the screen reader", () => {
-    const counter = TourBalloon.Counter({ number: 1, total: 5 });
+    const counter = TourBalloon.Counter({ number: 1, total: 5 }) as ReactElement<{
+      readonly children: string;
+      readonly accessibilityLabel: string;
+    }>;
     expect(counter.props.children).toBe("1 de 5");
     expect(counter.props.accessibilityLabel).toBe("Passo 1 de 5");
   });
 
   test("the title is a header", () => {
-    expect(TourBalloon.Title({ children: "Criar grupo" }).props.accessibilityRole).toBe("header");
+    const title = TourBalloon.Title({ children: "Criar grupo" }) as ReactElement<{
+      readonly accessibilityRole: string;
+    }>;
+    expect(title.props.accessibilityRole).toBe("header");
   });
 
   test("the buttons are the app buttons, which keep the 44 dp floor at any width", () => {

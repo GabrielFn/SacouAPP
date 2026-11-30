@@ -11,14 +11,14 @@ export interface TourContextState {
 }
 
 export interface TourContextActions {
-  register(step: TourStepId, rect: TargetRect): void;
-  unregister(step: TourStepId): void;
+  register: (step: TourStepId, rect: TargetRect) => void;
+  unregister: (step: TourStepId) => void;
   /** "Próximo", the touch on the lit button and the back button of Android: the step of the moment is done. */
-  next(): void;
-  skip(): void;
-  restart(): void;
+  next: () => void;
+  skip: () => void;
+  restart: () => void;
   /** The home told how many groups the account has, so a veteran is told from a new account. */
-  homeLoaded(groupCount: number): void;
+  homeLoaded: (groupCount: number) => void;
 }
 
 /** State, actions and meta, as the composition patterns of the app ask (react-composition-patterns). */
