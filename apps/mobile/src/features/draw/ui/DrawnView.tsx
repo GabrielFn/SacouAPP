@@ -24,6 +24,7 @@ import {
 import { BalanceMeter } from "./BalanceMeter";
 import { DrawFooter } from "./DrawFooter";
 import { DrawHeader } from "./DrawHeader";
+import { DrawNotes } from "./DrawNotes";
 import { DrawTeamCard } from "./DrawTeamCard";
 import { PreGameSheet } from "./PreGameSheet";
 import { ReservesRow } from "./ReservesRow";
@@ -117,6 +118,7 @@ export function DrawnView({
       <DrawHeader header={header} title={drawTitle(arrangement)} backHref={backHref} />
       {manual ? <Text variant="muted">{draw.manual.intro}</Text> : null}
       <DrawStrips model={model} arrangement={arrangement} manual={manual} round={round} />
+      <DrawNotes groupId={groupId} roundId={round.roundId} strip={model.notes} />
       <View style={{ gap: tokens.spacing.s, opacity: pending ? FADED : 1 }}>
         {meter === null ? null : <BalanceMeter meter={meter} />}
         {teamCards(state, arrangement, nameOf).map((card) => (

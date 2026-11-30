@@ -43,3 +43,15 @@ Os valores acima partem do nível declarado. Começando com todos iguais, o rati
 - **Cache offline do app (E4.3, ADR 0057 D9):** a sugestão do próprio nível nunca vai ao `sacou-cache.db`. Da query `["me", "profile"]` o persister grava só o apelido (saudação sem rede); posições e nível ficam só em memória, e o `clearSession` apaga tudo.
 - O sorteio (E3.6) usa a nota do admin, ou a sugestão, ou 3,0.
 - Mostrar o rating ao jogador, a nota e a faixa na cartinha e o ganho de rating no MVP voltam com decisão do Gabriel depois do piloto, com os dados calibrados.
+
+## Nota (E6.12, S10, 30/11/2026): onde a nota do sorteio aparece
+
+Perguntas 277, 278 e 279. A nota do admin se chama **nota do sorteio** em todas as telas, e o texto da 19b diz o que o piloto faz de verdade (D3 e D5): "O sorteio usa a nota de cada um para montar times parelhos. Confira a sugestão de quem entrou ou ajuste. Quem fica sem nota entra com 3,0." Nenhum texto diz que as partidas corrigem a nota nem fala em rating (teste `one-name-per-thing.test.ts`).
+
+- **Entradas.** A 19b abre por três caminhos, todos só para Admin e Co-admin, com o sorteio ligado: a faixa informativa da 19 (fundo neutro, sem ⚠, só com 2 ou mais membros), a linha "Notas do sorteio · N para conferir" na tela do grupo e a faixa do sorteio (07), "K dos N confirmados estão sem nota conferida.". Pendente é a mesma regra em todas (`pendingReviews`: membro listado sem nota conferida, com conta ou sem).
+- **19b da rodada.** A 07 abre a 19b com `groupId` e `roundId` na rota, nunca nome, nota nem lista de `MemberId`. A 19b lê sozinha a rodada e filtra pelos confirmados dela, a mesma lista que o pedido do sorteio manda (`confirmedOf(round)` em `draw-request.ts`, isto é, `round.going`); se a rodada não carrega, mostra o erro com "Tentar de novo", nunca os pendentes do grupo inteiro.
+- **Volta ao sorteio.** O reducer do sorteio guarda só `drawnWithPendingNotes`; K sai sempre do cache das notas, que as mutações de nota invalidam. Com K = 0 e a marca, a faixa diz "Notas conferidas. Toque em Sortear de novo."; os times nunca mudam sem o admin sortear de novo.
+- **Sorteio desligado.** A 19 esconde a faixa, a linha de privacidade e a coluna; a 19c mantém a nota com "Usada quando o sorteio estiver ligado.".
+- **Placar e Jogador** nunca pedem a lista de notas: as queries da tela do grupo, da 07 e da 19b ficam desligadas para eles.
+- A 19a mostra a frase do nível sob o número (`levelDescription`), com as frases do perfil numa fonte só (`skillLevels.names`).
+- **Título da 19a.** "Nota do sorteio de {apelido}", e não "da {apelido}" como no plano: o "da" erra para nomes masculinos. É o mesmo título da 21a.

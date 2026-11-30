@@ -1,3 +1,5 @@
+import { skillLevelsStrings } from "./skill-levels.pt-BR";
+
 /** Texts of the quick profile (screen 27), on the first access and when edited from the account. */
 export const profileStrings = {
   title: "Seu perfil de quadra",
@@ -12,14 +14,8 @@ export const profileStrings = {
   levelTitle: "Como você se avalia?",
   levelNote: "é só uma sugestão",
   levelGroupLabel: "Sugestão de nível de 1 a 5",
-  /** From level 1 to level 5. */
-  levels: [
-    "Tô aprendendo",
-    "Jogo de vez em quando",
-    "Me viro bem",
-    "Sou dos bons da pelada",
-    "Jogo federado",
-  ],
+  /** From level 1 to level 5: the shared phrases, the same the sheet 19a reads (criterion 70). */
+  levels: skillLevelsStrings.names,
   levelLabel: (level: number, text: string) => `${String(level)}, ${text}`,
   privacy: "O admin do grupo confirma ou ajusta a nota, que só ele vê. Ela é usada no sorteio.",
   skip: "Pular",

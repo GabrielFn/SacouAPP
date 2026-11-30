@@ -58,6 +58,16 @@ export const drawStrings = {
     arrived: (amount: number) =>
       `${String(amount)} ${plural(amount, "confirmou", "confirmaram")} depois. Monte de novo para incluir.`,
   },
+  /** The strip above the meter, for admins and co-admins (E6.12, criteria 67 and 69). */
+  notes: {
+    /** "4 dos 14 confirmados estão sem nota conferida." */
+    pending: (pending: number, confirmed: number) =>
+      `${String(pending)} dos ${String(confirmed)} confirmados estão sem nota conferida.`,
+    review: "Conferir notas",
+    reviewLabel: (pending: number, confirmed: number) =>
+      `${String(pending)} dos ${String(confirmed)} confirmados estão sem nota conferida. Conferir notas`,
+    reviewed: "Notas conferidas. Toque em Sortear de novo.",
+  },
   /** Question 71: the share is text until there is an image. */
   privacy: "Só admins veem as notas. O que você compartilha mostra só os times.",
   hint: {

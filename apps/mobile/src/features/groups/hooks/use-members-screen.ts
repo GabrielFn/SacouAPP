@@ -12,13 +12,7 @@ import type {
 import { useServices } from "../../../services/services-context";
 import { levelOf as wireLevel, type LevelTenths } from "../../../ui/skill-level";
 import { canManageLevels, memberActions, type MemberSheet } from "../model/member-actions";
-import {
-  levelStateOf,
-  levelsById,
-  pendingReviews,
-  startTenths,
-  type LevelState,
-} from "../model/member-levels";
+import { levelStateOf, levelsById, startTenths, type LevelState } from "../model/member-levels";
 import {
   initialMembersScreenState,
   membersScreenReducer,
@@ -27,6 +21,7 @@ import {
   type MembersScreenState,
 } from "../model/members-screen.reducer";
 import { canManageInvites, memberName, typeNoticeOf } from "../model/members.selectors";
+import { notesEntry, pendingCount } from "../model/notes-entry";
 import { groupMembersQuery } from "../queries/group-queries";
 import { reportBody, type ReportFlow, type ReportTarget } from "../model/report";
 import { setLevelMutation } from "../queries/level-mutations";
@@ -82,6 +77,12 @@ export interface MembersScreenModel {
   readonly canInvite: boolean;
   /** Admin and co-admin: the levels, the pending strip and the privacy line exist only for them. */
   readonly levelOf: LevelLookup;
+  /**
+   * The draw of the group is on: only then the rows show the level, with the privacy line and the head of
+   * the column (criterion 65). The sheet 19c keeps the level either way. `undefined` until the settings load.
+   */
+  readonly drawEnabled: boolean | undefined;
+  /** The draw notes the strip announces; 0 hides it (criteria 64 and 65). */
   readonly pendingCount: number;
   readonly levelSheet: LevelSheetModel | null;
   readonly pending: boolean;
@@ -138,19 +139,17 @@ function useMembersQuery(groupId: string) {
   return useQuery(membersScreenQuery(sacouApi, groupId));
 }
 
-/** `regulars.enabled` of the group: `true`, the default of a new group, while it loads or fails. */
-function useRegularsEnabled(groupId: string): boolean {
+/**
+ * What screen 19 reads of the settings: `regulars.enabled` (`true`, the default of a new group, while it
+ * loads or fails) and `draw.enabled` (`undefined` until known, so the notes never show and go away).
+ */
+function useMembersSettings(groupId: string) {
   const settings = useGroupSettings(groupId);
-  return settings.data?.settings.attendance.regularsEnabled ?? true;
-}
-
-function pendingCountOf(
-  levelOf: LevelLookup,
-  members: readonly Member[] | undefined,
-  levels: readonly MemberLevel[] | undefined,
-): number {
-  if (levelOf === null || members === undefined || levels === undefined) return 0;
-  return pendingReviews(members, levels).length;
+  const values = settings.data?.settings;
+  return {
+    regularsEnabled: values?.attendance.regularsEnabled ?? true,
+    drawEnabled: values?.draw.enabled,
+  };
 }
 
 /** Screen 19: the queries, the reducer and the writes; the screen only draws (D6). */
@@ -161,7 +160,7 @@ export function useMembersScreen(groupId: string): MembersScreenModel {
   const group = useGroup(groupId);
   const canInvite = group.data !== undefined && canManageInvites(group.data.role);
   const members = useMembersQuery(groupId);
-  const regularsEnabled = useRegularsEnabled(groupId);
+  const { regularsEnabled, drawEnabled } = useMembersSettings(groupId);
   const canRate = group.data !== undefined && canManageLevels(group.data.role);
   const levels = useMemberLevels(groupId, canRate);
   const levelOf = canRate ? levelLookupOf(levels.data) : null;
@@ -184,7 +183,14 @@ export function useMembersScreen(groupId: string): MembersScreenModel {
     sheet: sheetOf(members.data, state.sheetMemberId),
     canInvite,
     levelOf,
-    pendingCount: pendingCountOf(levelOf, members.data, levels.data),
+    drawEnabled,
+    pendingCount:
+      notesEntry({
+        role: group.data?.role,
+        drawEnabled,
+        activeMembers: group.data?.activeMembers,
+        pending: levelOf === null ? undefined : pendingCount(members.data, levels.data),
+      }) ?? 0,
     levelSheet: levelSheetOf(members.data, levelOf, state.level),
     pending: writes.some((write) => write.isPending),
     errorText: failed === undefined ? null : errorTextOf(failed.error),

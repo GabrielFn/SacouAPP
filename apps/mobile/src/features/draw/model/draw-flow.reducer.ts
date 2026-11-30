@@ -35,6 +35,11 @@ export interface DrawFlowState {
   readonly notice: DrawNotice | null;
   readonly sheet: DrawSheet;
   readonly preGame: PreGameChoices;
+  /**
+   * The teams on screen were drawn while some confirmed had no checked note (E6.12, criterion 69): only this
+   * mark lives here; how many are pending is always read from the cache of the notes. Cleared by each draw.
+   */
+  readonly drawnWithPendingNotes: boolean;
 }
 
 /** "Montar times" (draw off, question 72). */
@@ -60,6 +65,8 @@ export type DrawFlowAction =
   | { readonly type: "lock-undone"; readonly lock: DrawLock }
   /** A new draw was asked offline: it is refused here, with a local notice. */
   | { readonly type: "offline-refused" }
+  /** The drawn teams show while K > 0 notes wait (criterion 69). */
+  | { readonly type: "pending-notes-shown" }
   | PreGameAction;
 
 export const initialDrawFlowState: DrawFlowState = {
@@ -70,6 +77,7 @@ export const initialDrawFlowState: DrawFlowState = {
   notice: null,
   sheet: "none",
   preGame: initialPreGameChoices,
+  drawnWithPendingNotes: false,
 };
 
 /** The server honours the `together` locks: any that came apart (someone left) is dropped. */
@@ -81,6 +89,7 @@ function drawn(state: DrawFlowState, answer: DrawTeamsAnswer): DrawFlowState {
     locks: state.locks.filter((lock) => sameTeam(arrangement, lock)),
     selection: null,
     notice: null,
+    drawnWithPendingNotes: false,
   };
 }
 
@@ -180,6 +189,8 @@ export function drawFlowReducer(state: DrawFlowState, action: DrawFlowAction): D
       return drawn(state, action.answer);
     case "offline-refused":
       return { ...state, notice: { kind: "offline" } };
+    case "pending-notes-shown":
+      return state.arrangement === null ? state : { ...state, drawnWithPendingNotes: true };
   }
 }
 

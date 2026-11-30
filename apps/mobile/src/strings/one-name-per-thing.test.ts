@@ -145,3 +145,82 @@ describe("the new names (criteria 33, 34, 35 and 38)", () => {
     expect(text).toBe(expected);
   });
 });
+
+/**
+ * The draw level says what it does (E6.12, criteria 62 and 63; ADR 0047, D3 and D5): in the pilot the draw
+ * uses only the admin's level, the suggestion or 3,0, so no text of the level screens says that the matches
+ * correct it, names a "rating" or keeps the old verb "Revisar". Only the texts are read, never the keys.
+ */
+const LEVEL_TEXT_ROOTS: readonly string[] = [
+  "ratings",
+  "members",
+  "profile",
+  "draw",
+  "skillLevels",
+];
+const LEVEL_WRONG_WORDS = /corrig|as partidas ajust|rating|revisar/i;
+
+function isLevelText(path: string): boolean {
+  return LEVEL_TEXT_ROOTS.some((root) => path === root || path.startsWith(`${root}.`));
+}
+
+function misleadingLevelTexts(leaves: readonly Leaf[]): readonly string[] {
+  return leaves
+    .filter((leaf) => isLevelText(leaf.path) && LEVEL_WRONG_WORDS.test(leaf.text))
+    .map((leaf) => leaf.path);
+}
+
+describe("the draw level says what it does (criteria 62 and 63)", () => {
+  test("the walk reaches the four areas of the level", () => {
+    const paths = ALL_TEXTS.map((leaf) => leaf.path);
+    expect(paths).toContain("ratings.review.intro");
+    expect(paths).toContain("members.title");
+    expect(paths).toContain("profile.privacy");
+    expect(paths).toContain("draw.notes.reviewed");
+  });
+
+  test("no text of ratings, members, profile or draw promises what the pilot does not do", () => {
+    expect(misleadingLevelTexts(ALL_TEXTS)).toEqual([]);
+  });
+
+  test.each([
+    ["ratings.review.intro", "as partidas corrigem rápido", ["ratings.review.intro"]],
+    ["ratings.pending.review", "Revisar", ["ratings.pending.review"]],
+    ["members.x", "Seu rating subiu", ["members.x"]],
+    ["draw.x", "As partidas ajustam a nota", ["draw.x"]],
+    ["ratings.review.intro", "Quem fica sem nota entra com 3,0.", []],
+    ["court.title", "Corrigir", []],
+  ])("%s = %j → %j", (path, text, refused) => {
+    expect(misleadingLevelTexts([{ path, text }])).toEqual(refused);
+  });
+
+  test.each([
+    [strings.ratings.review.title, "Notas do sorteio"],
+    [
+      strings.ratings.review.intro,
+      "O sorteio usa a nota de cada um para montar times parelhos. Confira a sugestão de quem entrou ou ajuste. Quem fica sem nota entra com 3,0.",
+    ],
+    [strings.ratings.pending.count(1), "1 nota do sorteio para conferir."],
+    [strings.ratings.pending.count(3), "3 notas do sorteio para conferir."],
+    [strings.ratings.pending.review, "Conferir"],
+    [strings.ratings.review.confirm, "Confirmar"],
+    [strings.ratings.review.confirmAll(3), "Confirmar todas (3)"],
+    [strings.ratings.optionsRow.title, "Nota do sorteio"],
+    [strings.ratings.optionsRow.drawOff, "Usada quando o sorteio estiver ligado."],
+    [strings.ratings.privacyRow, "Só admins veem a nota. Ela serve para equilibrar os times."],
+    [strings.ratings.columnHeader, "Nota do sorteio"],
+    [strings.ratings.groupEntry.text(1), "Notas do sorteio · 1 para conferir"],
+    [strings.ratings.groupEntry.label(4), "Notas do sorteio, 4 para conferir"],
+    [
+      strings.ratings.review.roundHeader("Racha de terça", "ter 3/12"),
+      "Racha de terça · rodada de ter 3/12",
+    ],
+    [strings.draw.notes.pending(4, 14), "4 dos 14 confirmados estão sem nota conferida."],
+    [strings.draw.notes.review, "Conferir notas"],
+    [strings.draw.notes.reviewed, "Notas conferidas. Toque em Sortear de novo."],
+    [strings.draw.teamLevel("3,7"), "nota 3,7"],
+    [strings.draw.meter.caption, "média de nota"],
+  ])("%s", (text, expected) => {
+    expect(text).toBe(expected);
+  });
+});

@@ -24,6 +24,7 @@ import {
 } from "../model/member-levels";
 import { initialsOf, memberName, positionsText } from "../model/members.selectors";
 import { draftOf } from "../model/rating-review.reducer";
+import { reviewGate, reviewHeader, type ReviewGate } from "../model/review-gate";
 import { groupMembersHref } from "../navigation";
 
 const texts = strings.ratings.review;
@@ -157,58 +158,44 @@ function ConfirmButton({ label, disabled, onPress }: ConfirmButtonProps) {
   );
 }
 
-/** What the screen can show yet: nothing for Placar and Jogador, a wait, or the cards. */
-export type ReviewGate =
-  | { readonly kind: "forbidden" }
-  | { readonly kind: "waiting"; readonly failure: Error | null }
-  | { readonly kind: "ready" };
-
-export function reviewGate(model: RatingReviewModel): ReviewGate {
-  const { group, members, levels } = model;
-  if (group.data !== undefined && !model.allowed) return { kind: "forbidden" };
-  const loaded =
-    group.data !== undefined && members.data !== undefined && levels.data !== undefined;
-  return loaded
-    ? { kind: "ready" }
-    : { kind: "waiting", failure: group.error ?? members.error ?? levels.error };
-}
-
 export interface ReviewGateViewProps {
   readonly gate: Exclude<ReviewGate, { readonly kind: "ready" }>;
+  readonly onRetry: () => void;
 }
 
-function ReviewGateView({ gate }: ReviewGateViewProps) {
+function ReviewGateView({ gate, onRetry }: ReviewGateViewProps) {
   if (gate.kind === "forbidden") {
     return <EmptyState title={texts.notAllowedTitle} body={texts.notAllowed} />;
   }
   return gate.failure === null ? (
     <LoadingState accessibilityLabel={texts.loading} />
   ) : (
-    <EmptyState alert title={texts.loadError} body={errorTextOf(gate.failure)} />
+    <EmptyState
+      alert
+      title={texts.loadError}
+      body={errorTextOf(gate.failure)}
+      actions={[{ label: texts.retry, variant: "secondary", onPress: onRetry }]}
+    />
   );
 }
 
 export interface RatingReviewScreenProps {
   readonly groupId: string;
+  /** The round of the draw that opened it; `null` for every pending note of the group. */
+  readonly roundId: string | null;
 }
 
-/** Screen 19b, "Revisar notas": admins and co-admins only (ADR 0047). */
-export function RatingReviewScreen({ groupId }: RatingReviewScreenProps) {
+/** Screen 19b, "Notas do sorteio": admins and co-admins only (ADR 0047). */
+export function RatingReviewScreen({ groupId, roundId }: RatingReviewScreenProps) {
   const { tokens } = useTheme();
-  const model = useRatingReview(groupId);
-  const { group } = model;
-  const back = (
-    <BackBar
-      title={texts.header(group.data?.name ?? "")}
-      fallbackHref={groupMembersHref(groupId)}
-    />
-  );
+  const model = useRatingReview(groupId, roundId);
+  const back = <BackBar title={reviewHeader(model)} fallbackHref={groupMembersHref(groupId)} />;
   const gate = reviewGate(model);
   if (gate.kind !== "ready") {
     return (
       <Screen>
         {back}
-        <ReviewGateView gate={gate} />
+        <ReviewGateView gate={gate} onRetry={model.retry} />
       </Screen>
     );
   }

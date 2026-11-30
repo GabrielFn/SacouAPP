@@ -224,3 +224,6 @@
 - **E6.10 Parte 1 (#279), para a Parte 2:** (revisor) testar a corrida da entrada pelo link `/r` contra a exclusão do grupo; (segurança, baixo) `PostgresGroupSettingsStore.cs:71` trava `group_settings` e não `groups.groups`, e `ContentReportStore.cs:47` não trava: passar a `GroupRowLock.TryLockAsync` ou aceitar o risco. **Nenhum deploy da API entre a Parte 1 e a Parte 2** (exportação e cartinha sem o vínculo do grupo excluído; `/r` e lembrete vivos).
 - **E6.10, verificador (leve, Parte 2):** `dados-pessoais.md:47`, coluna Retenção dos convidados sem "ou até o grupo ser excluído"; `lgpd-checklist.md:42` ainda "Enquanto existir" e sem citar a restauração (pergunta 262).
 - **Percurso da E6.12 (T12, baixo):** pedidos de permissão fora de hora (dispositivos próximos, notificação de jogador para o admin, perfil de quadra que volta); dono a definir.
+
+## 30/11/2026
+- **E6.12 S10 (#284), verificador (menor):** `SectionHead` em `features/groups/ui/MembersLists.tsx:40` liga o cabeçalho por `column: boolean`; mais fiel a react-composition-patterns passar `<LevelColumnHeader />` por `children`. `model/member-levels.test.ts:6` e `model/report.test.ts:7` ainda importam de `../hooks/use-members-screen` (já vinha da `main`). Fazer quando a tela 19 for mexida de novo.

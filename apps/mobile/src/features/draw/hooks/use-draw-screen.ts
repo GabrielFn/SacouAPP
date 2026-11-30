@@ -25,7 +25,9 @@ import { confirmTeamsBody } from "../model/confirm-teams-body";
 import { drawShareText } from "../model/draw-share-text";
 import { confirmTeamsMutation } from "../queries/confirm-teams-mutation";
 import { drawMutation } from "../queries/draw-mutation";
+import type { DrawNotesStrip } from "../model/draw-notes";
 import { redraw, runDraw, tapPlayer, type DrawActionDeps } from "./draw-actions";
+import { useDrawNotes } from "./use-draw-notes";
 
 export interface DrawScreenModel {
   readonly group: ReturnType<typeof useGroup>;
@@ -35,6 +37,8 @@ export interface DrawScreenModel {
   readonly nameOf: DrawNameOf;
   /** The members of the group, for the positions of the default lineup (D6). */
   readonly members: readonly Member[];
+  /** The strip of the draw notes above the meter, for admins and co-admins (E6.12, S10). */
+  readonly notes: DrawNotesStrip;
   /** The resolved settings of the round: the base of sheet 08, `null` until they parse. */
   readonly settings: GroupSettings | null;
   readonly online: boolean;
@@ -135,6 +139,17 @@ export function useDrawScreen(groupId: string, roundId: string): DrawScreenModel
   const screen = drawScreenState(input);
   const manual = screen.kind === "drawn" && screen.manual;
   const shown = screen.kind === "drawn" ? screen.arrangement : null;
+  const notes = useDrawNotes(
+    groupId,
+    {
+      role: group.data?.role,
+      round: round.data,
+      members: members.data,
+      drawn: screen.kind === "drawn" && !screen.manual,
+      drawnWithPendingNotes: state.drawnWithPendingNotes,
+    },
+    dispatch,
+  );
   /** By hand, the teams by arrival are derived until the first edit; from it on the reducer keeps them. */
   const keepBuilt = () => {
     if (manual && state.arrangement === null && shown !== null) {
@@ -148,6 +163,7 @@ export function useDrawScreen(groupId: string, roundId: string): DrawScreenModel
     screen,
     nameOf,
     members: members.data ?? [],
+    notes,
     settings,
     online,
     pending: draw.isPending,

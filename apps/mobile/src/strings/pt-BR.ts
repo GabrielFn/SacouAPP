@@ -16,6 +16,7 @@ import { ratingsStrings } from "./ratings.pt-BR";
 import { reportStrings } from "./report.pt-BR";
 import { roundsStrings } from "./rounds.pt-BR";
 import { settingsStrings } from "./settings.pt-BR";
+import { skillLevelsStrings } from "./skill-levels.pt-BR";
 import { summaryStrings } from "./summary.pt-BR";
 
 export const strings = {
@@ -36,6 +37,7 @@ export const strings = {
   members: membersStrings,
   invite: inviteStrings,
   ratings: ratingsStrings,
+  skillLevels: skillLevelsStrings,
   report: reportStrings,
   deleteGroup: deleteGroupStrings,
   appName: "Sacou",

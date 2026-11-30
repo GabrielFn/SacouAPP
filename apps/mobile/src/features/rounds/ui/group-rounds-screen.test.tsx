@@ -6,6 +6,7 @@ import { createScaledTokens } from "../../../theme/scale";
 import {
   groupInviteHref,
   groupMembersHref,
+  groupRatingsHref,
   groupSettingsHref,
   groupsHref,
 } from "../../groups/navigation";
@@ -23,6 +24,8 @@ interface ScreenState {
   model: GroupRoundsModel;
   header: GroupHeaderModel;
   inviteBaseUrl: string | null;
+  /** What `useNotesEntry` decided (its rules are tested in `notes-entry.test.ts`). */
+  notes: number | null;
 }
 
 const screen = vi.hoisted((): ScreenState => ({
@@ -32,6 +35,7 @@ const screen = vi.hoisted((): ScreenState => ({
   model: { kind: "loading" },
   header: { name: "Racha de terça", role: "admin", activeMembers: 14 },
   inviteBaseUrl: "https://sacou.example/c",
+  notes: null,
 }));
 
 vi.mock("expo-router", () => ({
@@ -49,6 +53,7 @@ vi.mock("../../../theme/theme-context", () => ({
   }),
 }));
 vi.mock("../hooks/use-group-rounds", () => ({ useGroupRounds: () => screen.model }));
+vi.mock("../../groups/hooks/use-notes-entry", () => ({ useNotesEntry: () => screen.notes }));
 vi.mock("../hooks/use-group-header", () => ({ useGroupHeader: () => screen.header }));
 vi.mock("../../../services/services-context", () => ({
   useServices: () => ({ inviteBaseUrl: screen.inviteBaseUrl }),
@@ -61,6 +66,8 @@ vi.mock("../../../ui/Icons", () => ({
   LinkIcon: function LinkIcon() {},
   GroupIcon: function GroupIcon() {},
   RulesIcon: function RulesIcon() {},
+  BalanceIcon: function BalanceIcon() {},
+  ChevronRightIcon: function ChevronRightIcon() {},
 }));
 vi.mock("../../../ui/LoadingState", () => ({ LoadingState: function LoadingState() {} }));
 vi.mock("../../../ui/OfflineBanner", () => ({ OfflineBanner: function OfflineBanner() {} }));
@@ -161,6 +168,7 @@ beforeEach(() => {
   screen.width = 360;
   screen.header = { name: "Racha de terça", role: "admin", activeMembers: 14 };
   screen.inviteBaseUrl = "https://sacou.example/c";
+  screen.notes = null;
 });
 
 describe("Nova rodada is for who organizes", () => {
@@ -421,5 +429,29 @@ describe("Ajustes do grupo closes the group screen (S4)", () => {
     const [section] = named(render(listOf([], false)), "GroupAdjustments");
     (section?.props.onLeft as () => void)();
     expect(screen.replace).toHaveBeenCalledWith(groupsHref);
+  });
+});
+
+describe("the draw notes on the group screen (S10, criterion 61)", () => {
+  const rounds = [round("a", START + DAY_MS)];
+
+  test("Notas do sorteio · 1 para conferir, below the invite, opening 19b of the group", () => {
+    screen.notes = 1;
+    const found = render(listOf(rounds, true));
+    const [row] = named(found, "NotesEntryRow");
+    expect(texts(found)).toContain("Notas do sorteio · 1 para conferir");
+    const pressable = named(found, "Pressable").find(
+      (item) => item.props.accessibilityLabel === "Notas do sorteio, 1 para conferir",
+    );
+    expect(pressable).toBeDefined();
+    (row?.props.onPress as () => void)();
+    expect(screen.push).toHaveBeenCalledWith(groupRatingsHref("g1"));
+    const order = found.map((item) => item.name);
+    expect(order.indexOf("NotesEntryRow")).toBeGreaterThan(order.indexOf("Button"));
+  });
+
+  test("nothing to check, or not for who looks: no row", () => {
+    screen.notes = null;
+    expect(named(render(listOf(rounds, true)), "NotesEntryRow")).toEqual([]);
   });
 });

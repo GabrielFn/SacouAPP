@@ -1,13 +1,14 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useReducer } from "react";
 
 import { errorTextOf } from "../../../services/api/api-error-text";
-import type { Member, MemberLevel, MemberLevelItem } from "../../../services/api/sacou-api";
+import type { MemberLevelItem } from "../../../services/api/sacou-api";
 import { strings } from "../../../strings/pt-BR";
 import { useServices } from "../../../services/services-context";
+import { roundQuery } from "../../rounds/queries/round-queries";
 import { canManageLevels } from "../model/member-actions";
-import { reviewCards, reviewItem, type ReviewCard } from "../model/member-levels";
-import { sortMembers } from "../model/members.selectors";
+import { reviewItem, type ReviewCard } from "../model/member-levels";
+import { cardsOf, confirmAllItems } from "../model/review-cards";
 import {
   draftOf,
   initialRatingReviewState,
@@ -26,6 +27,8 @@ export interface RatingReviewModel {
   readonly group: ReturnType<typeof useGroup>;
   readonly members: ReturnType<typeof useGroupMembers>;
   readonly levels: ReturnType<typeof useMemberLevels>;
+  /** The round 19b was opened for by the draw; `null` for the whole group (criterion 68). */
+  readonly round: ReturnType<typeof useReviewRound> | null;
   /** `false` for Placar and Jogador: the levels are never asked for them (ADR 0047). */
   readonly allowed: boolean;
   /** Derived each render from the cache: a confirmed member leaves because the server says so. */
@@ -37,25 +40,14 @@ export interface RatingReviewModel {
   readonly confirmOne: (card: ReviewCard) => void;
   readonly unknown: (card: ReviewCard) => void;
   readonly confirmAll: () => void;
+  /** "Tentar de novo" of a read that failed. */
+  readonly retry: () => void;
 }
 
-/** What each card sends now: its draft, else the suggestion, else `null` ("Não sei"). */
-export function confirmAllItems(
-  cards: readonly ReviewCard[],
-  state: RatingReviewState,
-): readonly MemberLevelItem[] {
-  return cards.map((card) =>
-    reviewItem(card.member.memberId, draftOf(state, card.member.memberId), card.suggestion),
-  );
-}
-
-function cardsOf(
-  members: readonly Member[] | undefined,
-  levels: readonly MemberLevel[] | undefined,
-): readonly ReviewCard[] {
-  return members === undefined || levels === undefined
-    ? []
-    : reviewCards(sortMembers(members), levels);
+/** The round of the draw, asked only when 19b was opened with one and by who can rate. */
+function useReviewRound(groupId: string, roundId: string, enabled: boolean) {
+  const { sacouApi } = useServices();
+  return useQuery({ ...roundQuery(sacouApi, groupId, roundId), enabled });
 }
 
 /** The text of the last refusal, or how many levels of "Confirmar todas" did not go in. */
@@ -71,7 +63,7 @@ export function reviewErrorText(
 }
 
 /** Screen 19b: the cards come from the cache, only the drafts live in the reducer (D9). */
-export function useRatingReview(groupId: string): RatingReviewModel {
+export function useRatingReview(groupId: string, roundId: string | null): RatingReviewModel {
   const { sacouApi } = useServices();
   const client = useQueryClient();
   const deps = { api: sacouApi, client };
@@ -79,10 +71,14 @@ export function useRatingReview(groupId: string): RatingReviewModel {
   const allowed = group.data !== undefined && canManageLevels(group.data.role);
   const members = useGroupMembers(groupId);
   const levels = useMemberLevels(groupId, allowed);
+  const roundRead = useReviewRound(groupId, roundId ?? "", allowed && roundId !== null);
+  const round = roundId === null ? null : roundRead;
   const [state, dispatch] = useReducer(ratingReviewReducer, initialRatingReviewState);
   const one = useMutation(setLevelMutation(deps, groupId));
   const all = useMutation(confirmAllMutation(deps, groupId));
-  const cards = allowed ? cardsOf(members.data, levels.data) : [];
+  const cards = allowed
+    ? cardsOf(members.data, levels.data, round === null ? null : round.data)
+    : [];
   const sent = (memberIds: readonly string[]) => {
     dispatch({ type: "sent", memberIds });
   };
@@ -97,6 +93,7 @@ export function useRatingReview(groupId: string): RatingReviewModel {
     group,
     members,
     levels,
+    round,
     allowed,
     cards,
     state,
@@ -109,6 +106,11 @@ export function useRatingReview(groupId: string): RatingReviewModel {
     },
     unknown: (card) => {
       send({ memberId: card.member.memberId, level: null });
+    },
+    retry: () => {
+      for (const read of [group, members, levels, ...(round === null ? [] : [round])]) {
+        if (read.isError) void read.refetch();
+      }
     },
     confirmAll: () => {
       all.mutate(confirmAllItems(cards, state), {

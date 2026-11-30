@@ -9,6 +9,7 @@ import type { LevelLookup } from "../hooks/use-members-screen";
 import { levelBadge } from "../model/member-levels";
 import type { MembersSection } from "../model/members-sections";
 import { memberName, memberRowModel } from "../model/members.selectors";
+import { LevelColumnHeader } from "./MemberLevelParts";
 import { MemberRow } from "./MemberRow";
 
 export interface ListCardProps {
@@ -32,13 +33,49 @@ function ListCard({ children }: ListCardProps) {
   );
 }
 
+export interface SectionHeadProps {
+  /** `null` in the state "Só você" (sketch 15a). */
+  readonly title: string | null;
+  /** The head of the level column, on top of the first section even when it has no title (criterion 66). */
+  readonly column: boolean;
+}
+
+/** The title of a section and, on the first one, "Nota do sorteio" at the right; nothing if neither. */
+export function SectionHead({ title, column }: SectionHeadProps) {
+  const { tokens } = useTheme();
+  if (title === null && !column) return null;
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.spacing.s10 }}>
+      {title === null ? (
+        <View style={{ flex: 1 }} />
+      ) : (
+        <Text
+          variant="muted"
+          accessibilityRole="header"
+          style={{
+            flex: 1,
+            fontFamily: fontFamilies.body700,
+            fontSize: tokens.fontSizes.small,
+          }}
+        >
+          {title}
+        </Text>
+      )}
+      {column ? <LevelColumnHeader /> : null}
+    </View>
+  );
+}
+
 export interface MembersSectionsListProps {
   readonly sections: readonly MembersSection[];
   /** Everybody in the group: the row of who looks decides if the others have a sheet. */
   readonly all: readonly Member[];
   /** The instant "entrou ontem" is counted from; injected so the rows do not read the clock. */
   readonly now: number;
-  /** `null` for Placar and Jogador: no level, and the route is never called (ADR 0047). */
+  /**
+   * `null` for Placar and Jogador (the route is never called, ADR 0047) and with the draw off (criterion 65):
+   * no level on the rows and no head of the column.
+   */
   readonly levelOf: LevelLookup;
   readonly onLevel: (memberId: string) => void;
   readonly onOptions: (memberId: string) => void;
@@ -58,17 +95,9 @@ export function MembersSectionsList({
   const hasSheet = all.some((member) => member.isMe);
   return (
     <View style={{ gap: tokens.spacing.l }}>
-      {sections.map((section) => (
+      {sections.map((section, index) => (
         <View key={section.key} style={{ gap: tokens.spacing.s10 }}>
-          {section.title === null ? null : (
-            <Text
-              variant="muted"
-              accessibilityRole="header"
-              style={{ fontFamily: fontFamilies.body700, fontSize: tokens.fontSizes.small }}
-            >
-              {section.title}
-            </Text>
-          )}
+          <SectionHead title={section.title} column={index === 0 && levelOf !== null} />
           {section.members.length === 0 ? (
             <Text variant="muted">{section.emptyHint}</Text>
           ) : (
