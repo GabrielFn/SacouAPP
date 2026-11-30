@@ -158,6 +158,8 @@ public sealed class TakeOverCourtHandlerTests
 
         public Task<IReadOnlyList<Guid>> ListMemberIdsOfUserAsync(Guid userId, CancellationToken cancellationToken) => throw new NotSupportedException();
 
+        public Task<IReadOnlyList<Guid>> ListMemberIdsInLiveGroupsOfUserAsync(Guid userId, CancellationToken cancellationToken) => throw new NotSupportedException();
+
         public Task<IReadOnlySet<Guid>> FindMembersOfGroupAsync(Guid groupId, IReadOnlyCollection<Guid> memberIds, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 

@@ -11,7 +11,8 @@ namespace Sacou.Modules.Groups.AccountData;
 /// <summary>
 /// "Grupos e papéis" of screen 30a (E3.16, ADR 0056, D9): every membership of the person, in every status, oldest
 /// first. The group's name only while the person is an active member: of a group they left or were removed from,
-/// the name is the group's data, which they no longer see and which may have changed since. Never the admin's
+/// the name is the group's data, which they no longer see and which may have changed since; of a deleted group, the
+/// same (E6.10): the status stays the one stored. Never the admin's
 /// note about the person (question 42) nor anything about another member.
 /// </summary>
 internal sealed class GroupsExportSection(IGroupStore store) : IAccountExportSection
@@ -28,7 +29,7 @@ internal sealed class GroupsExportSection(IGroupStore store) : IAccountExportSec
 
     private static GroupExportEntry ToEntry(AccountMembership membership) => new(
         membership.GroupId.Value,
-        membership.Member.IsActive ? membership.GroupName.Value : null,
+        membership.SeesGroup ? membership.GroupName.Value : null,
         membership.Member.Id.Value,
         ContractValues.ToContract(membership.Member.Role),
         ContractValues.ToContract(membership.Member.Type),

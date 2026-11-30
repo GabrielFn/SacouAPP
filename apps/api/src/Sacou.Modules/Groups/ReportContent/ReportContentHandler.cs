@@ -9,9 +9,9 @@ namespace Sacou.Modules.Groups.ReportContent;
 
 /// <summary>
 /// A report of E6.6: the reported member must have a row in the group (any status), the reporter comes from the access
-/// filter and never from the body. No group lock: a report changes nothing of the group, and a member row is never
-/// deleted while its group lives. A new row writes one log line without any id or text, for the operator's alert
-/// (question 234, docs/operacao/denuncias.md).
+/// filter and never from the body. The write takes the lock of the live group (E6.10), so a report never lands in a
+/// deleted group; a member row is never deleted while its group lives. A new row writes one log line without any id or
+/// text, for the operator's alert (question 234, docs/operacao/denuncias.md).
 /// </summary>
 internal sealed partial class ReportContentHandler(
     IGroupStore groups, IContentReportStore reports, TimeProvider time, ILogger<ReportContentHandler> logger)
@@ -30,7 +30,13 @@ internal sealed partial class ReportContentHandler(
             return report;
         }
 
-        if (await reports.AddAsync(report.Value, cancellationToken).ConfigureAwait(false))
+        var added = await reports.AddAsync(report.Value, cancellationToken).ConfigureAwait(false);
+        if (added.IsFailure)
+        {
+            return Result.Failure<ContentReport>(added.Error);
+        }
+
+        if (added.Value)
         {
             ContentReportReceived(logger);
         }

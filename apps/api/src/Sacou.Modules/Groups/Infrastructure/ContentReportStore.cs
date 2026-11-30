@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Sacou.Modules.Groups.Contracts;
+using Sacou.Modules.Groups.Domain.Groups;
 using Sacou.Modules.Groups.Domain.Reports;
+using Sacou.Shared.Results;
 
 namespace Sacou.Modules.Groups.Infrastructure;
 
@@ -9,9 +11,9 @@ internal interface IContentReportStore
 {
     /// <summary>
     /// Writes the report once: the same report again (same group, reporter, target and reason) writes nothing and is no
-    /// error (door 2). True when the row is new.
+    /// error (door 2). True when the row is new; <c>groups.group-not-found</c> when the group is gone (E6.10).
     /// </summary>
-    Task<bool> AddAsync(ContentReport report, CancellationToken cancellationToken);
+    Task<Result<bool>> AddAsync(ContentReport report, CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -38,17 +40,31 @@ internal sealed class PostgresContentReportStore(GroupsDbContext database) : ICo
         while (deleted == CleanUpBatchSize && !cancellationToken.IsCancellationRequested);
     }
 
-    public async Task<bool> AddAsync(ContentReport report, CancellationToken cancellationToken)
+    /// <summary>
+    /// Under the lock of the live group (E6.10, door 2): a report that passed the filter just before the deletion and
+    /// waited for it writes nothing and is <c>groups.group-not-found</c>.
+    /// </summary>
+    public async Task<Result<bool>> AddAsync(ContentReport report, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(report);
-        var reason = ColumnValues.ReportReasons[report.Reason];
-        var written = await database.Database.ExecuteSqlAsync(
-            $"""
-            INSERT INTO groups.content_reports (id, group_id, reporter_member_id, reported_member_id, reason, created_at)
-            VALUES ({report.Id}, {report.GroupId.Value}, {report.Reporter.Value}, {report.Reported?.Value}, {reason}, {report.CreatedAt})
-            ON CONFLICT (group_id, reporter_member_id, reported_member_id, reason) DO NOTHING
-            """,
-            cancellationToken).ConfigureAwait(false);
-        return written > 0;
+        var transaction = await database.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        await using (transaction.ConfigureAwait(false))
+        {
+            if (!await GroupRowLock.TryLockAsync(database, report.GroupId, cancellationToken).ConfigureAwait(false))
+            {
+                return Result.Failure<bool>(GroupErrors.GroupNotFound);
+            }
+
+            var reason = ColumnValues.ReportReasons[report.Reason];
+            var written = await database.Database.ExecuteSqlAsync(
+                $"""
+                INSERT INTO groups.content_reports (id, group_id, reporter_member_id, reported_member_id, reason, created_at)
+                VALUES ({report.Id}, {report.GroupId.Value}, {report.Reporter.Value}, {report.Reported?.Value}, {reason}, {report.CreatedAt})
+                ON CONFLICT (group_id, reporter_member_id, reported_member_id, reason) DO NOTHING
+                """,
+                cancellationToken).ConfigureAwait(false);
+            await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+            return Result.Success(written > 0);
+        }
     }
 }
