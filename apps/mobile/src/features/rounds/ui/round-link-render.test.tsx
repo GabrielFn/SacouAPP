@@ -32,7 +32,7 @@ vi.mock("./RoundChips", () => ({ RoundChips: () => null }));
 vi.mock("./RoundHeading", () => ({ RoundHeading: () => null, RoundLoading: () => null }));
 vi.mock("./RoundStatsPanel", () => ({ RoundStatsPanel: () => null }));
 vi.mock("./ConfirmedBlock", () => ({ ConfirmedBlock: () => null }));
-vi.mock("./PresenceCard", () => ({ PresenceCard: () => null }));
+vi.mock("./PresenceCard", () => ({ PresenceCard: () => null, OrganizerPresence: () => null }));
 vi.mock("./PresenceFooter", () => ({ PresenceFooter: () => null }));
 
 const URL = "https://sacou.example/r/K7fQ2xK7fQ2xK7fQ2xK7fQ";

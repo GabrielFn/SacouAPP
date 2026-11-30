@@ -40,7 +40,7 @@ vi.mock("./RoundChips", () => ({ RoundChips: () => null }));
 vi.mock("./RoundHeading", () => ({ RoundHeading: () => null, RoundLoading: () => null }));
 vi.mock("./RoundStatsPanel", () => ({ RoundStatsPanel: () => null }));
 vi.mock("./ConfirmedBlock", () => ({ ConfirmedBlock: () => null }));
-vi.mock("./PresenceCard", () => ({ PresenceCard: () => null }));
+vi.mock("./PresenceCard", () => ({ PresenceCard: () => null, OrganizerPresence: () => null }));
 vi.mock("./PresenceFooter", () => ({ PresenceFooter: () => null }));
 
 function find(node: ReactNode, type: unknown): ReactElement<Record<string, unknown>>[] {

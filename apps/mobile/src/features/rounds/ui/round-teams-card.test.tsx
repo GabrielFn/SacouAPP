@@ -38,7 +38,10 @@ vi.mock("./RoundHeading", () => ({ RoundHeading: function RoundHeading() {} }));
 vi.mock("./RoundStatsPanel", () => ({ RoundStatsPanel: function RoundStatsPanel() {} }));
 vi.mock("./ConfirmedBlock", () => ({ ConfirmedBlock: function ConfirmedBlock() {} }));
 vi.mock("./ConfirmedSheet", () => ({ ConfirmedSheet: function ConfirmedSheet() {} }));
-vi.mock("./PresenceCard", () => ({ PresenceCard: function PresenceCard() {} }));
+vi.mock("./PresenceCard", () => ({
+  PresenceCard: function PresenceCard() {},
+  OrganizerPresence: function OrganizerPresence() {},
+}));
 vi.mock("./PresenceFooter", () => ({ PresenceFooter: function PresenceFooter() {} }));
 vi.mock("./SummaryLink", () => ({ SummaryLink: function SummaryLink() {} }));
 vi.mock("./EndedRound", () => ({

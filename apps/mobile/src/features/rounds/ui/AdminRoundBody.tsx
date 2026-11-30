@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { View } from "react-native";
 
 import type { Round } from "../../../services/api/sacou-api";
@@ -32,6 +33,8 @@ export interface RoundBodyProps {
   /** "A lista dos avulsos abre …", until the window opens (R101 item 2). */
   readonly dropInPhrase: string | null;
   readonly onChangeDropInWindow: () => void;
+  /** The card "Sua presença" of who organizes (E6.12, S5), above "Ver a lista", or `null`. */
+  readonly presence: ReactNode;
 }
 
 /** Everything under the title of screen 06: pills, panel, waitlist, "Adicionar…" or the canceled strip. */
@@ -47,6 +50,7 @@ export function RoundBody({
   onShare,
   dropInPhrase,
   onChangeDropInWindow,
+  presence,
 }: RoundBodyProps) {
   const { tokens } = useTheme();
   const chips = roundChips(settings.values, sourceReader(settings.sources), {
@@ -59,6 +63,7 @@ export function RoundBody({
         <ErrorStrip text={detail.canceled} />
       ) : (
         <>
+          {presence}
           <RoundStatsPanel
             cells={statsCells(round, settings.values)}
             onOpenConfirmed={onOpenConfirmed}
