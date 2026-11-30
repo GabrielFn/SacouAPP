@@ -31,7 +31,7 @@ export const apiErrorTexts: Readonly<Record<ApiErrorCode, string>> = {
   "groups.name-invalid": "Escolha um nome de até 60 letras, sem deixar em branco.",
   "groups.regular-needs-account": "Só quem tem conta no Sacou pode ser mensalista.",
   "groups.regulars-disabled":
-    "Este grupo não tem mensalistas. Ligue os mensalistas nos ajustes do grupo e tente de novo.",
+    "Os mensalistas foram desligados neste grupo. O link agora é de avulso.",
   "groups.role-needs-account": "Quem não tem conta no app só pode ser jogador.",
   "groups.report-self": "Você não pode denunciar a si mesmo.",
   "groups.settings-invalid":
