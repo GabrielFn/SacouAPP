@@ -36,7 +36,7 @@ export const groupsStrings = {
     greeting: "Fala!",
     greetingNamed: (nickname: string) => `Fala, ${nickname}.`,
     noRoundsTitle: "Nenhuma rodada marcada.",
-    noRoundsBody: "Quando o organizador abrir a lista, ela aparece aqui.",
+    noRoundsBody: "Quando uma rodada for marcada, ela aparece aqui.",
     seeGroups: "Ver seus grupos",
   },
   tabs: { home: "Início", groups: "Grupo", me: "Eu", navigation: "Navegação principal" },

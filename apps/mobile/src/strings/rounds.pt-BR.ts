@@ -68,7 +68,8 @@ export const roundsStrings = {
     repeat: "Repetir toda semana",
     repeatSummary: (every: string, time: string) => `${every}, ${time}.`,
     regularsConfirmed: "Mensalistas já confirmados.",
-    publish: "Publicar e compartilhar no WhatsApp",
+    publish: "Publicar e mandar link da rodada",
+    publishAccessibility: "Publicar a rodada e mandar o link no WhatsApp",
     publishing: "Publicando…",
     editTitle: "Editar rodada",
     editSubtitle: "Mude só o que precisar. Quem já confirmou continua na lista.",
@@ -141,11 +142,13 @@ export const roundsStrings = {
     copyList: "Copiar lista",
     listCopied: "Lista copiada.",
     listAndLinkCopied: "Lista e link copiados.",
-    shareOnWhatsApp: "Mandar no WhatsApp",
+    shareOnWhatsApp: "Mandar link da rodada",
     shareOnWhatsAppAccessibility: "Mandar o link da rodada no WhatsApp",
+    shareHelp: "Quem tocar VOU entra na lista desta rodada e no grupo, como avulso.",
     shareFailed: "Não deu para abrir o compartilhar. Use Copiar lista.",
     copyFailed: "Não deu para copiar a lista. Tente de novo.",
-    addFromWhatsApp: "Adicionar quem confirmou no WhatsApp",
+    addToList: "Pôr alguém na lista",
+    addToListHelp: "Quem confirmou fora do app ou não tem conta.",
     openConfirmed: (count: string, amount: number) =>
       `Ver a lista de ${count} ${confirmedNoun(amount)}`,
   },
@@ -208,7 +211,7 @@ export const roundsStrings = {
   teams: roundTeamsStrings,
   /** Screen 21. */
   add: {
-    title: "Adicionar quem confirmou no WhatsApp",
+    title: "Pôr alguém na lista",
     subtitle: (group: string, count: string, amount: number) =>
       `${group} · ${count} ${confirmedNoun(amount)}`,
     search: "Buscar membro do grupo",
@@ -231,11 +234,11 @@ export const roundsStrings = {
   },
   /** The guest block of screen 21 and the sheet 21a, without the claim of the profile (ADR 0046). */
   guest: {
-    blockTitle: "Convidado sem conta",
+    blockTitle: "Sem conta no app",
     name: "Nome",
     joinsAs: "Entra como",
-    open: "Adicionar convidado",
-    title: "Adicionar convidado",
+    open: "Adicionar alguém sem conta",
+    title: "Adicionar alguém sem conta",
     intro: "Para quem ainda não tem o app. Ele entra como avulso nesta rodada.",
     nameLabel: "Nome ou apelido",
     position: "Posição",
@@ -247,7 +250,7 @@ export const roundsStrings = {
     submit: "Adicionar à rodada",
     submitting: "Adicionando…",
     close: "Fechar",
-    nameRequired: "Escreva o nome ou apelido do convidado.",
+    nameRequired: "Escreva o nome ou apelido de quem não tem o app.",
     nameInvalid: "Use só letras, números e símbolos comuns, em até 20 caracteres.",
   },
   /** The round cards of the home (03) and of the groups list (17). */

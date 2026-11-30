@@ -27,7 +27,7 @@ export interface RoundBodyProps {
   readonly canAdd: boolean;
   /** The published teams (R100), `null` with none. */
   readonly teams: RoundTeamsCardProps | null;
-  /** "Mandar no WhatsApp": only with the link of an open round (R101 item 1). */
+  /** "Mandar link da rodada": only with the link of an open round (R101 item 1; E6.12, criterion 32). */
   readonly canShare: boolean;
   readonly onShare: () => void;
   /** "A lista dos avulsos abre …", until the window opens (R101 item 2). */
@@ -81,13 +81,16 @@ export function RoundBody({
             </View>
           )}
           {canShare ? (
-            <Button
-              label={detail.shareOnWhatsApp}
-              accessibilityLabel={detail.shareOnWhatsAppAccessibility}
-              variant="outline"
-              renderIcon={(color) => <ShareIcon color={color} />}
-              onPress={onShare}
-            />
+            <View style={{ gap: tokens.spacing.xs }}>
+              <Button
+                label={detail.shareOnWhatsApp}
+                accessibilityLabel={detail.shareOnWhatsAppAccessibility}
+                variant="outline"
+                renderIcon={(color) => <ShareIcon color={color} />}
+                onPress={onShare}
+              />
+              <Text variant="muted">{detail.shareHelp}</Text>
+            </View>
           ) : null}
           {waitlist === "" ? null : (
             <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.spacing.s }}>
@@ -99,12 +102,15 @@ export function RoundBody({
           )}
           {teams === null ? null : <RoundTeamsCard {...teams} />}
           {canAdd ? (
-            <Button
-              label={detail.addFromWhatsApp}
-              variant="outline"
-              renderIcon={(color) => <PlusIcon color={color} />}
-              onPress={onAdd}
-            />
+            <View style={{ gap: tokens.spacing.xs }}>
+              <Button
+                label={detail.addToList}
+                variant="outline"
+                renderIcon={(color) => <PlusIcon color={color} />}
+                onPress={onAdd}
+              />
+              <Text variant="muted">{detail.addToListHelp}</Text>
+            </View>
           ) : null}
         </>
       )}

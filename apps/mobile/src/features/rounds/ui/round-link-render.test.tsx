@@ -14,7 +14,7 @@ const router = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("react-native", () => ({ View: "View", Pressable: "Pressable", Text: "Text" }));
 vi.mock("expo-router", () => ({ useRouter: () => router }));
 vi.mock("../../../theme/theme-context", () => ({
-  useTheme: () => ({ tokens: { spacing: { s: 8 } } }),
+  useTheme: () => ({ tokens: { spacing: { s: 8, xs: 4 } } }),
 }));
 vi.mock("../../court/hooks/use-round-court-entry", () => ({
   useRoundCourtEntry: () => ({ available: false, open: () => undefined }),
@@ -88,7 +88,7 @@ describe("screen 06 hands the link on (R101 item 1)", () => {
     const shareLink = vi.fn();
     const { props, labels } = adminBody(open, STARTS - HOUR, shareLink);
     expect(props.canShare).toBe(true);
-    expect(labels).toContain("Mandar no WhatsApp");
+    expect(labels).toContain("Mandar link da rodada");
     (props.onShare as () => void)();
     expect(shareLink).toHaveBeenCalledWith("Racha", open);
   });
@@ -96,7 +96,7 @@ describe("screen 06 hands the link on (R101 item 1)", () => {
   test("the button has the accessible name of the plan", () => {
     const { rendered } = adminBody(open, STARTS - HOUR);
     const button = findNamed(rendered, "Button").find(
-      (element) => element.props.label === "Mandar no WhatsApp",
+      (element) => element.props.label === "Mandar link da rodada",
     );
     expect(button?.props.accessibilityLabel).toBe("Mandar o link da rodada no WhatsApp");
   });
@@ -104,7 +104,7 @@ describe("screen 06 hands the link on (R101 item 1)", () => {
   test("without the link (shareUrl null), no button", () => {
     const { props, labels } = adminBody(attendanceRound({ shareUrl: null }), STARTS - HOUR);
     expect(props.canShare).toBe(false);
-    expect(labels).not.toContain("Mandar no WhatsApp");
+    expect(labels).not.toContain("Mandar link da rodada");
   });
 
   test("once the round started, ended or was canceled, no button", () => {
@@ -127,7 +127,7 @@ describe("screen 06 hands the link on (R101 item 1)", () => {
     });
     expect(findNamed(tree, "RoundBody")).toEqual([]);
     expect(JSON.stringify(tree)).not.toContain("canShare");
-    expect(JSON.stringify(tree)).not.toContain("Mandar no WhatsApp");
+    expect(JSON.stringify(tree)).not.toContain("Mandar link da rodada");
   });
 });
 
@@ -151,5 +151,29 @@ describe("screen 06 tells the window of the drop-ins (R101 item 2)", () => {
     const canceled = { ...windowed, status: "canceled" as const };
     expect(adminBody(canceled, STARTS - DAY - HOUR).props.dropInPhrase).toBeNull();
     expect(adminBody(attendanceRound(), STARTS - DAY - HOUR).props.dropInPhrase).toBeNull();
+  });
+});
+
+describe("one name for each thing on screen 06 (E6.12, criteria 32 and 33a)", () => {
+  const textsOf = (node: ReactNode) =>
+    findNamed(node, "Text").map((element) => element.props.children);
+
+  test("the link of the round says what it does, right under the button", () => {
+    const { rendered } = adminBody(open, STARTS - HOUR);
+    expect(textsOf(rendered)).toContain(
+      "Quem tocar VOU entra na lista desta rodada e no grupo, como avulso.",
+    );
+  });
+
+  test("Pôr alguém na lista replaces the WhatsApp wording, with its help line", () => {
+    const { labels, rendered } = adminBody(open, STARTS - HOUR);
+    expect(labels).toContain("Pôr alguém na lista");
+    expect(labels.join(" ")).not.toContain("WhatsApp");
+    expect(textsOf(rendered)).toContain("Quem confirmou fora do app ou não tem conta.");
+  });
+
+  test("no help line of the link without the link", () => {
+    const { rendered } = adminBody(attendanceRound({ shareUrl: null }), STARTS - HOUR);
+    expect(textsOf(rendered).join(" ")).not.toContain("Quem tocar VOU");
   });
 });

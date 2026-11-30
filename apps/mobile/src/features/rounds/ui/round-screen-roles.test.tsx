@@ -15,7 +15,9 @@ const roleState = vi.hoisted(() => ({ role: "player", round: {} }));
 
 vi.mock("react-native", () => ({ View: "View", Pressable: "Pressable", Text: "Text" }));
 vi.mock("expo-router", () => ({ useRouter: () => ({ push: () => undefined }) }));
-vi.mock("../../../theme/theme-context", () => ({ useTheme: () => ({ tokens: {} }) }));
+vi.mock("../../../theme/theme-context", () => ({
+  useTheme: () => ({ tokens: { spacing: {} } }),
+}));
 vi.mock("../hooks/use-round-screen", () => ({
   useRoundScreen: () => ({
     group: { data: { name: "Racha", role: roleState.role } },

@@ -124,8 +124,8 @@ describe("the reducer of screen 21 and its sheet 21a", () => {
 
 describe("the name of the guest (PersonName, ADR 0053)", () => {
   test.each([
-    ["", "Escreva o nome ou apelido do convidado."],
-    ["   ", "Escreva o nome ou apelido do convidado."],
+    ["", "Escreva o nome ou apelido de quem não tem o app."],
+    ["   ", "Escreva o nome ou apelido de quem não tem o app."],
     ["...", "Use só letras, números e símbolos comuns, em até 20 caracteres."],
     ["Du‮da", "Use só letras, números e símbolos comuns, em até 20 caracteres."],
     ["Du​da", "Use só letras, números e símbolos comuns, em até 20 caracteres."],
@@ -215,7 +215,9 @@ describe("Adicionar à rodada (two calls, ADR 0053 D4)", () => {
     )
       .mutate(body)
       .catch((error: unknown) => error);
-    expect(errorTextOf(failure)).toBe("Escreva o nome ou apelido do convidado, com até 20 letras.");
+    expect(errorTextOf(failure)).toBe(
+      "Escreva o nome ou apelido de quem não tem conta, com até 20 letras.",
+    );
     expect(invalidated(client, queryKeys.members(GROUP))).toBe(true);
     expect(guestRefusedEffects(GROUP, ROUND, new Error("offline"))).toEqual([]);
   });

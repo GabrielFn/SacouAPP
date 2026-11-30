@@ -3,7 +3,7 @@ export const deleteGroupStrings = {
   action: "Excluir grupo",
   actionHelp: "Some para todos os membros. As partidas continuam na cartinha de cada um.",
   title: (groupName: string) => `Excluir ${groupName}?`,
-  body: "O grupo some do app para todos os membros, com as rodadas, os convites e o link da rodada. As partidas continuam contando na cartinha de cada jogador. Os nomes dos convidados sem conta são apagados. Não dá para desfazer pelo app.",
+  body: "O grupo some do app para todos os membros, com as rodadas, os convites e o link da rodada. As partidas continuam contando na cartinha de cada jogador. Os nomes de quem não tem conta no app são apagados. Não dá para desfazer pelo app.",
   confirmLabel: "Digite o nome do grupo para confirmar",
   confirm: "Excluir grupo",
   cancel: "Cancelar",

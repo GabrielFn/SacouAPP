@@ -58,6 +58,7 @@ function RoundForm({ groupName, settings, model, editing }: RoundFormProps) {
           {model.errorText !== null ? <ErrorStrip text={model.errorText} /> : null}
           <Button
             label={buttonLabel(editing, model.pending)}
+            accessibilityLabel={editing ? undefined : create.publishAccessibility}
             disabled={model.publishDisabled}
             onPress={model.publish}
           />
