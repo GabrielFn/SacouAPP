@@ -3,11 +3,7 @@ import { describe, expect, test } from "vitest";
 
 import { strings } from "../../../strings/pt-BR";
 import { sizes } from "../../../theme/tokens.data";
-import {
-  createGroupCustomHref,
-  createGroupDetailsHref,
-  leaveWizardForNewRound,
-} from "../navigation";
+import { createGroupCustomHref, createGroupDetailsHref, leaveWizardForGroup } from "../navigation";
 import { createInitialState } from "./create-group.reducer";
 import { createGroupPatch, hasPatch } from "./create-group.selectors";
 import {
@@ -147,9 +143,9 @@ describe("screen 18", () => {
 });
 
 describe("leaving the wizard", () => {
-  test("clears the wizard from the stack before opening 'Nova rodada'", () => {
+  test("clears the wizard from the stack before opening the group screen", () => {
     const calls: string[] = [];
-    leaveWizardForNewRound(
+    leaveWizardForGroup(
       {
         dismissAll: () => calls.push("dismissAll"),
         push: (href) => calls.push(JSON.stringify(href)),
@@ -157,7 +153,8 @@ describe("leaving the wizard", () => {
       "g1",
     );
     expect(calls[0]).toBe("dismissAll");
-    expect(calls[1]).toContain("/groups/[groupId]/rounds/new");
+    expect(calls[1]).toContain("/groups/[groupId]/rounds");
+    expect(calls[1]).not.toContain("rounds/new");
     expect(calls[1]).toContain("g1");
   });
 });

@@ -1,6 +1,6 @@
 import type { Href } from "expo-router";
 
-import { createRoundHref } from "../rounds/navigation";
+import { groupRoundsHref } from "../rounds/navigation";
 import { isFromScratch, serializeCustomBlocks, type GroupOrigin } from "./model/custom-blocks";
 
 export type PendingGroupScreen = "createGroup" | "members" | "settings";
@@ -48,9 +48,9 @@ export function queueRuleHref(groupId: string): Href {
   return { pathname: "/groups/[groupId]/queue-rule", params: { groupId } };
 }
 
-/** Where "Criar grupo" goes next: "Nova rodada" with the pattern the group just got (E4.6, question 48). */
+/** Where "Criar grupo" goes next: the group screen, whose first step is the invite (E6.12, question 272; it replaces 48). */
 export function afterCreateGroupHref(groupId: string): Href {
-  return createRoundHref(groupId);
+  return groupRoundsHref(groupId);
 }
 
 /** The part of the router the wizard needs to leave; a fake in the tests. */
@@ -60,10 +60,10 @@ export interface WizardExitRouter {
 }
 
 /**
- * Leaves the wizard (screens 04, 04a and 05) for "Nova rodada" without keeping it in the stack, so going
- * back from the round lands on the screen the wizard was opened from, never on a second, duplicate group.
+ * Leaves the wizard (screens 04, 04a and 05) for the group screen without keeping it in the stack, so going
+ * back from the group lands on the screen the wizard was opened from, never on a second, duplicate group.
  */
-export function leaveWizardForNewRound(router: WizardExitRouter, groupId: string): void {
+export function leaveWizardForGroup(router: WizardExitRouter, groupId: string): void {
   router.dismissAll();
   router.push(afterCreateGroupHref(groupId));
 }
