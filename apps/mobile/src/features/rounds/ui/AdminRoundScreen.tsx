@@ -27,6 +27,7 @@ import { roundLinkOffer } from "../model/round-link-offer";
 import { canCopyList, removalName, rosterView, type RosterView } from "../model/round-screen-view";
 import { adminTeams } from "../model/round-teams";
 import type { CopyNote } from "../model/round-screen.reducer";
+import { TourTarget } from "../../tour/ui/TourTarget";
 import { canDraw } from "../../draw/model/can-draw";
 import { useRoundCourtEntry } from "../../court/hooks/use-round-court-entry";
 import {
@@ -58,11 +59,13 @@ function RoundFooter({ actions, drawOff, onDraw, onCourt }: RoundFooterProps) {
     <>
       {actions.includes("court") ? <Button label={detail.openCourt} onPress={onCourt} /> : null}
       {actions.includes("draw") ? (
-        <Button
-          label={drawOff ? detail.buildTeams : detail.drawTimes}
-          variant="secondary"
-          onPress={onDraw}
-        />
+        <TourTarget step="draw" eligible wording={drawOff ? "manual" : undefined}>
+          <Button
+            label={drawOff ? detail.buildTeams : detail.drawTimes}
+            variant="secondary"
+            onPress={onDraw}
+          />
+        </TourTarget>
       ) : null}
     </>
   );

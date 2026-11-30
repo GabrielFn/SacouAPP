@@ -6,6 +6,7 @@ import { useTheme } from "../../../theme/theme-context";
 import { Button } from "../../../ui/Button";
 import { Text } from "../../../ui/Text";
 import type { DrawMode } from "../model/draw-flow.reducer";
+import { TourTarget } from "../../tour/ui/TourTarget";
 import { LockButtonIcon, SwapIcon } from "./DrawIcons";
 
 const { draw } = strings;
@@ -112,7 +113,13 @@ export function DrawFooter(props: DrawFooterProps) {
         )}
         <FooterButton label={again.label} disabled={again.off} onPress={props.onRedraw} />
       </View>
-      <Button label={draw.confirm} disabled={busy || !props.canConfirm} onPress={props.onConfirm} />
+      <TourTarget step="court" eligible={!busy && props.canConfirm}>
+        <Button
+          label={draw.confirm}
+          disabled={busy || !props.canConfirm}
+          onPress={props.onConfirm}
+        />
+      </TourTarget>
     </>
   );
 }

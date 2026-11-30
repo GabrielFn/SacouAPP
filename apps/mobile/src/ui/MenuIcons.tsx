@@ -50,6 +50,13 @@ export function GearIcon({ color }: IconProps) {
   return <MenuIcon color={color} paths={GEAR} />;
 }
 
+const REPLAY = ["M4 12a8 8 0 1 0 2.4-5.7", "M4 4v4h4"];
+
+/** "Ver o tutorial de novo" of the account screen. */
+export function ReplayIcon({ color }: IconProps) {
+  return <MenuIcon color={color} paths={REPLAY} />;
+}
+
 const SHARE = ["M12 3v12", "M7 8l5-5 5 5", "M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"];
 
 /** "Compartilhar" of screen 14 (Perfil.dc.html). */

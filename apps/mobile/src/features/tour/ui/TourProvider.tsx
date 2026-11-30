@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useWindowDimensions, View } from "react-native";
 
 import { useServices } from "../../../services/services-context";
@@ -19,7 +27,9 @@ export interface TourProviderProps {
  * screens, never a `Modal`, so the sheets of the screens stay above it (E6.13, door 2).
  */
 export function TourProvider({ children }: TourProviderProps) {
-  const { tourMemory, backPress } = useServices();
+  const { tourMemory, backPress, keyboard } = useServices();
+  const [keyboardOpen, setKeyboardOpen] = useState(() => keyboard.isVisible());
+  const [scrollSettled, setScrollSettled] = useState(0);
   const window = useWindowDimensions();
   const [state, rawDispatch] = useReducer(tourReducer, initialTourState);
   // The same actions run through the pure reducer here, so the write sees the state they produce.
@@ -49,8 +59,8 @@ export function TourProvider({ children }: TourProviderProps) {
   }, [tourMemory, dispatch]);
 
   const current = useMemo(
-    () => currentStep(state, { window, keyboardOpen: false }),
-    [state, window],
+    () => currentStep(state, { window, keyboardOpen }),
+    [state, window, keyboardOpen],
   );
   const step = current?.step;
   const awaitingHome = state.progress.kind === "ready" && !state.progress.known;
@@ -58,6 +68,8 @@ export function TourProvider({ children }: TourProviderProps) {
   const next = useCallback(() => {
     if (step !== undefined) dispatch({ type: "stepDone", step });
   }, [step, dispatch]);
+
+  useEffect(() => keyboard.subscribe(setKeyboardOpen), [keyboard]);
 
   useEffect(() => {
     if (step === undefined) return undefined;
@@ -76,6 +88,9 @@ export function TourProvider({ children }: TourProviderProps) {
       unregister: (target: TourStepId) => {
         dispatch({ type: "targetHidden", step: target });
       },
+      scrolled: () => {
+        setScrollSettled((count) => count + 1);
+      },
       skip: () => {
         dispatch({ type: "skipped" });
       },
@@ -91,11 +106,11 @@ export function TourProvider({ children }: TourProviderProps) {
 
   const value = useMemo<TourContextValue>(
     () => ({
-      state: { current, awaitingHome },
+      state: { current, awaitingHome, scrollSettled },
       actions: { ...stable, next },
       meta: { total: TOUR_LENGTH },
     }),
-    [current, awaitingHome, stable, next],
+    [current, awaitingHome, scrollSettled, stable, next],
   );
 
   const open = current !== null;

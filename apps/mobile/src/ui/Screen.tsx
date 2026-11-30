@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useTour } from "../features/tour/ui/tour-context";
 import { useTheme } from "../theme/theme-context";
 
 export interface ScreenProps {
@@ -25,6 +26,7 @@ export function Screen({
 }: ScreenProps) {
   const { colors, tokens } = useTheme();
   const insets = useSafeAreaInsets();
+  const { scrolled } = useTour().actions;
   // A scrolling body leaves the status bar to a fixed strip, so the text never rolls under it.
   const topStrip = <View style={{ height: insets.top, backgroundColor: colors.background }} />;
   const content = {
@@ -50,6 +52,8 @@ export function Screen({
         <ScrollView
           style={{ flex: 1 }}
           contentContainerStyle={{ ...content, alignItems: centered }}
+          onMomentumScrollEnd={scrolled}
+          onScrollEndDrag={scrolled}
           keyboardShouldPersistTaps="handled"
         >
           {body}
@@ -79,6 +83,8 @@ export function Screen({
             ...content,
             alignItems: centered,
           }}
+          onMomentumScrollEnd={scrolled}
+          onScrollEndDrag={scrolled}
         >
           {body}
         </ScrollView>

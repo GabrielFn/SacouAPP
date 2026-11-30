@@ -35,7 +35,13 @@ export type TourAction =
 export const initialTourState: TourState = { progress: { kind: "loading" }, targets: {} };
 
 function sameRect(a: TargetRect, b: TargetRect): boolean {
-  return a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
+  return (
+    a.x === b.x &&
+    a.y === b.y &&
+    a.width === b.width &&
+    a.height === b.height &&
+    a.wording === b.wording
+  );
 }
 
 function withProgress(state: TourState, progress: TourProgress): TourState {

@@ -24,11 +24,15 @@ export const tourStrings = {
       title: "Sortear times",
       body: "Com a lista fechada, o app sorteia times parelhos usando a nota do sorteio de cada um. Você ainda pode trocar e travar duplas.",
     },
+    drawManual: {
+      title: "Montar times",
+      body: "Com a lista fechada, você monta os times aqui, do seu jeito.",
+    },
     court: {
       title: "Confirmar e compartilhar",
       body: "Confirme os times e mande no WhatsApp. Depois, em Começar partida, este celular vira o placar da quadra, com a rotação e a fila “quem perde sai”.",
     },
-  } as const satisfies Readonly<Record<TourStepId, BalloonText>>,
+  } as const satisfies Readonly<Record<TourStepId | "drawManual", BalloonText>>,
   counter: (number: number, total: number) => `${String(number)} de ${String(total)}`,
   counterLabel: (number: number, total: number) => `Passo ${String(number)} de ${String(total)}`,
   next: "Próximo",

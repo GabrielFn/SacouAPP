@@ -8,6 +8,8 @@ export interface TourContextState {
   readonly current: CurrentStep | null;
   /** The record was read and has none: the home still has to tell a new account from a veteran. */
   readonly awaitingHome: boolean;
+  /** Grows each time a scroll comes to rest: the targets measure again, for a button the scroll brought into view. */
+  readonly scrollSettled: number;
 }
 
 export interface TourContextActions {
@@ -16,6 +18,8 @@ export interface TourContextActions {
   /** "Próximo", the touch on the lit button and the back button of Android: the step of the moment is done. */
   next: () => void;
   skip: () => void;
+  /** A scroll of a screen came to rest. */
+  scrolled: () => void;
   restart: () => void;
   /** The home told how many groups the account has, so a veteran is told from a new account. */
   homeLoaded: (groupCount: number) => void;
@@ -33,12 +37,13 @@ function nothing(): void {
 }
 
 const INERT: TourContextValue = {
-  state: { current: null, awaitingHome: false },
+  state: { current: null, awaitingHome: false, scrollSettled: 0 },
   actions: {
     register: nothing,
     unregister: nothing,
     next: nothing,
     skip: nothing,
+    scrolled: nothing,
     restart: nothing,
     homeLoaded: nothing,
   },

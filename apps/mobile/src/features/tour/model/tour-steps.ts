@@ -9,12 +9,17 @@ export function isTourStepId(value: unknown): value is TourStepId {
   return TOUR_STEPS.some((step) => step === value);
 }
 
+/** The other wording of a step; `undefined` is the usual one. */
+export type TourWording = "manual";
+
 /** The position of a step's button on the window, measured by `measureInWindow`. */
 export interface TargetRect {
   readonly x: number;
   readonly y: number;
   readonly width: number;
   readonly height: number;
+  /** Which wording the balloon uses when the button changes its name (the draw off: "Montar times"). */
+  readonly wording?: TourWording;
 }
 
 export interface WindowSize {
