@@ -1,13 +1,21 @@
 import type { StoredInviteLink } from "../features/groups/ports/invite-link-store";
+import type { MemberType } from "../services/api/sacou-api";
 
 /** The keys of the system store accept only letters, digits, ".", "-" and "_". */
 const SAFE_KEY_PART = /^[A-Za-z0-9-]{1,64}$/;
 const KEY_PREFIX = "sacou.invite.";
 export const INVITE_INDEX_KEY = "sacou.invite-index";
+/** The avulso link keeps the key it always had, so a link stored before ADR 0090 reads as the avulso one. */
+const REGULAR_SUFFIX = ".regular";
 
-/** The key of a group's link, or `null` for an ID that is not safe to use as a key. */
-export function inviteKeyOf(groupId: string): string | null {
-  return SAFE_KEY_PART.test(groupId) ? `${KEY_PREFIX}${groupId}` : null;
+/**
+ * The key of a group's link of one type, or `null` for an ID that is not safe to use as a key: avulso in
+ * `sacou.invite.<groupId>`, mensalista in `sacou.invite.<groupId>.regular` (ADR 0090, door 3).
+ */
+export function inviteKeyOf(groupId: string, memberType: MemberType): string | null {
+  if (!SAFE_KEY_PART.test(groupId)) return null;
+  const suffix = memberType === "regular" ? REGULAR_SUFFIX : "";
+  return `${KEY_PREFIX}${groupId}${suffix}`;
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {

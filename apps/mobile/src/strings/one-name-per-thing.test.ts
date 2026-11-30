@@ -130,10 +130,7 @@ describe("the new names (criteria 33, 34, 35 and 38)", () => {
     [strings.rounds.create.publishAccessibility, "Publicar a rodada e mandar o link no WhatsApp"],
     [strings.invite.title, "Convidar para o grupo"],
     [strings.invite.whatsapp, "Mandar convite no WhatsApp"],
-    [
-      strings.invite.intro,
-      "Quem abrir o link ou ler o QR entra no grupo como avulso. Você muda para mensalista em Membros.",
-    ],
+    [strings.invite.intro, "Quem entrar por este link fica no grupo e vê todas as rodadas."],
     [strings.rounds.guest.blockTitle, "Sem conta no app"],
     [strings.rounds.guest.open, "Adicionar alguém sem conta"],
     [strings.rounds.guest.title, "Adicionar alguém sem conta"],

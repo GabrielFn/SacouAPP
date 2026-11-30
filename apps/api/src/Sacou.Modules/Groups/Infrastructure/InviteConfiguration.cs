@@ -1,11 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Sacou.Shared.Persistence;
 
 namespace Sacou.Modules.Groups.Infrastructure;
 
 /// <summary>
 /// <c>groups.invites</c>, created with the other tables so E3.2 has a single migration. Only the 32-byte
-/// SHA-256 of the token, behind a unique index (ADR 0040, D10).
+/// SHA-256 of the token, behind a unique index (ADR 0040, D10), and the type whoever comes in gets (ADR 0090:
+/// the links made before it default to <c>drop_in</c>, which is what they did).
 /// </summary>
 internal sealed class InviteConfiguration : IEntityTypeConfiguration<InviteRow>
 {
@@ -20,12 +22,15 @@ internal sealed class InviteConfiguration : IEntityTypeConfiguration<InviteRow>
         {
             table.HasCheckConstraint("ck_invites_token_hash_length", $"octet_length(token_hash) = {TokenHashLength}");
             table.HasCheckConstraint("ck_invites_use_count", "use_count >= 0");
+            table.HasCheckConstraint("ck_invites_member_type", $"member_type IN ({EnumColumns.SqlList(ColumnValues.MemberTypes)})");
         });
         builder.HasKey(invite => invite.Id).HasName("pk_invites");
         builder.Property(invite => invite.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(invite => invite.GroupId).HasColumnName("group_id");
         builder.Property(invite => invite.TokenHash).HasColumnName("token_hash").HasColumnType("bytea");
         builder.Property(invite => invite.CreatedByMemberId).HasColumnName("created_by_member_id");
+        builder.Property(invite => invite.MemberType).HasColumnName("member_type").HasColumnType("text")
+            .HasDefaultValue(ColumnValues.MemberTypes[Domain.Members.MemberType.DropIn]);
         builder.Property(invite => invite.CreatedAt).HasColumnName("created_at").HasColumnType(TimestampType);
         builder.Property(invite => invite.ExpiresAt).HasColumnName("expires_at").HasColumnType(TimestampType);
         builder.Property(invite => invite.RevokedAt).HasColumnName("revoked_at").HasColumnType(TimestampType);

@@ -21,7 +21,7 @@ public sealed class GroupsModelTests : IDisposable
     [Theory]
     [InlineData(typeof(GroupRow), "groups", "created_at,deleted_at,deleted_by_member_id,id,name")]
     [InlineData(typeof(MemberRow), "members", "group_id,id,joined_at,left_at,member_type,role,status,user_id")]
-    [InlineData(typeof(InviteRow), "invites", "created_at,created_by_member_id,expires_at,group_id,id,revoked_at,token_hash,use_count")]
+    [InlineData(typeof(InviteRow), "invites", "created_at,created_by_member_id,expires_at,group_id,id,member_type,revoked_at,token_hash,use_count")]
     [InlineData(typeof(GroupSettingsRow), "group_settings", "group_id,saved_template_id,schema_version,settings,template_key,updated_at,updated_by_member_id")]
     [InlineData(typeof(SavedTemplateRow), "saved_templates", "created_at,created_by_member_id,group_id,id,name,schema_version,settings")]
     [InlineData(typeof(MemberLevelRow), "member_levels", "group_id,level_tenths,member_id,set_at,set_by_member_id")]
@@ -84,6 +84,19 @@ public sealed class GroupsModelTests : IDisposable
         var hashIndex = Assert.Single(invites.GetIndexes(), index => index.GetDatabaseName() == "ux_invites_token_hash");
         Assert.True(hashIndex.IsUnique);
         Assert.Contains(invites.GetCheckConstraints(), check => check.Sql == "octet_length(token_hash) = 32");
+    }
+
+    /// <summary>ADR 0090, door 1: the type as text from the same list as the members, and every old link an avulso one.</summary>
+    [Fact]
+    public void Invites_PinTheMemberType_DefaultingToDropIn()
+    {
+        var invites = Entity(typeof(InviteRow));
+        var checks = invites.GetCheckConstraints().ToDictionary(check => check.Name!, check => check.Sql);
+        var type = invites.FindProperty(nameof(InviteRow.MemberType))!;
+
+        Assert.Equal("member_type IN ('drop_in', 'regular')", checks["ck_invites_member_type"]);
+        Assert.Equal("drop_in", type.GetDefaultValue());
+        Assert.False(type.IsNullable);
     }
 
     /// <summary>ADR 0051, D2: the scale in tenths, nullable for "Não sei", and an index to list one group's levels.</summary>

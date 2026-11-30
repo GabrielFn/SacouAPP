@@ -2,10 +2,30 @@
 export const inviteStrings = {
   title: "Convidar para o grupo",
   header: (groupName: string) => `${groupName} · membros`,
-  intro:
-    "Quem abrir o link ou ler o QR entra no grupo como avulso. Você muda para mensalista em Membros.",
+  intro: "Quem entrar por este link fica no grupo e vê todas as rodadas.",
   qrLabel: (groupName: string) => `QR do convite do ${groupName}`,
   showOnCourt: "Mostre na quadra para quem chegou.",
+  /** The choice of the type (ADR 0090), only with mensalistas on. */
+  typeLabel: "Entra como",
+  types: {
+    regular: {
+      name: "Mensalista",
+      help: "Mensalista tem prioridade na lista de cada rodada.",
+      qrHint: "QR de mensalista. Mostre para quem vai ficar fixo.",
+      qrLabel: (groupName: string) => `QR do convite do ${groupName}, para mensalista`,
+      whatsapp: "Mandar convite de mensalista",
+      message: (groupName: string, link: string) =>
+        `Entra no ${groupName} como mensalista: ${link}`,
+    },
+    dropIn: {
+      name: "Avulso",
+      help: "Avulso entra na lista quando abrem as vagas dos avulsos.",
+      qrHint: "QR de avulso. Mostre na quadra para quem chegou.",
+      qrLabel: (groupName: string) => `QR do convite do ${groupName}, para avulso`,
+      whatsapp: "Mandar convite de avulso",
+      message: (groupName: string, link: string) => `Entra no ${groupName} como avulso: ${link}`,
+    },
+  },
   linkLabel: (shown: string) => `Link do convite: ${shown}`,
   copy: "Copiar",
   copyLabel: "Copiar o link do convite",

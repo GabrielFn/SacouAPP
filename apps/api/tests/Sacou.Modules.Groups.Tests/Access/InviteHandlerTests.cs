@@ -3,11 +3,17 @@ using Sacou.Modules.Groups.AcceptInvite;
 using Sacou.Modules.Groups.Access;
 using Sacou.Modules.Groups.CreateInvite;
 using Sacou.Modules.Groups.Domain.Groups;
+using Sacou.Modules.Groups.Domain.Settings;
+using Sacou.Modules.Groups.Infrastructure;
+using Sacou.Modules.Groups.Infrastructure.Settings;
 using Sacou.Modules.Groups.Infrastructure.InviteTokens;
 using Sacou.Modules.Groups.PreviewInvite;
 using Sacou.Modules.Groups.Tests.Domain;
 using Sacou.Modules.Identity.Contracts;
+using Sacou.Shared.Members;
+using Sacou.Shared.Results;
 using Xunit;
+using ContractType = Sacou.Modules.Groups.Contracts.MemberType;
 
 namespace Sacou.Modules.Groups.Tests.Access;
 
@@ -21,6 +27,7 @@ public sealed class InviteHandlerTests
 
     private readonly FakeGroupStore store = new();
     private readonly FakeTokenGenerator tokens = new();
+    private readonly FakeSettingsStore settings = new();
     private readonly TimeProvider time = new FixedClock(GroupBuilder.Now);
     private readonly GroupBuilder world = GroupBuilder.WithFounder();
 
@@ -29,9 +36,9 @@ public sealed class InviteHandlerTests
     [Fact]
     public async Task Create_ReturnsTheGeneratorsToken_AndKeepsOnlyItsHash()
     {
-        var handler = new CreateInviteHandler(store, tokens, time);
+        var handler = new CreateInviteHandler(store, settings, tokens, time);
 
-        var created = await handler.HandleAsync(FounderAccess(), TestContext.Current.CancellationToken);
+        var created = await handler.HandleAsync(FounderAccess(), ContractType.DropIn, TestContext.Current.CancellationToken);
 
         Assert.Equal(FixedToken, created.Value.Token);
         Assert.Equal(1, tokens.Calls);
@@ -45,7 +52,7 @@ public sealed class InviteHandlerTests
     [Fact]
     public async Task PreviewAndAccept_OfTheCreatedToken_Work()
     {
-        var created = await new CreateInviteHandler(store, tokens, time).HandleAsync(FounderAccess(), TestContext.Current.CancellationToken);
+        var created = await new CreateInviteHandler(store, settings, tokens, time).HandleAsync(FounderAccess(), ContractType.DropIn, TestContext.Current.CancellationToken);
         var person = Guid.NewGuid();
 
         var preview = await Preview(person).HandleAsync(created.Value.Token, TestContext.Current.CancellationToken);
@@ -90,7 +97,7 @@ public sealed class InviteHandlerTests
     [Fact]
     public async Task Accept_OfAnAccountDeletedMeanwhile_IsNotRegistered_AndJoinsNobody()
     {
-        var created = await new CreateInviteHandler(store, tokens, time).HandleAsync(FounderAccess(), TestContext.Current.CancellationToken);
+        var created = await new CreateInviteHandler(store, settings, tokens, time).HandleAsync(FounderAccess(), ContractType.DropIn, TestContext.Current.CancellationToken);
         var members = store.Locked!.Members.Length;
 
         var accepted = await Accept(Guid.NewGuid(), stillRegistered: false).HandleAsync(created.Value.Token, TestContext.Current.CancellationToken);
@@ -98,6 +105,28 @@ public sealed class InviteHandlerTests
         Assert.Equal(CurrentUserErrors.NotRegistered, accepted.Error);
         Assert.Equal(members, store.Locked!.Members.Length);
     }
+
+    /// <summary>ADR 0090, D3a: the handler reads the group's mensalistas switch; off, or a group without settings, refuses the mensalista link.</summary>
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    [InlineData(null, false)]
+    public async Task Create_Regular_FollowsTheGroupsRegularsSwitch(bool? regularsEnabled, bool created)
+    {
+        settings.Stored = regularsEnabled is null ? null : Stored(regularsEnabled.Value);
+
+        var regular = await new CreateInviteHandler(store, settings, tokens, time).HandleAsync(FounderAccess(), ContractType.Regular, TestContext.Current.CancellationToken);
+        var dropIn = await new CreateInviteHandler(store, settings, tokens, time).HandleAsync(FounderAccess(), ContractType.DropIn, TestContext.Current.CancellationToken);
+
+        Assert.Equal(created, regular.IsSuccess);
+        Assert.Equal(created ? null : GroupErrors.RegularsDisabled, regular.IsFailure ? regular.Error : null);
+        Assert.True(dropIn.IsSuccess);
+        Assert.Equal(created ? 2 : 1, store.Locked!.Invites.Length);
+    }
+
+    private static StoredSettings Stored(bool regularsEnabled) => new(
+        new GroupSettings(SettingsResolver.Defaults(SettingsCatalogReader.Catalog).Values.SetItem("attendance.regularsEnabled", SettingsValue.Of(regularsEnabled))),
+        TemplateKey: null, SavedTemplateId: null, GroupBuilder.Now);
 
     private GroupAccess FounderAccess() => new(world.Group.Id, world.Founder, world.Founder.UserId!.Value);
 
@@ -115,6 +144,20 @@ public sealed class InviteHandlerTests
             Calls++;
             return FixedToken;
         }
+    }
+
+    private sealed class FakeSettingsStore : IGroupSettingsStore
+    {
+        public StoredSettings? Stored { get; set; } = InviteHandlerTests.Stored(regularsEnabled: true);
+
+        public Task<StoredSettings?> FindAsync(GroupId group, CancellationToken cancellationToken) => Task.FromResult(Stored);
+
+        public Task<IReadOnlyList<TemplateSummary>> ListTemplatesAsync(GroupId group, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<Result<SettingsChange>> ExecuteInSettingsLockAsync(
+            GroupId group, MemberId actor, Func<SettingsState, Result<SettingsChange>> change, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
     }
 
     private sealed class FixedClock(DateTimeOffset now) : TimeProvider

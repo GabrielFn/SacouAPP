@@ -27,3 +27,5 @@
 - **Imagem dos times no "Confirmar e compartilhar"** (E4.7, pergunta 71): uma imagem com os times e as cores, gerada por `react-native-view-shot` (biblioteca nativa nova e APK novo). O piloto compartilha texto ("Laranja: Ana, João…").
 
 - **Trocar jogador com quem está na fila** (E4.10, pergunta 79): no piloto a tela 23a troca só com o banco, como o motor (`substitutePlayer`; os times ficam congelados no `MatchStarted`, ADR 0029). "Entrar da fila" pede um evento novo que tire o jogador da fila e o ponha no time no meio da partida.
+
+- **Desativar os links de mensalista ao desligar os mensalistas** (E6.12 S7, ADR 0090 D3a): hoje desligar os mensalistas não revoga os links de mensalista abertos; depois do piloto, oferecer "Desativar também os links de mensalista?" na hora de desligar

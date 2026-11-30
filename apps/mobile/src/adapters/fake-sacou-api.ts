@@ -120,7 +120,7 @@ export function createFakeSacouApi(): FakeSacouApi {
     listMemberLevels: (groupId) => answer("listMemberLevels", [groupId]),
     setMemberLevel: (member, level) => answer("setMemberLevel", [member, level]),
     setMemberLevels: (groupId, levels) => answer("setMemberLevels", [groupId, levels]),
-    createInvite: (groupId) => answer("createInvite", [groupId]),
+    createInvite: (groupId, memberType) => answer("createInvite", [groupId, memberType]),
     listInvites: (groupId) => answer("listInvites", [groupId]),
     revokeInvite: (groupId, inviteId) => answer("revokeInvite", [groupId, inviteId]),
     previewInvite: (token) => answer("previewInvite", [token]),

@@ -2,7 +2,7 @@ import type { QueryClient } from "@tanstack/react-query";
 
 import { apiErrorOf } from "../../../services/api/api-error";
 import { unwrap } from "../../../services/api/api-result";
-import type { SacouApi } from "../../../services/api/sacou-api";
+import type { MemberType, SacouApi } from "../../../services/api/sacou-api";
 import type { ExternalLink } from "../../../services/links/external-link";
 import {
   applyCacheEffects,
@@ -11,7 +11,11 @@ import {
 } from "../../../services/query/invalidation";
 import type { ShareSheet } from "../../../services/share/share-sheet";
 import { whatsappUrl } from "../model/invite-link";
-import type { InviteLinkStore, StoredInviteLink } from "../ports/invite-link-store";
+import {
+  INVITE_LINK_TYPES,
+  type InviteLinkStore,
+  type StoredInviteLink,
+} from "../ports/invite-link-store";
 import { groupInvitesQuery } from "./group-queries";
 
 export interface InviteFlowDeps {
@@ -20,8 +24,10 @@ export interface InviteFlowDeps {
   readonly client: QueryClient;
 }
 
+/** Every step names the type of the link it is about (ADR 0090); the token is never in a step. */
 export type LinkStep =
-  { readonly kind: "open" } | { readonly kind: "regenerate"; readonly inviteId: string };
+  | { readonly kind: "open"; readonly memberType: MemberType }
+  | { readonly kind: "regenerate"; readonly memberType: MemberType; readonly inviteId: string };
 
 /** The cache drops the result of the link mutation, and so the token, as soon as the screen leaves. */
 const DROP_WHEN_UNUSED = 0;
@@ -32,8 +38,8 @@ export function inviteLinkMutation(deps: InviteFlowDeps, groupId: string) {
     gcTime: DROP_WHEN_UNUSED,
     mutationFn: (step: LinkStep) =>
       step.kind === "open"
-        ? openInviteLink(deps, groupId)
-        : regenerateInviteLink(deps, groupId, step.inviteId),
+        ? openInviteLink(deps, groupId, step.memberType)
+        : regenerateInviteLink(deps, groupId, step.memberType, step.inviteId),
   };
 }
 
@@ -41,21 +47,26 @@ export function inviteLinkMutation(deps: InviteFlowDeps, groupId: string) {
 async function keep(
   store: InviteLinkStore,
   groupId: string,
+  memberType: MemberType,
   link: StoredInviteLink,
 ): Promise<void> {
   try {
-    await store.save(groupId, link);
+    await store.save(groupId, memberType, link);
   } catch {
     // Nothing to tell: the screen has the link in the result of the mutation.
   }
 }
 
-async function createAndKeep(deps: InviteFlowDeps, groupId: string): Promise<StoredInviteLink> {
+async function createAndKeep(
+  deps: InviteFlowDeps,
+  groupId: string,
+  memberType: MemberType,
+): Promise<StoredInviteLink> {
   try {
-    const created = await unwrap(deps.api.createInvite(groupId));
+    const created = await unwrap(deps.api.createInvite(groupId, memberType));
     applyCacheEffects(deps.client, cacheEffectsOf({ type: "createInvite", groupId }));
     const link = { inviteId: created.inviteId, token: created.token };
-    await keep(deps.store, groupId, link);
+    await keep(deps.store, groupId, memberType, link);
     return link;
   } catch (error) {
     applyCacheEffects(deps.client, conflictEffects(groupId, error));
@@ -64,20 +75,25 @@ async function createAndKeep(deps: InviteFlowDeps, groupId: string): Promise<Sto
 }
 
 /**
- * The link of screen 19d: the one this phone keeps while the server still lists it, otherwise a new one
- * (ADR 0049, D7). The token comes back only here and goes to the store, never to the query cache.
+ * The link of one type on screen 19d: the one this phone keeps while the server still lists it with the same
+ * id and the same type, otherwise a new one (ADR 0049, D7; ADR 0090, criterion 49). The token comes back only
+ * here and goes to the store, never to the query cache.
  */
 export async function openInviteLink(
   deps: InviteFlowDeps,
   groupId: string,
+  memberType: MemberType,
 ): Promise<StoredInviteLink> {
-  const stored = await deps.store.read(groupId);
+  const stored = await deps.store.read(groupId, memberType);
   if (stored !== null) {
     const invites = await deps.client.query(groupInvitesQuery(deps.api, groupId, true));
-    if (invites.some((invite) => invite.inviteId === stored.inviteId)) return stored;
-    await deps.store.remove(groupId);
+    const stillValid = invites.some(
+      (invite) => invite.inviteId === stored.inviteId && invite.memberType === memberType,
+    );
+    if (stillValid) return stored;
+    await deps.store.forget(groupId, memberType);
   }
-  return createAndKeep(deps, groupId);
+  return createAndKeep(deps, groupId, memberType);
 }
 
 /** A revoke of an invite that is already gone is what was wanted. */
@@ -95,26 +111,39 @@ async function revoke(deps: InviteFlowDeps, groupId: string, inviteId: string): 
   applyCacheEffects(deps.client, cacheEffectsOf({ type: "revokeInvite", groupId }));
 }
 
-/** "Desativar este link e gerar outro": revoke the one shown, forget the copy, make another. */
+/**
+ * "Desativar este link e gerar outro": revoke the one shown, forget its copy, make another of the same type.
+ * The link of the other type stays valid and kept (criterion 50).
+ */
 export async function regenerateInviteLink(
   deps: InviteFlowDeps,
   groupId: string,
+  memberType: MemberType,
   shownInviteId: string,
 ): Promise<StoredInviteLink> {
   await revoke(deps, groupId, shownInviteId);
-  await deps.store.remove(groupId);
-  return createAndKeep(deps, groupId);
+  await deps.store.forget(groupId, memberType);
+  return createAndKeep(deps, groupId, memberType);
 }
 
-/** "Revogar" on the invites tab: the copy goes too when it was this one. */
+/** "Desativar" in "Links valendo": the copy goes too when it was this one, of either type. */
 export async function revokeListedInvite(
   deps: InviteFlowDeps,
   groupId: string,
   inviteId: string,
 ): Promise<void> {
   await revoke(deps, groupId, inviteId);
-  const stored = await deps.store.read(groupId);
-  if (stored?.inviteId === inviteId) await deps.store.remove(groupId);
+  const kept = await Promise.all(
+    INVITE_LINK_TYPES.map(async (memberType) => ({
+      memberType,
+      link: await deps.store.read(groupId, memberType),
+    })),
+  );
+  await Promise.all(
+    kept
+      .filter(({ link }) => link?.inviteId === inviteId)
+      .map(({ memberType }) => deps.store.forget(groupId, memberType)),
+  );
 }
 
 /** WhatsApp, and the share sheet of the system on a phone without it (ADR 0049, D7). */

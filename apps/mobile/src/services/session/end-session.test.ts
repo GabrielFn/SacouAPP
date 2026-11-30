@@ -165,7 +165,14 @@ describe("endSession", () => {
 
   test("the invite links and the cache file are empty afterwards", async () => {
     const harness = setup();
-    await harness.inviteLinkStore.save(GROUP_A, { inviteId: "i1", token: "invite-token-Qw7" });
+    await harness.inviteLinkStore.save(GROUP_A, "dropIn", {
+      inviteId: "i1",
+      token: "invite-token-Qw7",
+    });
+    await harness.inviteLinkStore.save(GROUP_A, "regular", {
+      inviteId: "i2",
+      token: "invite-token-Rg8",
+    });
     harness.client.setQueryData(queryKeys.groups(), [{ groupId: GROUP_A }]);
     await persistQueryClientSave({
       queryClient: harness.client,
@@ -173,7 +180,8 @@ describe("endSession", () => {
     });
     expect(harness.store.entries().has(CACHE_STORAGE_KEY)).toBe(true);
     await harness.ender.end("signedOut");
-    expect(await harness.inviteLinkStore.read(GROUP_A)).toBeNull();
+    expect(await harness.inviteLinkStore.read(GROUP_A, "dropIn")).toBeNull();
+    expect(await harness.inviteLinkStore.read(GROUP_A, "regular")).toBeNull();
     expect(harness.store.entries().has(CACHE_STORAGE_KEY)).toBe(false);
     expect(harness.client.getQueryCache().getAll()).toEqual([]);
   });

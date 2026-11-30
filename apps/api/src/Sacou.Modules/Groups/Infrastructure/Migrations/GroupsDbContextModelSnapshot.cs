@@ -221,6 +221,13 @@ namespace Sacou.Modules.Groups.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("group_id");
 
+                    b.Property<string>("MemberType")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("drop_in")
+                        .HasColumnName("member_type");
+
                     b.Property<DateTimeOffset?>("RevokedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("revoked_at");
@@ -251,6 +258,8 @@ namespace Sacou.Modules.Groups.Infrastructure.Migrations
 
                     b.ToTable("invites", "groups", t =>
                         {
+                            t.HasCheckConstraint("ck_invites_member_type", "member_type IN ('drop_in', 'regular')");
+
                             t.HasCheckConstraint("ck_invites_token_hash_length", "octet_length(token_hash) = 32");
 
                             t.HasCheckConstraint("ck_invites_use_count", "use_count >= 0");

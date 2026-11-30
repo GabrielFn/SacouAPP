@@ -89,7 +89,7 @@ public sealed class DeleteGroupTests
         var valid = CreateInvite(world);
         var revoked = CreateInvite(world);
         world.Replace(world.Group.RevokeInvite(world.Founder.Id, revoked, GroupBuilder.Now).Value.Group);
-        var expired = new GroupInvite(InviteId.New(GroupBuilder.Now), Hash(), world.Founder.Id, GroupBuilder.Now, GroupBuilder.Now, null, 0);
+        var expired = new GroupInvite(InviteId.New(GroupBuilder.Now), Hash(), world.Founder.Id, MemberType.DropIn, GroupBuilder.Now, GroupBuilder.Now, null, 0);
         world.Replace(world.Group with { Invites = world.Group.Invites.Add(expired) });
 
         var change = world.Group.Delete(world.Founder.Id, Later).Value;
@@ -128,7 +128,7 @@ public sealed class DeleteGroupTests
     private static InviteId CreateInvite(GroupBuilder world)
     {
         var id = InviteId.New(GroupBuilder.Now);
-        world.Replace(world.Group.CreateInvite(world.Founder.Id, id, Hash(), GroupBuilder.Now).Value.Group);
+        world.Replace(world.Group.CreateInvite(world.Founder.Id, id, Hash(), MemberType.DropIn, regularsEnabled: true, GroupBuilder.Now).Value.Group);
         return id;
     }
 
