@@ -550,8 +550,9 @@ Quem entra pelo convite vira mensalista ou avulso conforme o admin escolheu.
 
 39. WHEN o Admin ou o Co-admin envia `POST /v1/groups/{groupId}/invites` com `{ "memberType": "regular" }` THEN a API SHALL responder 201 com `memberType: "regular"` e gravar `member_type = 'regular'`
     - sem corpo → 201 `dropIn`; `{}` → 201 `dropIn`; `{ "memberType": "dropIn" }` → 201 `dropIn`
-40. IF `memberType` é `null`, número, texto desconhecido (`"guest"`, `"Regular"`) ou vem com campo a mais THEN a API SHALL responder 400, sem criar convite
-41. IF quem cria um convite `regular` não tem `ChangeMemberType` THEN o agregado SHALL recusar com 403 `groups.forbidden` (hoje inalcançável pela tabela de papéis; o teste confere que a regra está em `CreateInvite` lendo `RolePermissions` para os 4 papéis)
+40. IF `memberType` é `null`, número, texto desconhecido (`"guest"`) ou vem com campo a mais THEN a API SHALL responder 400, sem criar convite; `"Regular"` é aceito como `regular`, porque o ADR 0039 lê enum sem diferenciar maiúsculas em todas as rotas (ADR 0090, D2a)
+40a. IF o grupo está com mensalistas desligado (`attendance.regularsEnabled`) e o pedido é `regular` THEN a API SHALL responder 409 `groups.regulars-disabled`, sem criar convite; `dropIn` continua 201 (ADR 0090, D3a)
+41. IF quem cria um convite `regular` não tem `ChangeMemberType` THEN o agregado SHALL recusar com 403 `groups.forbidden` (hoje inalcançável pela tabela de papéis; um teste lê `RolePermissions` para os 4 papéis e outro troca a tabela por um papel com `ManageInvites` e sem `ChangeMemberType`, que é recusado)
 42. WHEN uma pessoa nova aceita um convite `regular` THEN a API SHALL responder 201 e o membro SHALL ser `player` e `regular`; com um convite `dropIn`, `player` e `dropIn`
 43. WHEN quem saiu do grupo aceita um convite THEN SHALL voltar com o mesmo `MemberId`, `player` e o tipo **do convite** (pergunta 270), e `joined_at` da volta
     - saiu admin mensalista, volta por convite avulso → `player`, `dropIn`; saiu jogador avulso, volta por convite mensalista → `player`, `regular`
@@ -560,6 +561,7 @@ Quem entra pelo convite vira mensalista ou avulso conforme o admin escolheu.
 45. IF quem foi removido aceita um convite `regular` THEN a API SHALL responder 403 `groups.member-removed`, como hoje
 46. WHEN uma pessoa entra pelo link da rodada (`POST /v1/round-links/attendance`) THEN SHALL entrar `player` e `dropIn`, como hoje (ADR 0070, D2); membro ativo fica como está
 47. The migração SHALL deixar todo convite que já existe com `member_type = 'drop_in'`, e esses links SHALL continuar valendo e pondo a pessoa como avulso
+    - teste: uma linha gravada sem a coluna (como os convites de antes da migração) lê `drop_in`, o aceite por ela põe a pessoa `drop_in` e o `CHECK` recusa outro texto (`23514`)
 48. WHERE o grupo tem mensalistas ligado (`regulars.enabled`) WHEN o admin abre a 19d THEN o app SHALL mostrar "Entra como" com "Mensalista" e "Avulso" (rádio, um escolhido), começando em "Mensalista" (pergunta 267), e o QR e o link do tipo escolhido, com a linha do QR do tipo ("QR de mensalista. Mostre para quem vai ficar fixo." ou "QR de avulso. Mostre na quadra para quem chegou."); WHERE mensalistas está desligado the 19d SHALL não mostrar a escolha, SHALL usar o link avulso e a linha do QR de hoje ("Mostre na quadra para quem chegou.")
 48a. WHERE o grupo tem mensalistas ligado the botão do WhatsApp SHALL dizer o tipo escolhido ("Mandar convite de mensalista" ou "Mandar convite de avulso") e a mensagem SHALL ser "Entra no {grupo} como mensalista: {link}" (ou "como avulso: {link}"); WHERE desligado, o botão SHALL ser "Mandar convite no WhatsApp" e a mensagem a de hoje (pergunta 280)
     - mensalista escolhido → botão e mensagem "de mensalista"; troca para Avulso → os dois mudam na hora, junto com o QR; mensalistas desligado → texto sem tipo
