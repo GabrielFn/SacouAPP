@@ -164,6 +164,7 @@ public sealed class GroupDeletionTests(IntegrationDatabase database) : IAsyncLif
         using var deleted = await DeleteAsync(world, A.Admin);
 
         Assert.Equal(0L, await GuestCalls.CountAsync(api.ConnectionString, world.GroupId));
+        Assert.Empty(await GuestCalls.FindTextAsync(api.ConnectionString, "Canário"));
         foreach (var guest in guests)
         {
             var state = await MemberRows.ReadAsync(api.ConnectionString, guest);
