@@ -1,6 +1,7 @@
 import { Pressable, View } from "react-native";
 
 import type { GroupRole, Member, MemberType } from "../../../services/api/sacou-api";
+import { wallClockNow } from "../../../services/api/wall-clock";
 import { strings } from "../../../strings/pt-BR";
 import { useTheme } from "../../../theme/theme-context";
 import { BottomSheet } from "../../../ui/BottomSheet";
@@ -189,7 +190,7 @@ export function MemberOptionsSheet({
 }: MemberOptionsSheetProps) {
   if (options === null) return null;
   const { target } = options;
-  const model = memberRowModel(target);
+  const model = memberRowModel(target, wallClockNow());
   return (
     <BottomSheet visible title={model.title} onClose={onClose}>
       <Text variant="muted">{model.detail}</Text>

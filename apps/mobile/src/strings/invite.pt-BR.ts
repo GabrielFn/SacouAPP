@@ -17,6 +17,17 @@ export const inviteStrings = {
   regenerateConfirmBody: "Quem tiver o link antigo não entra mais por ele. O novo aparece aqui.",
   regenerateConfirm: "Desativar e gerar outro",
   cancel: "Cancelar",
+  activeLinks: {
+    title: "Links valendo",
+    created: (day: string, uses: number) =>
+      `Criado em ${day} · ${uses === 1 ? "1 entrada" : `${String(uses)} entradas`}`,
+    disable: "Desativar",
+    confirmTitle: "Desativar este link?",
+    confirmBody: "Quem tiver este link não entra mais por ele.",
+    confirm: "Desativar",
+    cancel: "Cancelar",
+    disableLabel: (day: string) => `Desativar o link criado em ${day}`,
+  },
   validity: "O link vale até você desativar.",
   loading: "Gerando o link do convite",
   loadError: "Não deu para gerar o link",

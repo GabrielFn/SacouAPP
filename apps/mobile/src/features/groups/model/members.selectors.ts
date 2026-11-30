@@ -1,11 +1,9 @@
-import type { GroupRole, Invite, Member } from "../../../services/api/sacou-api";
+import type { GroupRole, Member, MemberType } from "../../../services/api/sacou-api";
 import { strings } from "../../../strings/pt-BR";
 import { initialsOfName } from "../../../ui/initials";
 import { organizes, roleLabel } from "./groups-list.selectors";
 
-const { row, tabs, months } = strings.members;
-
-export type MembersTab = "regular" | "dropIn" | "invites";
+const { row, joined, months } = strings.members;
 
 /** You first, then Admin, Co-admin, Placar and Jogador, then who joined first (E4.5, D6). */
 const ROLE_ORDER: Readonly<Record<GroupRole, number>> = {
@@ -27,33 +25,6 @@ export function sortMembers(members: readonly Member[]): readonly Member[] {
 /** The invites tab exists only for who may manage invites; for the others it is never asked. */
 export function canManageInvites(role: GroupRole): boolean {
   return organizes(role);
-}
-
-export function membersTabs(role: GroupRole): readonly MembersTab[] {
-  return canManageInvites(role) ? ["regular", "dropIn", "invites"] : ["regular", "dropIn"];
-}
-
-/** The tab asked for, or the first one when it does not exist for this role (the invites, demoted). */
-export function shownTabOf(tabs: readonly MembersTab[], wanted: MembersTab): MembersTab {
-  return tabs.includes(wanted) ? wanted : "regular";
-}
-
-export function membersOfTab(members: readonly Member[], tab: MembersTab): readonly Member[] {
-  if (tab === "invites") return [];
-  return sortMembers(members.filter((member) => member.memberType === tab));
-}
-
-export function tabLabel(tab: MembersTab, members: readonly Member[]): string {
-  const count = (type: Member["memberType"]) =>
-    members.filter((member) => member.memberType === type).length;
-  switch (tab) {
-    case "regular":
-      return tabs.regular(count("regular"));
-    case "dropIn":
-      return tabs.dropIn(count("dropIn"));
-    case "invites":
-      return tabs.invites;
-  }
 }
 
 export function membersHeader(groupName: string, role: GroupRole): string {
@@ -90,19 +61,37 @@ export function positionsText(member: Member): readonly string[] {
   return [positions[member.primaryPosition], ...others];
 }
 
-function typeText(member: Member, afterPositions: boolean): string {
-  const type = member.memberType === "regular" ? row.regular : row.dropIn;
-  return afterPositions ? type.toLocaleLowerCase("pt-BR") : type;
+const DAYS_SHOWING_JOINED = 7;
+const DATE_PART_WIDTH = 2;
+const MS_PER_DAY = 86_400_000;
+
+function startOfDay(instant: number): number {
+  const date = new Date(instant);
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 }
 
-/** "Ponteiro · mensalista · você", "Ponteira · líbero · mensalista", "Avulso · entrou pelo WhatsApp". */
-export function memberDetail(member: Member): string {
-  const shown = positionsText(member);
+/** "entrou hoje", "entrou ontem" or "entrou em 23/11" for who joined in the last 7 days; else `null`. */
+export function joinedText(joinedAt: string, now: number): string | null {
+  const days = Math.round((startOfDay(now) - startOfDay(Date.parse(joinedAt))) / MS_PER_DAY);
+  if (days >= DAYS_SHOWING_JOINED) return null;
+  if (days <= 0) return joined.today;
+  if (days === 1) return joined.yesterday;
+  const date = new Date(joinedAt);
+  const day = String(date.getDate()).padStart(DATE_PART_WIDTH, "0");
+  const month = String(date.getMonth() + 1).padStart(DATE_PART_WIDTH, "0");
+  return joined.on(`${day}/${month}`);
+}
+
+/**
+ * The line under the nickname: "Ponteira · líbero", "Ponteiro · você", "Central · entrou ontem". The type is
+ * said by the section the row is in, so it is not repeated here; who has no account says where they came from.
+ */
+export function memberDetail(member: Member, now: number): string {
+  const arrival = member.hasAccount ? joinedText(member.joinedAt, now) : guestOrigin;
   return [
-    ...shown,
-    typeText(member, shown.length > 0),
+    ...positionsText(member),
     ...(member.isMe ? [row.youSuffix] : []),
-    ...(member.hasAccount ? [] : [guestOrigin]),
+    ...(arrival === null ? [] : [arrival]),
   ].join(row.separator);
 }
 
@@ -112,24 +101,28 @@ export interface MemberRowModel {
   readonly title: string;
   /** `null`: the neutral avatar with the person icon. */
   readonly initials: string | null;
-  readonly badgeLabel: string;
-  readonly badgeLook: BadgeLook;
-  /** "Ponteiro · mensalista · você". */
+  /** Admin, Co-admin, Placar and "Sem conta" have a badge; Jogador has none (question 282). */
+  readonly badge: { readonly label: string; readonly look: BadgeLook } | null;
+  /** "Ponteiro · você"; empty when there is nothing to say. */
   readonly detail: string;
   /** A guest without an account has the dashed avatar. */
   readonly dashedAvatar: boolean;
   readonly optionsLabel: string;
 }
 
-export function memberRowModel(member: Member): MemberRowModel {
+function badgeOf(member: Member): MemberRowModel["badge"] {
+  if (!member.hasAccount) return { label: row.noAccount, look: "noAccount" };
+  return member.role === "player" ? null : { label: roleLabel(member.role), look: member.role };
+}
+
+export function memberRowModel(member: Member, now: number): MemberRowModel {
   const title = memberName(member);
   return {
     memberId: member.memberId,
     title,
     initials: initialsOf(member),
-    badgeLabel: member.hasAccount ? roleLabel(member.role) : row.noAccount,
-    badgeLook: member.hasAccount ? member.role : "noAccount",
-    detail: memberDetail(member),
+    badge: badgeOf(member),
+    detail: memberDetail(member, now),
     dashedAvatar: !member.hasAccount,
     optionsLabel:
       member.isMe && member.nickname === null
@@ -138,22 +131,11 @@ export function memberRowModel(member: Member): MemberRowModel {
   };
 }
 
-export interface InviteRowModel {
-  readonly inviteId: string;
-  readonly text: string;
-  readonly revokeLabel: string;
-}
-
-/** The newest first. Only valid invites come from the API; no token is ever in the list. */
-export function inviteRows(invites: readonly Invite[]): readonly InviteRowModel[] {
-  return [...invites]
-    .sort((first, second) => second.createdAt.localeCompare(first.createdAt))
-    .map((invite) => {
-      const day = shortDay(invite.createdAt);
-      return {
-        inviteId: invite.inviteId,
-        text: strings.members.invites.created(day, invite.useCount),
-        revokeLabel: strings.members.invites.revokeLabel(day),
-      };
-    });
+/** "Joao agora é mensalista.": said after a change of type went through (criterion 19). */
+export function typeNoticeOf(change: {
+  readonly target: Member;
+  readonly memberType: MemberType;
+}): string {
+  const type = change.memberType === "regular" ? row.regular : row.dropIn;
+  return strings.members.typeChanged(memberName(change.target), type.toLocaleLowerCase("pt-BR"));
 }

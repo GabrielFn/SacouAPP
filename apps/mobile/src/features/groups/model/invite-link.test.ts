@@ -64,9 +64,13 @@ describe("the reducers of screens 19 and 19d hold no token", () => {
     expect(opened).toEqual({ sheetMemberId: "m", level: null, confirm: null });
     const leaving = membersScreenReducer(opened, { type: "leave-asked" });
     expect(leaving).toEqual({ sheetMemberId: null, level: null, confirm: { kind: "leave" } });
-    const revoking = membersScreenReducer(leaving, { type: "revoke-asked", inviteId: "i" });
-    expect(revoking.confirm).toEqual({ kind: "revoke-invite", inviteId: "i" });
-    expect(membersScreenReducer(revoking, { type: "confirm-closed" })).toEqual(
+    const removing = membersScreenReducer(leaving, {
+      type: "member-confirm-asked",
+      kind: "remove",
+      memberId: "m",
+    });
+    expect(removing.confirm).toEqual({ kind: "remove", memberId: "m" });
+    expect(membersScreenReducer(removing, { type: "confirm-closed" })).toEqual(
       initialMembersScreenState,
     );
     expect(membersScreenReducer(opened, { type: "sheet-closed" })).toEqual(
@@ -77,10 +81,23 @@ describe("the reducers of screens 19 and 19d hold no token", () => {
   test("a new link clears 'Link copiado' and the confirmation", () => {
     const copied = inviteScreenReducer(initialInviteScreenState, { type: "copied" });
     const asked = inviteScreenReducer(copied, { type: "regenerate-asked" });
-    expect(asked).toEqual({ confirmingRegenerate: true, copied: true });
+    expect(asked).toEqual({
+      confirmingRegenerate: true,
+      copied: true,
+      disablingInviteId: null,
+    });
     expect(inviteScreenReducer(asked, { type: "regenerate-closed" }).confirmingRegenerate).toBe(
       false,
     );
     expect(inviteScreenReducer(asked, { type: "link-changed" })).toEqual(initialInviteScreenState);
+  });
+
+  test("asking to turn a listed link off keeps its id until the answer", () => {
+    const asked = inviteScreenReducer(initialInviteScreenState, {
+      type: "disable-asked",
+      inviteId: "old",
+    });
+    expect(asked.disablingInviteId).toBe("old");
+    expect(inviteScreenReducer(asked, { type: "disable-closed" }).disablingInviteId).toBeNull();
   });
 });

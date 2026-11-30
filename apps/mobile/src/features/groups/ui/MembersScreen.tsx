@@ -1,8 +1,8 @@
 import { useRouter } from "expo-router";
-import { useState } from "react";
 import { View } from "react-native";
 
 import { errorTextOf } from "../../../services/api/api-error-text";
+import { wallClockNow } from "../../../services/api/wall-clock";
 import { useServices } from "../../../services/services-context";
 import { strings } from "../../../strings/pt-BR";
 import { useTheme } from "../../../theme/theme-context";
@@ -11,53 +11,59 @@ import { Button } from "../../../ui/Button";
 import { ConfirmSheet } from "../../../ui/ConfirmSheet";
 import { EmptyState } from "../../../ui/EmptyState";
 import { ErrorStrip } from "../../../ui/ErrorStrip";
-import { LinkIcon, QrIcon } from "../../../ui/Icons";
+import { LinkIcon } from "../../../ui/Icons";
 import { LoadingState } from "../../../ui/LoadingState";
 import { Screen } from "../../../ui/Screen";
-import { TabSwitch } from "../../../ui/TabSwitch";
 import { Text } from "../../../ui/Text";
 import { useMembersScreen, type MembersScreenModel } from "../hooks/use-members-screen";
+import { organizes } from "../model/groups-list.selectors";
 import { optionsLevelText } from "../model/member-levels";
-import {
-  memberName,
-  membersHeader,
-  membersOfTab,
-  membersTabs,
-  shownTabOf,
-  tabLabel,
-  type MembersTab,
-} from "../model/members.selectors";
+import { isOnlyYou, membersSections } from "../model/members-sections";
+import { memberName, membersHeader } from "../model/members.selectors";
 import { groupInviteHref, groupRatingsHref, groupsHref } from "../navigation";
 import { LevelNotices, MemberLevelDialog } from "./MemberLevelParts";
 import { MemberOptionsSheet } from "./MemberOptionsSheet";
-import { InvitesList, MembersList } from "./MembersLists";
+import { MembersSectionsList } from "./MembersLists";
 import { ReportSentNotice } from "./ReportSentNotice";
 import { ReportDialog } from "./ReportSheet";
 
 const texts = strings.members;
 
-export interface InviteFooterProps {
+export interface InviteButtonProps {
   readonly onInvite: () => void;
 }
 
-/** "Convidar por link" and "QR do grupo" open the same screen 19d (D1). */
-function InviteFooter({ onInvite }: InviteFooterProps) {
+/** "Convidar para o grupo" opens the screen 19d, with the link and the QR (D1). */
+function InviteButton({ onInvite }: InviteButtonProps) {
+  return (
+    <Button
+      label={texts.inviteToGroup}
+      onPress={onInvite}
+      renderIcon={(color) => <LinkIcon color={color} />}
+    />
+  );
+}
+
+export interface TypeChangeNoticeProps {
+  readonly text: string | null;
+}
+
+/** "Joao agora é mensalista.", read aloud by the screen reader when the change went through. */
+export function TypeChangeNotice({ text }: TypeChangeNoticeProps) {
+  return text === null ? null : (
+    <Text variant="muted" accessibilityLiveRegion="polite">
+      {text}
+    </Text>
+  );
+}
+
+/** The state "Só você": the person who looks is alone, so the screen says what to do next. */
+function OnlyYouNotice() {
   const { tokens } = useTheme();
   return (
-    <View style={{ flexDirection: "row", gap: tokens.spacing.s }}>
-      <Button
-        fill
-        label={texts.footer.inviteLink}
-        onPress={onInvite}
-        renderIcon={(color) => <LinkIcon color={color} />}
-      />
-      <Button
-        fill
-        label={texts.footer.qr}
-        variant="outline"
-        onPress={onInvite}
-        renderIcon={(color) => <QrIcon color={color} />}
-      />
+    <View style={{ gap: tokens.spacing.xs }}>
+      <Text variant="bodyStrong">{texts.onlyYou.title}</Text>
+      <Text variant="muted">{texts.onlyYou.body}</Text>
     </View>
   );
 }
@@ -132,17 +138,6 @@ function MembersDialogs({ model, onLeft }: MembersDialogsProps) {
         }}
         onCancel={closeConfirm}
       />
-      <ConfirmSheet
-        visible={confirm?.kind === "revoke-invite"}
-        title={texts.invites.revokeConfirmTitle}
-        body={texts.invites.revokeConfirmBody}
-        confirmLabel={texts.invites.revoke}
-        cancelLabel={texts.sheet.cancel}
-        onConfirm={() => {
-          if (confirm?.kind === "revoke-invite") model.revokeInvite(confirm.inviteId);
-        }}
-        onCancel={closeConfirm}
-      />
     </>
   );
 }
@@ -169,12 +164,22 @@ function MembersLoading({ failure, onRetry }: MembersLoadingProps) {
   );
 }
 
+/** Where "Convidar para o grupo" goes: the footer, or the body when the admin is alone (criterion 15a). */
+function inviteSlots(canInvite: boolean, alone: boolean) {
+  return { footer: canInvite && !alone, body: canInvite && alone };
+}
+
+/** The sheet 19a shows its own refusal; the screen does not repeat it under the sheet. */
+function visibleError(model: MembersScreenModel): string | null {
+  return model.levelSheet === null ? model.errorText : null;
+}
+
 export interface MembersScreenProps {
   readonly groupId: string;
 }
 
 /**
- * Screen 19: who is in the group, its role, type and positions, the invites and, for admins and co-admins
+ * Screen 19: who is in the group, by type, with the role and the positions and, for admins and co-admins
  * only, the level of each one (ADR 0047). Placar and Jogador never ask for the levels.
  */
 export function MembersScreen({ groupId }: MembersScreenProps) {
@@ -182,7 +187,6 @@ export function MembersScreen({ groupId }: MembersScreenProps) {
   const { tokens } = useTheme();
   const { inviteBaseUrl } = useServices();
   const model = useMembersScreen(groupId);
-  const [tab, setTab] = useState<MembersTab>("regular");
   const { group, members } = model;
   if (group.data === undefined || members.data === undefined) {
     return (
@@ -195,24 +199,18 @@ export function MembersScreen({ groupId }: MembersScreenProps) {
       />
     );
   }
-  const tabs = membersTabs(group.data.role);
-  const shownTab = shownTabOf(tabs, tab);
-  const showInvite = model.canInvite && inviteBaseUrl !== null;
-  // The sheet 19a shows its own refusal; the screen does not repeat it under the sheet.
-  const screenError = model.levelSheet === null ? model.errorText : null;
+  const alone = isOnlyYou(members.data);
+  const slots = inviteSlots(model.canInvite && inviteBaseUrl !== null, alone);
+  const invite = (
+    <InviteButton
+      onInvite={() => {
+        router.push(groupInviteHref(groupId));
+      }}
+    />
+  );
+  const screenError = visibleError(model);
   return (
-    <Screen
-      scroll
-      footer={
-        showInvite ? (
-          <InviteFooter
-            onInvite={() => {
-              router.push(groupInviteHref(groupId));
-            }}
-          />
-        ) : undefined
-      }
-    >
+    <Screen scroll footer={slots.footer ? invite : undefined}>
       <BackBar title={membersHeader(group.data.name, group.data.role)} fallbackHref={groupsHref} />
       <View style={{ flexDirection: "row", alignItems: "baseline", gap: tokens.spacing.s10 }}>
         <Text variant="display" displaySize="displayTitleSmall" accessibilityRole="header">
@@ -220,12 +218,7 @@ export function MembersScreen({ groupId }: MembersScreenProps) {
         </Text>
         <Text variant="muted">{texts.count(group.data.activeMembers)}</Text>
       </View>
-      <TabSwitch
-        options={tabs.map((value) => ({ value, label: tabLabel(value, members.data) }))}
-        selected={shownTab}
-        onSelect={setTab}
-        accessibilityLabel={texts.tabs.label}
-      />
+      <TypeChangeNotice text={model.typeNotice} />
       {model.levelOf === null ? null : (
         <LevelNotices
           pendingCount={model.pendingCount}
@@ -236,27 +229,28 @@ export function MembersScreen({ groupId }: MembersScreenProps) {
       )}
       {screenError === null ? null : <ErrorStrip text={screenError} />}
       <ReportSentNotice visible={model.report.sent} />
-      {shownTab === "invites" ? (
-        <InvitesList
-          invites={model.invites}
-          disabled={model.pending}
-          onRevoke={(inviteId) => {
-            model.dispatch({ type: "revoke-asked", inviteId });
-          }}
-        />
-      ) : (
-        <MembersList
-          members={membersOfTab(members.data, shownTab)}
-          all={members.data}
-          levelOf={model.levelOf}
-          onLevel={(memberId) => {
-            model.dispatch({ type: "level-opened", memberId });
-          }}
-          onOptions={(memberId) => {
-            model.dispatch({ type: "sheet-opened", memberId });
-          }}
-        />
-      )}
+      <MembersSectionsList
+        sections={membersSections({
+          members: members.data,
+          regularsEnabled: model.regularsEnabled,
+          organizes: organizes(group.data.role) && !alone,
+        })}
+        all={members.data}
+        now={wallClockNow()}
+        levelOf={model.levelOf}
+        onLevel={(memberId) => {
+          model.dispatch({ type: "level-opened", memberId });
+        }}
+        onOptions={(memberId) => {
+          model.dispatch({ type: "sheet-opened", memberId });
+        }}
+      />
+      {slots.body ? (
+        <>
+          <OnlyYouNotice />
+          {invite}
+        </>
+      ) : null}
       <MembersDialogs
         model={model}
         onLeft={() => {
