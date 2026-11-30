@@ -13,10 +13,12 @@ import { OfflineBanner } from "../../../ui/OfflineBanner";
 import { PillButton } from "../../../ui/PillButton";
 import { Screen } from "../../../ui/Screen";
 import { Text } from "../../../ui/Text";
+import { useNotesEntry } from "../../groups/hooks/use-notes-entry";
 import { groupScreenButtons, roleLine } from "../../groups/model/group-home";
 import {
   groupInviteHref,
   groupMembersHref,
+  groupRatingsHref,
   groupSettingsHref,
   groupsHref,
 } from "../../groups/navigation";
@@ -29,6 +31,7 @@ import { FirstStepsCard } from "./FirstStepsCard";
 import { GroupAdjustments } from "./GroupAdjustments";
 import { GroupRoundRow } from "./GroupRoundRow";
 import { GroupShortcuts } from "./GroupShortcuts";
+import { NotesEntryRow } from "./NotesEntryRow";
 import { SectionTitle } from "./SectionTitle";
 
 const { groupRounds } = strings.rounds;
@@ -158,7 +161,7 @@ function GroupTitle({ header, showNewRound, onNewRound }: GroupTitleProps) {
 
 /**
  * The group screen (R97 part 2, D6; ADR 0075; E6.12): the name and the role, the shortcuts "Membros" and
- * "Como jogamos", "Convidar para o grupo" for who organizes, then the next rounds and the recent ones.
+ * "Como jogamos", "Convidar para o grupo" for who organizes, the draw notes to check for who rates, then the next rounds and the recent ones.
  * Right after the group is created, the card "Grupo criado" takes the place of "+ Nova rodada" and of
  * that invite button. "Ajustes do grupo" closes the screen (S4); its sheets have their own reducer.
  */
@@ -168,6 +171,7 @@ export function GroupRoundsScreen({ groupId }: GroupRoundsScreenProps) {
   const model = useGroupRounds(groupId);
   const header = useGroupHeader(groupId);
   const adjustments = useGroupAdjustments(groupId, header.name);
+  const notes = useNotesEntry(groupId, header.role);
   const buttons = groupScreenButtons({
     role: header.role,
     activeMembers: header.activeMembers,
@@ -214,6 +218,14 @@ export function GroupRoundsScreen({ groupId }: GroupRoundsScreenProps) {
           renderIcon={(color) => <LinkIcon color={color} />}
         />
       ) : null}
+      {notes === null ? null : (
+        <NotesEntryRow
+          count={notes}
+          onPress={() => {
+            router.push(groupRatingsHref(groupId));
+          }}
+        />
+      )}
       {buttons.firstSteps ? null : <GroupRoundsContent model={model} onOpen={open} />}
       <GroupAdjustments
         role={header.role}
