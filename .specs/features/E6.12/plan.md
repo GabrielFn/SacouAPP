@@ -1,6 +1,6 @@
 # E6.12 · Revisão do fluxo de grupo para o admin
 
-**Approved**: <a escrever quando o Gabriel aprovar - AAAA-MM-DD - user: "palavras dele">
+**Approved**: 2026-11-29 - user: "aprovo com as recomendações" (perguntas 265 a 284 seguem as recomendações finais do plano; 264 já respondida)
 **Settled mid-build:** none
 **Review:** <a escrever quando a revisão for enviada>
 **Fix pass:** <a escrever quando a correção for feita>
