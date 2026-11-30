@@ -159,12 +159,15 @@ public sealed class GroupDeletionTests(IntegrationDatabase database) : IAsyncLif
     {
         using var client = api.CreateClient();
         var world = await GroupWorld.CreateAsync(api, client, GroupName);
-        Guid[] guests = [await GuestCalls.CreateAsync(world, "Canário"), await GuestCalls.CreateAsync(world, "Bia"), await GuestCalls.CreateAsync(world, "Juca")];
+        // A name no other test uses: the whole suite shares one database, and other groups keep their guests.
+        var marker = "Canário " + Guid.NewGuid().ToString("N")[..10];
+        Guid[] guests = [await GuestCalls.CreateAsync(world, marker), await GuestCalls.CreateAsync(world, "Bia"), await GuestCalls.CreateAsync(world, "Juca")];
+        Assert.Equal(["guests.name"], await GuestCalls.FindTextAsync(api.ConnectionString, marker));
 
         using var deleted = await DeleteAsync(world, A.Admin);
 
         Assert.Equal(0L, await GuestCalls.CountAsync(api.ConnectionString, world.GroupId));
-        Assert.Empty(await GuestCalls.FindTextAsync(api.ConnectionString, "Canário"));
+        Assert.Empty(await GuestCalls.FindTextAsync(api.ConnectionString, marker));
         foreach (var guest in guests)
         {
             var state = await MemberRows.ReadAsync(api.ConnectionString, guest);
