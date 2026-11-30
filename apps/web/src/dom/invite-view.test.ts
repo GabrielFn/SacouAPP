@@ -95,6 +95,8 @@ describe("renderInvitePage", () => {
       "Você já está nesse grupo. Abra o app para ver as rodadas.",
     );
     expect(already.join.hidden).toBe(true);
+    // E6.12 criterion 55: a member is told they are in, never the type they "would" enter as.
+    expect(already.detail.textContent).not.toMatch(/entra como|mensalista|avulso/);
   });
 
   it("a dead link says so, with no button", () => {
