@@ -22,7 +22,7 @@ internal sealed partial record Group
     /// </summary>
     public Result<GroupChange> CreateInvite(
         MemberId actorId, InviteId id, InviteTokenHash tokenHash, MemberType memberType, bool regularsEnabled, DateTimeOffset now,
-        RolePermissionCheck? permissions = null)
+        Func<GroupRole, GroupPermission, bool>? permissions = null)
     {
         var allows = permissions ?? RolePermissions.Allows;
         var actor = FindInviteManager(actorId, allows);
@@ -131,7 +131,7 @@ internal sealed partial record Group
 
     private Result<GroupMember> FindInviteManager(MemberId actorId) => FindInviteManager(actorId, RolePermissions.Allows);
 
-    private Result<GroupMember> FindInviteManager(MemberId actorId, RolePermissionCheck allows)
+    private Result<GroupMember> FindInviteManager(MemberId actorId, Func<GroupRole, GroupPermission, bool> allows)
     {
         var actor = FindActive(actorId);
         if (actor is null)

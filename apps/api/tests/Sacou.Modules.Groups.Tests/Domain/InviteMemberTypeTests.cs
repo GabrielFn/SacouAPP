@@ -62,7 +62,7 @@ public sealed class InviteMemberTypeTests
     {
         var world = GroupBuilder.WithFounder();
         var player = world.Add(GroupRole.Player);
-        RolePermissionCheck invitesOnly = (role, permission) =>
+        Func<GroupRole, GroupPermission, bool> invitesOnly = (role, permission) =>
             role == GroupRole.Player && permission == GroupPermission.ManageInvites;
 
         var regular = world.Group.CreateInvite(player.Id, InviteId.New(Later), Hash(), MemberType.Regular, regularsEnabled: true, Later, invitesOnly);
