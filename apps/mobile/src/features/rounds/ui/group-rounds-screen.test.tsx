@@ -52,6 +52,7 @@ vi.mock("../../../ui/Icons", () => ({
   PlusIcon: function PlusIcon() {},
   LinkIcon: function LinkIcon() {},
   GroupIcon: function GroupIcon() {},
+  RulesIcon: function RulesIcon() {},
 }));
 vi.mock("../../../ui/LoadingState", () => ({ LoadingState: function LoadingState() {} }));
 vi.mock("../../../ui/OfflineBanner", () => ({ OfflineBanner: function OfflineBanner() {} }));

@@ -3,7 +3,7 @@ import { Pressable, View } from "react-native";
 
 import { strings } from "../../../strings/pt-BR";
 import { useTheme } from "../../../theme/theme-context";
-import { GroupIcon } from "../../../ui/Icons";
+import { GroupIcon, RulesIcon } from "../../../ui/Icons";
 import { Text } from "../../../ui/Text";
 import { membersShortcutCount, membersShortcutLabel } from "../../groups/model/group-home";
 
@@ -68,7 +68,7 @@ export function GroupShortcuts({ activeMembers, onMembers, onSettings }: GroupSh
         title={groupRounds.settingsShortcut}
         hint={groupRounds.settingsHint}
         accessibilityLabel={groupRounds.settingsLabel}
-        icon={null}
+        icon={<RulesIcon color={colors.text} />}
         onPress={onSettings}
       />
     </View>

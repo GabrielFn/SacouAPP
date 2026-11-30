@@ -8,8 +8,8 @@ export type MembersSectionKey = "regular" | "dropIn" | "all" | "noAccount";
 
 export interface MembersSection {
   readonly key: MembersSectionKey;
-  /** "Mensalistas (9)". */
-  readonly title: string;
+  /** "Mensalistas (9)"; `null` in the state "Só você", where the one row has no title (sketch 15a). */
+  readonly title: string | null;
   readonly members: readonly Member[];
   /** Said under the section when it has nobody, which only happens for who organizes; else `null`. */
   readonly emptyHint: string | null;
@@ -52,9 +52,13 @@ export function membersSections({
         sectionOf("dropIn", typed("dropIn"), sections.dropIn),
       ]
     : [sectionOf("all", withAccount, sections.all)];
-  return [...byType, sectionOf("noAccount", noAccount, sections.noAccount)].filter(
-    (candidate) => candidate.members.length > 0 || (candidate.key === "regular" && organizes),
-  );
+  const alone = isOnlyYou(members);
+  const all = [...byType, sectionOf("noAccount", noAccount, sections.noAccount)];
+  return all
+    .map((candidate) => (alone ? { ...candidate, title: null } : candidate))
+    .filter(
+      (candidate) => candidate.members.length > 0 || (candidate.key === "regular" && organizes),
+    );
 }
 
 /** Only the person who looks is in the group, and nobody without an account: the state "Só você". */

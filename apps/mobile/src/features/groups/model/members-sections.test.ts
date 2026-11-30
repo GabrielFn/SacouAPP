@@ -87,6 +87,12 @@ describe("a group without mensalistas (criterion 15)", () => {
 });
 
 describe("the state 'Só você' (criterion 15a)", () => {
+  test("the one row has no section title, with the regulars on or off", () => {
+    const me = [regular("me", { isMe: true })];
+    expect(titlesOf(me, true, false)).toEqual([null]);
+    expect(titlesOf(me, false, false)).toEqual([null]);
+  });
+
   test("one member, you: alone", () => {
     expect(isOnlyYou([regular("me", { isMe: true })])).toBe(true);
   });

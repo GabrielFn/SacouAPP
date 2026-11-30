@@ -29,6 +29,8 @@ export interface InviteScreenModel {
   readonly view: InviteView;
   readonly state: InviteScreenState;
   readonly pending: boolean;
+  /** The id (never the token) of the link on the screen, so the list of other links leaves it out. */
+  readonly shownInviteId: string | null;
   readonly retry: () => void;
   readonly copy: () => void;
   readonly sendOnWhatsApp: () => void;
@@ -96,6 +98,7 @@ export function useInviteScreen(groupId: string, groupName: string): InviteScree
     }),
     state,
     pending: link.isPending,
+    shownInviteId: stored?.inviteId ?? null,
     retry: () => {
       mutate({ kind: "open" });
     },

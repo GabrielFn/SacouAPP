@@ -12,6 +12,7 @@ import { LoadingState } from "../../../ui/LoadingState";
 import { QrCode } from "../../../ui/QrCode";
 import { Screen } from "../../../ui/Screen";
 import { Text } from "../../../ui/Text";
+import { useActiveLinks } from "../hooks/use-active-links";
 import {
   useInviteScreen,
   type InviteScreenModel,
@@ -19,6 +20,7 @@ import {
 } from "../hooks/use-invite-screen";
 import { groupMembersHref } from "../navigation";
 import { useGroup } from "../queries/use-group-queries";
+import { ActiveLinks } from "./ActiveLinks";
 
 const texts = strings.invite;
 
@@ -135,6 +137,17 @@ function InviteBody({ groupName, model }: InviteBodyProps) {
   }
 }
 
+export interface ActiveLinksSectionProps {
+  readonly groupId: string;
+  readonly shownInviteId: string | null;
+}
+
+/** The end of the 19d: the other links still valid, which can be turned off from here. */
+export function ActiveLinksSection({ groupId, shownInviteId }: ActiveLinksSectionProps) {
+  const links = useActiveLinks(groupId, shownInviteId);
+  return <ActiveLinks rows={links.rows} disabled={links.pending} onDisable={links.disable} />;
+}
+
 export interface InviteScreenProps {
   readonly groupId: string;
 }
@@ -155,6 +168,9 @@ export function InviteScreen({ groupId }: InviteScreenProps) {
         <Text variant="muted">{texts.intro}</Text>
       </View>
       <InviteBody groupName={groupName} model={model} />
+      {model.view.kind === "ready" ? (
+        <ActiveLinksSection groupId={groupId} shownInviteId={model.shownInviteId} />
+      ) : null}
       <ConfirmSheet
         visible={model.state.confirmingRegenerate}
         title={texts.regenerateConfirmTitle}

@@ -2,7 +2,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useReducer } from "react";
 
 import { errorTextOf } from "../../../services/api/api-error-text";
-import type { GroupRole, Member, MemberLevel, MemberType } from "../../../services/api/sacou-api";
+import type {
+  GroupRole,
+  Member,
+  MemberLevel,
+  MemberType,
+  SacouApi,
+} from "../../../services/api/sacou-api";
 import { useServices } from "../../../services/services-context";
 import { levelOf as wireLevel, type LevelTenths } from "../../../ui/skill-level";
 import { canManageLevels, memberActions, type MemberSheet } from "../model/member-actions";
@@ -118,13 +124,18 @@ export function sheetOf(
   return me === undefined || target === undefined ? null : memberActions(me, target, members);
 }
 
+/** The options of the members query of screen 19: "always" is what the test of criterion 5 holds. */
+export function membersScreenQuery(api: SacouApi, groupId: string) {
+  return { ...groupMembersQuery(api, groupId), refetchOnMount: "always" } as const;
+}
+
 /**
  * The members, read again whenever screen 19 opens, even with the 60 s cache still fresh: who just
  * accepted the invite must show up (E6.12, criterion 5). Only this screen asks for it.
  */
 function useMembersQuery(groupId: string) {
   const { sacouApi } = useServices();
-  return useQuery({ ...groupMembersQuery(sacouApi, groupId), refetchOnMount: "always" });
+  return useQuery(membersScreenQuery(sacouApi, groupId));
 }
 
 /** `regulars.enabled` of the group: `true`, the default of a new group, while it loads or fails. */

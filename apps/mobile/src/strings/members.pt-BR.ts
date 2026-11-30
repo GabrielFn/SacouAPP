@@ -31,7 +31,6 @@ export const membersStrings = {
     yourOptions: "Suas opções",
   },
   months: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
-  empty: "Ninguém aqui ainda.",
   loading: "Carregando os membros",
   loadError: "Não deu para carregar os membros",
   retry: "Tentar de novo",

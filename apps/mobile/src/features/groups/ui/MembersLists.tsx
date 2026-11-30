@@ -60,13 +60,15 @@ export function MembersSectionsList({
     <View style={{ gap: tokens.spacing.l }}>
       {sections.map((section) => (
         <View key={section.key} style={{ gap: tokens.spacing.s10 }}>
-          <Text
-            variant="muted"
-            accessibilityRole="header"
-            style={{ fontFamily: fontFamilies.body700, fontSize: tokens.fontSizes.small }}
-          >
-            {section.title}
-          </Text>
+          {section.title === null ? null : (
+            <Text
+              variant="muted"
+              accessibilityRole="header"
+              style={{ fontFamily: fontFamilies.body700, fontSize: tokens.fontSizes.small }}
+            >
+              {section.title}
+            </Text>
+          )}
           {section.members.length === 0 ? (
             <Text variant="muted">{section.emptyHint}</Text>
           ) : (
