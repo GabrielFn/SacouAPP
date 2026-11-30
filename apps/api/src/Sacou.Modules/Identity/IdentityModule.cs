@@ -78,7 +78,7 @@ public static class IdentityModule
 
     /// <summary>Whether the Identity migrations applied are exactly this build's (E6.9): never migrates.</summary>
     public static Task<bool> MigrationsMatchAsync(IServiceProvider services, CancellationToken cancellationToken = default) =>
-        IdentityDatabase.MigrationsMatchAsync(services, cancellationToken);
+        MigrationHistory.MatchesAsync<IdentityDbContext>(services, cancellationToken);
 
     /// <summary>
     /// Whether the API's database has the Identity schema (E6.3, criterion 16): the reapply runs only on a restored

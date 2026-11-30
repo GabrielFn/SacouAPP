@@ -90,5 +90,5 @@ public static class NotificationsModule
 
     /// <summary>Whether the Notifications migrations applied are exactly this build's (E6.9): never migrates.</summary>
     public static Task<bool> MigrationsMatchAsync(IServiceProvider services, CancellationToken cancellationToken = default) =>
-        NotificationsDatabase.MigrationsMatchAsync(services, cancellationToken);
+        MigrationHistory.MatchesAsync<NotificationsDbContext>(services, cancellationToken);
 }

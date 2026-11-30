@@ -65,5 +65,5 @@ public static class StatsModule
 
     /// <summary>Whether the Stats migrations applied are exactly this build's (E6.9): never migrates.</summary>
     public static Task<bool> MigrationsMatchAsync(IServiceProvider services, CancellationToken cancellationToken = default) =>
-        StatsDatabase.MigrationsMatchAsync(services, cancellationToken);
+        MigrationHistory.MatchesAsync<StatsDbContext>(services, cancellationToken);
 }

@@ -118,5 +118,5 @@ public static class GroupsModule
 
     /// <summary>Whether the Groups migrations applied are exactly this build's (E6.9): never migrates.</summary>
     public static Task<bool> MigrationsMatchAsync(IServiceProvider services, CancellationToken cancellationToken = default) =>
-        GroupsDatabase.MigrationsMatchAsync(services, cancellationToken);
+        MigrationHistory.MatchesAsync<GroupsDbContext>(services, cancellationToken);
 }

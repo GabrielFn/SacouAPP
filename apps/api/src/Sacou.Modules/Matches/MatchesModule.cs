@@ -57,5 +57,5 @@ public static class MatchesModule
 
     /// <summary>Whether the Matches migrations applied are exactly this build's (E6.9): never migrates.</summary>
     public static Task<bool> MigrationsMatchAsync(IServiceProvider services, CancellationToken cancellationToken = default) =>
-        MatchesDatabase.MigrationsMatchAsync(services, cancellationToken);
+        MigrationHistory.MatchesAsync<MatchesDbContext>(services, cancellationToken);
 }

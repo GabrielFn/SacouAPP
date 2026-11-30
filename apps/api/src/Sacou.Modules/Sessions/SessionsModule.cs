@@ -108,5 +108,5 @@ public static class SessionsModule
 
     /// <summary>Whether the Sessions migrations applied are exactly this build's (E6.9): never migrates.</summary>
     public static Task<bool> MigrationsMatchAsync(IServiceProvider services, CancellationToken cancellationToken = default) =>
-        SessionsDatabase.MigrationsMatchAsync(services, cancellationToken);
+        MigrationHistory.MatchesAsync<SessionsDbContext>(services, cancellationToken);
 }
