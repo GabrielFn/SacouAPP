@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 
 import { createFakeSacouApi } from "../../../adapters/fake-sacou-api";
 import { createMemoryInviteLinkStore } from "../../../adapters/memory-invite-link-store";
-import { createSingleFlight } from "../../account/model/single-flight";
+import { createSingleFlight } from "../../../services/single-flight/single-flight";
 import type { ApiError } from "../../../services/api/api-error";
 import { apiErr, apiOk } from "../../../services/api/api-result";
 import { createSacouQueryClient } from "../../../services/query/query-client";

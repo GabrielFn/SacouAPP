@@ -29,7 +29,7 @@ import {
 import { createSacouQueryClient } from "../../../services/query/query-client";
 import { deleteAccountMutation } from "../queries/account-queries";
 import { createPasswordHandoff } from "./password-handoff";
-import { createSingleFlight } from "./single-flight";
+import { createSingleFlight } from "../../../services/single-flight/single-flight";
 
 const texts = strings.account.deleteScreen;
 const BLOCKED: ApiError = { kind: "problem", status: 409, code: "identity.deletion-blocked" };

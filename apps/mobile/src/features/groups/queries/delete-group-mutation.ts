@@ -1,4 +1,4 @@
-import type { SingleFlight } from "../../account/model/single-flight";
+import type { SingleFlight } from "../../../services/single-flight/single-flight";
 import { unwrap } from "../../../services/api/api-result";
 import { applyCacheEffects, cacheEffectsOf } from "../../../services/query/invalidation";
 import { isGroupGone } from "../model/delete-group";

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { wallClockNow } from "../../../services/api/wall-clock";
 import { useServices } from "../../../services/services-context";
 import { exportFailureText, type ExportFailure } from "../model/export-data";
-import { createSingleFlight } from "../model/single-flight";
+import { createSingleFlight } from "../../../services/single-flight/single-flight";
 import { exportDataMutation } from "../queries/account-queries";
 
 export interface ExportDataModel {

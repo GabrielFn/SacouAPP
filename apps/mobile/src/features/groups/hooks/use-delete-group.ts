@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useReducer, useState } from "react";
 
 import { useServices } from "../../../services/services-context";
-import { createSingleFlight } from "../../account/model/single-flight";
+import { createSingleFlight } from "../../../services/single-flight/single-flight";
 import { deleteGroupErrorText, deleteNameMatches } from "../model/delete-group";
 import {
   closedDeleteGroupDialog,
