@@ -89,4 +89,14 @@ describe("invitePageReducer", () => {
     const failed: InvitePageState = { step: "failed", failure: { kind: "inviteInvalid" } };
     expect(invitePageReducer(failed, { type: "signedOut" })).toBe(failed);
   });
+
+  it.each(["regular", "dropIn"] as const)(
+    "E6.12 criterion 55: a member of the group goes to 'already a member' with no type (%s invite)",
+    (memberType) => {
+      const member = { ...PREVIEW, alreadyMember: true, memberType };
+      const next = invitePageReducer(previewing, { type: "previewLoaded", preview: member });
+      expect(next).toEqual({ step: "joined", groupName: "Racha", alreadyMember: true });
+      expect(JSON.stringify(next)).not.toContain(memberType);
+    },
+  );
 });
