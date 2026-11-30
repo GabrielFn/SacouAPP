@@ -29,6 +29,9 @@ internal static class GroupErrors
     /// <summary>A guest without an account (E3.5) is always a drop-in.</summary>
     public static readonly Error RegularNeedsAccount = new("groups.regular-needs-account", ErrorKind.Validation);
 
+    /// <summary>A mensalista link in a group with mensalistas off (ADR 0090, D3a): it would make someone what the group does not have.</summary>
+    public static readonly Error RegularsDisabled = new("groups.regulars-disabled", ErrorKind.Conflict);
+
     public static readonly Error InviteLimit = new("groups.invite-limit", ErrorKind.Conflict);
 
     /// <summary>For an admin: the invite id is not one of this group's invites, whatever group it belongs to.</summary>

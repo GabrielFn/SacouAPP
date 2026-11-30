@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using Sacou.Shared.Persistence;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Sacou.Shared.Persistence;
 
 namespace Sacou.Modules.Groups.Infrastructure;
 

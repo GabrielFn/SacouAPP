@@ -10598,6 +10598,7 @@
     "groups.membership-limit",
     "groups.name-invalid",
     "groups.regular-needs-account",
+    "groups.regulars-disabled",
     "groups.report-self",
     "groups.role-needs-account",
     "groups.settings-invalid",

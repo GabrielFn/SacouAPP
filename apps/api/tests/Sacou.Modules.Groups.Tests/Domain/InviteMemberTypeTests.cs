@@ -29,8 +29,8 @@ public sealed class InviteMemberTypeTests
         var manages = RolePermissions.Allows(actor.Role, GroupPermission.ManageInvites);
         var marksRegular = manages && RolePermissions.Allows(actor.Role, GroupPermission.ChangeMemberType);
 
-        var regular = world.Group.CreateInvite(actor.Id, InviteId.New(Later), Hash(), MemberType.Regular, Later);
-        var dropIn = world.Group.CreateInvite(actor.Id, InviteId.New(Later), Hash(), MemberType.DropIn, Later);
+        var regular = world.Group.CreateInvite(actor.Id, InviteId.New(Later), Hash(), MemberType.Regular, regularsEnabled: true, Later);
+        var dropIn = world.Group.CreateInvite(actor.Id, InviteId.New(Later), Hash(), MemberType.DropIn, regularsEnabled: true, Later);
 
         Assert.Equal(marksRegular, regular.IsSuccess);
         Assert.Equal(manages, dropIn.IsSuccess);
@@ -50,7 +50,52 @@ public sealed class InviteMemberTypeTests
         var world = GroupBuilder.WithFounder();
         var actor = role == R.Admin ? world.Founder : world.Add(role.ToDomain());
 
-        Assert.Equal(allowed, world.Group.CreateInvite(actor.Id, InviteId.New(Later), Hash(), MemberType.Regular, Later).IsSuccess);
+        Assert.Equal(allowed, world.Group.CreateInvite(actor.Id, InviteId.New(Later), Hash(), MemberType.Regular, regularsEnabled: true, Later).IsSuccess);
+    }
+
+    /// <summary>
+    /// Criterion 41 with the table swapped: a role that manages invites but does not mark mensalistas gets the avulso
+    /// link and not the mensalista one. The real table has no such role today, so only this seam makes the check reachable.
+    /// </summary>
+    [Fact]
+    public void CreateInvite_Regular_NeedsChangeMemberType_OnTopOfManageInvites()
+    {
+        var world = GroupBuilder.WithFounder();
+        var player = world.Add(GroupRole.Player);
+        RolePermissionCheck invitesOnly = (role, permission) =>
+            role == GroupRole.Player && permission == GroupPermission.ManageInvites;
+
+        var regular = world.Group.CreateInvite(player.Id, InviteId.New(Later), Hash(), MemberType.Regular, regularsEnabled: true, Later, invitesOnly);
+        var dropIn = world.Group.CreateInvite(player.Id, InviteId.New(Later), Hash(), MemberType.DropIn, regularsEnabled: true, Later, invitesOnly);
+
+        Assert.Equal(GroupErrors.Forbidden, regular.Error);
+        Assert.Equal(MemberType.DropIn, Assert.Single(dropIn.Value.ChangedInvites).MemberType);
+    }
+
+    /// <summary>ADR 0090, D3a: with mensalistas off there is no mensalista link to hand out; the avulso one still works.</summary>
+    [Fact]
+    public void CreateInvite_Regular_IsRefused_WhenRegularsAreOff()
+    {
+        var world = GroupBuilder.WithFounder();
+
+        var regular = world.Group.CreateInvite(world.Founder.Id, InviteId.New(Later), Hash(), MemberType.Regular, regularsEnabled: false, Later);
+        var dropIn = world.Group.CreateInvite(world.Founder.Id, InviteId.New(Later), Hash(), MemberType.DropIn, regularsEnabled: false, Later);
+
+        Assert.Equal(GroupErrors.RegularsDisabled, regular.Error);
+        Assert.Equal(("groups.regulars-disabled", Sacou.Shared.Results.ErrorKind.Conflict), (regular.Error.Code, regular.Error.Kind));
+        Assert.True(dropIn.IsSuccess);
+    }
+
+    /// <summary>Whoever may not make a mensalista link hears <c>groups.forbidden</c> first, whatever the switch.</summary>
+    [Fact]
+    public void CreateInvite_Regular_ByAScorekeeper_IsForbidden_EvenWithRegularsOff()
+    {
+        var world = GroupBuilder.WithFounder();
+        var scorekeeper = world.Add(GroupRole.Scorekeeper);
+
+        Assert.Equal(
+            GroupErrors.Forbidden,
+            world.Group.CreateInvite(scorekeeper.Id, InviteId.New(Later), Hash(), MemberType.Regular, regularsEnabled: false, Later).Error);
     }
 
     /// <summary>Criterion 42.</summary>
@@ -150,7 +195,7 @@ public sealed class InviteMemberTypeTests
     private static InviteId CreateInvite(GroupBuilder world, MemberId creator, MemberType type)
     {
         var id = InviteId.New(GroupBuilder.Now);
-        world.Replace(world.Group.CreateInvite(creator, id, Hash(), type, GroupBuilder.Now).Value.Group);
+        world.Replace(world.Group.CreateInvite(creator, id, Hash(), type, regularsEnabled: true, GroupBuilder.Now).Value.Group);
         return id;
     }
 

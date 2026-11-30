@@ -15,19 +15,30 @@ internal sealed partial record Group
 {
     /// <summary>
     /// A link that makes whoever comes in a <paramref name="memberType"/> (ADR 0090). A mensalista link is the
-    /// same as marking someone mensalista, so it also needs <see cref="GroupPermission.ChangeMemberType"/>.
+    /// same as marking someone mensalista, so it also needs <see cref="GroupPermission.ChangeMemberType"/>, and a group
+    /// with mensalistas off has no mensalista link to hand out (<paramref name="regularsEnabled"/>, the group leaf
+    /// <c>attendance.regularsEnabled</c>; ADR 0090, D3a). <paramref name="permissions"/> is the permission table, swapped
+    /// only by tests (criterion 41, a role that manages invites but does not mark mensalistas); none means <see cref="RolePermissions"/>.
     /// </summary>
-    public Result<GroupChange> CreateInvite(MemberId actorId, InviteId id, InviteTokenHash tokenHash, MemberType memberType, DateTimeOffset now)
+    public Result<GroupChange> CreateInvite(
+        MemberId actorId, InviteId id, InviteTokenHash tokenHash, MemberType memberType, bool regularsEnabled, DateTimeOffset now,
+        RolePermissionCheck? permissions = null)
     {
-        var actor = FindInviteManager(actorId);
+        var allows = permissions ?? RolePermissions.Allows;
+        var actor = FindInviteManager(actorId, allows);
         if (actor.IsFailure)
         {
             return Result.Failure<GroupChange>(actor.Error);
         }
 
-        if (memberType == MemberType.Regular && !RolePermissions.Allows(actor.Value.Role, GroupPermission.ChangeMemberType))
+        if (memberType == MemberType.Regular && !allows(actor.Value.Role, GroupPermission.ChangeMemberType))
         {
             return Result.Failure<GroupChange>(GroupErrors.Forbidden);
+        }
+
+        if (memberType == MemberType.Regular && !regularsEnabled)
+        {
+            return Result.Failure<GroupChange>(GroupErrors.RegularsDisabled);
         }
 
         if (Invites.Count(invite => invite.IsValidAt(now)) >= InviteRules.MaxActiveInvites)
@@ -118,7 +129,9 @@ internal sealed partial record Group
         return seat.IsFailure ? seat : GroupLimits.CanJoinAnotherGroup(personActiveGroups);
     }
 
-    private Result<GroupMember> FindInviteManager(MemberId actorId)
+    private Result<GroupMember> FindInviteManager(MemberId actorId) => FindInviteManager(actorId, RolePermissions.Allows);
+
+    private Result<GroupMember> FindInviteManager(MemberId actorId, RolePermissionCheck allows)
     {
         var actor = FindActive(actorId);
         if (actor is null)
@@ -126,7 +139,7 @@ internal sealed partial record Group
             return Result.Failure<GroupMember>(GroupErrors.GroupNotFound);
         }
 
-        return RolePermissions.Allows(actor.Role, GroupPermission.ManageInvites)
+        return allows(actor.Role, GroupPermission.ManageInvites)
             ? Result.Success(actor)
             : Result.Failure<GroupMember>(GroupErrors.Forbidden);
     }

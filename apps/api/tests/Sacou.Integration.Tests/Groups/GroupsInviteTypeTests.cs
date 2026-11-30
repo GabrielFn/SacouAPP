@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json.Nodes;
 using Npgsql;
+using Sacou.Integration.Tests.Sessions;
 using Xunit;
 using A = Sacou.Integration.Tests.Groups.GroupActor;
 
@@ -9,6 +10,7 @@ namespace Sacou.Integration.Tests.Groups;
 /// <summary>
 /// E6.12, S7 (ADR 0090), on the real API and a real Postgres: the optional <c>memberType</c> of a new invite, who may
 /// make a mensalista link, the type whoever accepts gets, and the links made before the column, which stay avulso.
+/// Every group here has mensalistas on, but the one that checks the refusal with them off (ADR 0090, D3a).
 /// </summary>
 public sealed class GroupsInviteTypeTests(IntegrationDatabase database) : IAsyncLifetime
 {
@@ -29,7 +31,7 @@ public sealed class GroupsInviteTypeTests(IntegrationDatabase database) : IAsync
     public async Task Create_AnswersAndStoresTheType(string? body, string answered, string stored)
     {
         using var client = api.CreateClient();
-        var world = await GroupWorld.CreateAsync(api, client);
+        var world = await RegularsWorldAsync(client);
 
         using var created = await world.SendAsync(A.Admin, HttpMethod.Post, world.InvitesPath, body);
         var json = await JsonAsync(created, HttpStatusCode.Created);
@@ -47,7 +49,7 @@ public sealed class GroupsInviteTypeTests(IntegrationDatabase database) : IAsync
     public async Task Create_ReadsTheTypeIgnoringCase_LikeEveryEnum()
     {
         using var client = api.CreateClient();
-        var world = await GroupWorld.CreateAsync(api, client);
+        var world = await RegularsWorldAsync(client);
 
         using var created = await world.SendAsync(A.CoAdmin, HttpMethod.Post, world.InvitesPath, """{"memberType":"Regular"}""");
 
@@ -66,7 +68,7 @@ public sealed class GroupsInviteTypeTests(IntegrationDatabase database) : IAsync
     public async Task Create_RefusesAnythingButAKnownType(string body)
     {
         using var client = api.CreateClient();
-        var world = await GroupWorld.CreateAsync(api, client);
+        var world = await RegularsWorldAsync(client);
 
         using var refused = await world.SendAsync(A.Admin, HttpMethod.Post, world.InvitesPath, body);
 
@@ -88,7 +90,7 @@ public sealed class GroupsInviteTypeTests(IntegrationDatabase database) : IAsync
     public async Task Create_ByRole(A actor, string type, HttpStatusCode expected)
     {
         using var client = api.CreateClient();
-        var world = await GroupWorld.CreateAsync(api, client);
+        var world = await RegularsWorldAsync(client);
 
         using var response = await world.SendAsync(actor, HttpMethod.Post, world.InvitesPath, $$"""{"memberType":"{{type}}"}""");
 
@@ -96,12 +98,47 @@ public sealed class GroupsInviteTypeTests(IntegrationDatabase database) : IAsync
         Assert.Equal(expected == HttpStatusCode.Created ? 2L : 1L, await ScalarAsync("SELECT count(*) FROM groups.invites WHERE group_id = @id", ("id", world.GroupId)));
     }
 
+    /// <summary>
+    /// ADR 0090, D3a: with mensalistas off (the default of a new group) a mensalista link is a 409
+    /// <c>groups.regulars-disabled</c> and nothing is written; the avulso link is still made.
+    /// </summary>
+    [Fact]
+    public async Task Create_Regular_WithRegularsOff_IsAConflict()
+    {
+        using var client = api.CreateClient();
+        var world = await GroupWorld.CreateAsync(api, client);
+
+        using var refused = await world.SendAsync(A.Admin, HttpMethod.Post, world.InvitesPath, """{"memberType":"regular"}""");
+        using var dropIn = await world.SendAsync(A.Admin, HttpMethod.Post, world.InvitesPath, """{"memberType":"dropIn"}""");
+
+        Assert.Equal((HttpStatusCode.Conflict, "groups.regulars-disabled"), (refused.StatusCode, await CodeAsync(refused)));
+        Assert.Equal(HttpStatusCode.Created, dropIn.StatusCode);
+        Assert.Equal(0L, await ScalarAsync("SELECT count(*) FROM groups.invites WHERE group_id = @id AND member_type = 'regular'", ("id", world.GroupId)));
+    }
+
+    /// <summary>Criterion 46 by HTTP: with a mensalista link open, whoever comes in through the round link is avulso.</summary>
+    [Fact]
+    public async Task RoundLink_WithARegularInviteOpen_JoinsAsDropIn()
+    {
+        using var client = api.CreateClient();
+        var world = await RegularsWorldAsync(client);
+        _ = await CreateAsync(world, "regular");
+        var (_, code) = await RoundLinkCalls.RoundAsync(world);
+
+        var (status, body) = await RoundLinkCalls.AnswerAsync(world, A.NonMember, code);
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.True(body["joined"]!.GetValue<bool>());
+        var member = (await RoundLinkCalls.MemberOfAsync(api.ConnectionString, world.GroupId, world.Users[A.NonMember]))!.Value;
+        Assert.Equal(("player", "drop_in", "active"), (member.Role, member.Type, member.Status));
+    }
+
     /// <summary>Criteria 42 to 45 through a mensalista link: new, back, already in and removed.</summary>
     [Fact]
     public async Task Accept_ThroughARegularLink()
     {
         using var client = api.CreateClient();
-        var world = await GroupWorld.CreateAsync(api, client);
+        var world = await RegularsWorldAsync(client);
         var regular = await CreateAsync(world, "regular");
 
         var joined = await JsonAsync(await world.SendAsync(A.NonMember, HttpMethod.Post, GroupWorld.AcceptPath, GroupWorld.TokenBody(regular.Token)), HttpStatusCode.Created);
@@ -123,7 +160,7 @@ public sealed class GroupsInviteTypeTests(IntegrationDatabase database) : IAsync
     public async Task Accept_ActiveRegular_ThroughADropInLink_StaysRegular()
     {
         using var client = api.CreateClient();
-        var world = await GroupWorld.CreateAsync(api, client);
+        var world = await RegularsWorldAsync(client);
         var (subject, memberId) = await world.AddPersonAsync(memberType: "regular");
 
         using var again = await world.SendAsAsync(subject, HttpMethod.Post, GroupWorld.AcceptPath, GroupWorld.TokenBody(world.Invite.Token));
@@ -137,7 +174,7 @@ public sealed class GroupsInviteTypeTests(IntegrationDatabase database) : IAsync
     public async Task List_ShowsEachType()
     {
         using var client = api.CreateClient();
-        var world = await GroupWorld.CreateAsync(api, client);
+        var world = await RegularsWorldAsync(client);
         var regular = await CreateAsync(world, "regular");
 
         using var listed = await world.SendAsync(A.Admin, HttpMethod.Get, world.InvitesPath);
@@ -156,7 +193,7 @@ public sealed class GroupsInviteTypeTests(IntegrationDatabase database) : IAsync
     public async Task OldLinks_AreDropIn_AndTheCheckRefusesOtherText()
     {
         using var client = api.CreateClient();
-        var world = await GroupWorld.CreateAsync(api, client);
+        var world = await RegularsWorldAsync(client);
         var hash = (byte[])(await ScalarAsync("SELECT token_hash FROM groups.invites WHERE id = @id", ("id", world.Invite.Id)))!;
         await ScalarAsync("DELETE FROM groups.invites WHERE id = @id", ("id", world.Invite.Id));
         await ScalarAsync(
@@ -179,7 +216,7 @@ public sealed class GroupsInviteTypeTests(IntegrationDatabase database) : IAsync
         for (var round = 0; round < Rounds; round++)
         {
             using var client = api.CreateClient();
-            var world = await GroupWorld.CreateAsync(api, client);
+            var world = await RegularsWorldAsync(client);
             var regular = await CreateAsync(world, "regular");
             var (subject, user) = await world.RegisterPersonAsync();
             var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -198,6 +235,14 @@ public sealed class GroupsInviteTypeTests(IntegrationDatabase database) : IAsync
                 winner.Type,
                 await ScalarAsync("SELECT member_type FROM groups.members WHERE group_id = @id AND user_id = @user", ("id", world.GroupId), ("user", user)));
         }
+    }
+
+    /// <summary>A group with attendance and mensalistas on, written by the admin through the settings route.</summary>
+    private async Task<GroupWorld> RegularsWorldAsync(HttpClient client)
+    {
+        var world = await GroupWorld.CreateAsync(api, client);
+        await RoundCalls.ConfigureAttendanceAsync(world, regulars: true);
+        return world;
     }
 
     private static async Task<CreatedInvite> CreateAsync(GroupWorld world, string type)

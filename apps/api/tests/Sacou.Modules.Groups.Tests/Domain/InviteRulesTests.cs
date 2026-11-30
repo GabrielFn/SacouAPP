@@ -196,12 +196,12 @@ public sealed class InviteRulesTests
             CreateInvite(world, world.Founder.Id);
         }
 
-        var full = world.Group.CreateInvite(world.Founder.Id, InviteId.New(Later), Hash(), MemberType.DropIn, Later);
+        var full = world.Group.CreateInvite(world.Founder.Id, InviteId.New(Later), Hash(), MemberType.DropIn, regularsEnabled: true, Later);
         world.Replace(world.Group.RevokeInvite(world.Founder.Id, first, Later).Value.Group);
 
         Assert.Equal(20, InviteRules.MaxActiveInvites);
         Assert.Equal(GroupErrors.InviteLimit, full.Error);
-        Assert.True(world.Group.CreateInvite(world.Founder.Id, InviteId.New(Later), Hash(), MemberType.DropIn, Later).IsSuccess);
+        Assert.True(world.Group.CreateInvite(world.Founder.Id, InviteId.New(Later), Hash(), MemberType.DropIn, regularsEnabled: true, Later).IsSuccess);
     }
 
     [Fact]
@@ -209,7 +209,7 @@ public sealed class InviteRulesTests
     {
         var world = GroupBuilder.WithFounder();
 
-        var invite = Invite(world.Group.CreateInvite(world.Founder.Id, InviteId.New(Later), Hash(), MemberType.DropIn, Later).Value.Group, null);
+        var invite = Invite(world.Group.CreateInvite(world.Founder.Id, InviteId.New(Later), Hash(), MemberType.DropIn, regularsEnabled: true, Later).Value.Group, null);
 
         Assert.Null(InviteRules.DefaultLifetime);
         Assert.Equal((Later, null, null, 0, world.Founder.Id), (invite.CreatedAt, invite.ExpiresAt, invite.RevokedAt, invite.UseCount, invite.CreatedBy));
@@ -225,7 +225,7 @@ public sealed class InviteRulesTests
         var invite = CreateInvite(world, world.Founder.Id);
         var coAdmin = world.Add(GroupRole.CoAdmin);
 
-        Assert.Equal(GroupErrors.Forbidden, world.Group.CreateInvite(actor.Id, InviteId.New(Later), Hash(), MemberType.DropIn, Later).Error);
+        Assert.Equal(GroupErrors.Forbidden, world.Group.CreateInvite(actor.Id, InviteId.New(Later), Hash(), MemberType.DropIn, regularsEnabled: true, Later).Error);
         Assert.Equal(GroupErrors.Forbidden, world.Group.RevokeInvite(actor.Id, invite, Later).Error);
         Assert.True(world.Group.RevokeInvite(coAdmin.Id, invite, Later).IsSuccess);
     }
@@ -253,7 +253,7 @@ public sealed class InviteRulesTests
         var world = GroupBuilder.WithFounder();
         var left = world.Add(GroupRole.Admin, MembershipStatus.Left);
 
-        Assert.Equal(GroupErrors.GroupNotFound, world.Group.CreateInvite(left.Id, InviteId.New(Later), Hash(), MemberType.DropIn, Later).Error);
+        Assert.Equal(GroupErrors.GroupNotFound, world.Group.CreateInvite(left.Id, InviteId.New(Later), Hash(), MemberType.DropIn, regularsEnabled: true, Later).Error);
     }
 
     private static (GroupBuilder World, InviteId Invite) WithInvite()
@@ -265,7 +265,7 @@ public sealed class InviteRulesTests
     private static InviteId CreateInvite(GroupBuilder world, MemberId creator)
     {
         var id = InviteId.New(GroupBuilder.Now);
-        world.Replace(world.Group.CreateInvite(creator, id, Hash(), MemberType.DropIn, GroupBuilder.Now).Value.Group);
+        world.Replace(world.Group.CreateInvite(creator, id, Hash(), MemberType.DropIn, regularsEnabled: true, GroupBuilder.Now).Value.Group);
         return id;
     }
 
