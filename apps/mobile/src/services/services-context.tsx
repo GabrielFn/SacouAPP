@@ -32,6 +32,7 @@ import type { PushRegistration } from "../features/notifications/registration/pu
 import type { PushOutcomeLog } from "../features/notifications/ports/push-outcome-log";
 import type { PushPromptMemory } from "../features/notifications/ports/push-prompt-memory";
 import type { BackPress } from "../features/tour/ports/back-press";
+import type { ScreenReaderFocus } from "../features/tour/ports/screen-reader-focus";
 import type { TourMemory } from "../features/tour/ports/tour-memory";
 import type { NetworkStatus } from "./api/network-status";
 import type { AuthSession } from "./auth/auth-session";
@@ -140,6 +141,8 @@ export interface Services {
   readonly tourMemory: TourMemory;
   /** The back button of Android, taken over only by the open balloon of the tour (E6.13). */
   readonly backPress: BackPress;
+  /** Moves the screen reader to the counter of the balloon when a step shows (E6.13, criterion 11). */
+  readonly screenReaderFocus: ScreenReaderFocus;
   /** The errors the app did not expect, cleaned of personal data, to Sentry (E5.2, ADR 0080). */
   readonly errorReporter: ErrorReporter;
 }

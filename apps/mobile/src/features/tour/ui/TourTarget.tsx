@@ -1,9 +1,22 @@
 import { useIsFocused } from "expo-router";
 import { useCallback, useEffect, useRef, type ComponentRef, type ReactNode } from "react";
-import { View } from "react-native";
+import { View, type GestureResponderEvent } from "react-native";
 
 import type { TourStepId } from "../model/tour-steps";
 import { useTour } from "./tour-context";
+
+/** How far a finger may drift between touching and lifting and still count as a tap, in points. */
+const TAP_SLOP = 10;
+
+interface TouchPoint {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** A touch that scrolls or drags the finger away is not a press on the button: only a tap counts. */
+export function isTap(start: TouchPoint, end: TouchPoint): boolean {
+  return Math.hypot(end.x - start.x, end.y - start.y) <= TAP_SLOP;
+}
 
 export interface TourTargetProps {
   readonly step: TourStepId;
@@ -22,6 +35,7 @@ export function TourTarget({ step, eligible, children }: TourTargetProps) {
   const { state, actions } = useTour();
   const focused = useIsFocused();
   const frame = useRef<ComponentRef<typeof View>>(null);
+  const touchStart = useRef<TouchPoint | null>(null);
   const active = eligible && focused;
   const { register, unregister } = actions;
 
@@ -48,8 +62,14 @@ export function TourTarget({ step, eligible, children }: TourTargetProps) {
       ref={frame}
       collapsable={false}
       onLayout={active ? measure : undefined}
-      onTouchEnd={() => {
-        if (state.current?.step === step) actions.next();
+      onTouchStart={(event: GestureResponderEvent) => {
+        touchStart.current = { x: event.nativeEvent.pageX, y: event.nativeEvent.pageY };
+      }}
+      onTouchEnd={(event: GestureResponderEvent) => {
+        const start = touchStart.current;
+        touchStart.current = null;
+        const end = { x: event.nativeEvent.pageX, y: event.nativeEvent.pageY };
+        if (start !== null && isTap(start, end) && state.current?.step === step) actions.next();
       }}
     >
       {children}

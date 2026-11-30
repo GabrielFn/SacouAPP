@@ -1,7 +1,7 @@
 # E6.13 · Tutorial interativo do admin
 
 **Approved**: pendente. O Gabriel autorizou seguir com as recomendações antes de ler o plano ("ok, pode seguir com as recomendações", 30/11/2026); o código começa por essa autorização e o plano espera a leitura dele.
-**Settled mid-build:** none
+**Settled mid-build:** desvios do plano aceitos pelo revisor (Parte 1): (1) o veterano já é tratado na S1 (`firstHome` com grupos); (2) os tokens do tutorial ficam em `theme/tour-tokens.data.ts`, e o contexto é inerte sem provider (telas renderizadas sozinhas); (3) o `TourProvider` fica sempre montado, e o balão só aparece com passo; (4) o teclado fica fixo em `false` até a S5; (5) o foco do TalkBack vai ao contador "Passo N de 5" quando o passo aparece (porta `ScreenReaderFocus`), não ao título.
 **Review:** <written when the review is sent>
 **Fix pass:** <written when the fix pass is made>
 
@@ -38,11 +38,11 @@ flowchart TD
 
 **Changes underneath**
 
-| Front | What changes |
-| --- | --- |
-| domain | nada: o tutorial não toca regra do vôlei, API nem eventos |
+| Front       | What changes                                                                                                                                              |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| domain      | nada: o tutorial não toca regra do vôlei, API nem eventos                                                                                                 |
 | stored data | uma linha nova em `sacou-cache.db` (`admin-tour`), criada na primeira leitura; nada a migrar. Não é apagada ao sair da conta (como `push-prompt-offered`) |
-| readers | Início (03), tela do grupo (`GroupRoundsScreen`), rodada do admin (06, `AdminRoundScreen`), sorteio (07, `DrawFooter`), Configurações da conta (30) |
+| readers     | Início (03), tela do grupo (`GroupRoundsScreen`), rodada do admin (06, `AdminRoundScreen`), sorteio (07, `DrawFooter`), Configurações da conta (30)       |
 
 Data: none no servidor. Local: a linha `admin-tour` (door 1), sem dado pessoal (só nomes de passo e um booleano).
 
@@ -67,10 +67,10 @@ None - nothing consumed outside. Nenhuma rota de API nova; nenhuma rota do app n
 
 ## Landing
 
-| One-way door | Literal shape | Alternative rejected |
-| --- | --- | --- |
-| 1. Registro do tutorial no aparelho | chave `admin-tour` em `sacou-cache.db`, valor JSON `{"v":1,"done":["createGroup","invite"],"skipped":false}`; ids de passo fixos: `createGroup`, `invite`, `newRound`, `draw`, `court`. Valor ilegível ou `v` desconhecido = tutorial encerrado | uma chave por passo (5 linhas, "ver de novo" precisa apagar 5 e não há como ler "pulou" de uma vez); uma flag só "já vi" (não dá para o passo de cada tela aparecer na sua vez); SecureStore (é para segredo, e a flag não é) |
-| 2. Padrão novo no app: alvo embrulhado + camada por cima do `Stack` | `<TourTarget step="invite" eligible={...}>{botão}</TourTarget>`; o botão não muda; `TourOverlay` é irmão do `Stack` dentro de `TourProvider`, nunca um `Modal` | `Modal` transparente (no Android, a janela do `Modal` tem origem diferente de `measureInWindow` e cobre os `Modal` das folhas); biblioteca de tour (pedido: sem biblioteca, e as conhecidas usam código nativo ou Reanimated) |
+| One-way door                                                        | Literal shape                                                                                                                                                                                                                                   | Alternative rejected                                                                                                                                                                                                          |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Registro do tutorial no aparelho                                 | chave `admin-tour` em `sacou-cache.db`, valor JSON `{"v":1,"done":["createGroup","invite"],"skipped":false}`; ids de passo fixos: `createGroup`, `invite`, `newRound`, `draw`, `court`. Valor ilegível ou `v` desconhecido = tutorial encerrado | uma chave por passo (5 linhas, "ver de novo" precisa apagar 5 e não há como ler "pulou" de uma vez); uma flag só "já vi" (não dá para o passo de cada tela aparecer na sua vez); SecureStore (é para segredo, e a flag não é) |
+| 2. Padrão novo no app: alvo embrulhado + camada por cima do `Stack` | `<TourTarget step="invite" eligible={...}>{botão}</TourTarget>`; o botão não muda; `TourOverlay` é irmão do `Stack` dentro de `TourProvider`, nunca um `Modal`                                                                                  | `Modal` transparente (no Android, a janela do `Modal` tem origem diferente de `measureInWindow` e cobre os `Modal` das folhas); biblioteca de tour (pedido: sem biblioteca, e as conhecidas usam código nativo ou Reanimated) |
 
 - Nothing else in this change is hard to reverse. Registrar a door 2 em `.specs/STATE.md` como `AD-NNN` (o próximo tutorial, do jogador e da quadra, copia o padrão).
 
@@ -78,13 +78,13 @@ None - nothing consumed outside. Nenhuma rota de API nova; nenhuma rota do app n
 
 ### Passos, textos e alvos (vale para todas as fatias)
 
-| Nº | id | Tela e alvo | Quando o alvo conta | Título do balão | Texto do balão |
-|---|---|---|---|---|---|
-| 1 | `createGroup` | Início (03): botão "Criar grupo" do estado vazio; com grupos, o "+" do cabeçalho (rótulo "Criar grupo") | Início carregado, e (0 grupos ou organiza pelo menos 1 grupo) | Criar grupo | Vai organizar o racha? Comece aqui: escolha um modelo e dê um nome ao grupo. Se você recebeu um convite, abra o link que chegou no WhatsApp. |
-| 2 | `invite` | Tela do grupo: "Convidar para o grupo" do cartão "Grupo criado"; sem o cartão, o botão com contorno abaixo dos atalhos | quem olha é Admin ou Co-admin e o build tem a base do link de convite | Convidar para o grupo | Mande o convite do grupo no WhatsApp ou mostre o QR na quadra. Quem entra fica no grupo e vê todas as rodadas. |
-| 3 | `newRound` | Tela do grupo: "Nova rodada" do cartão; sem o cartão, "+ Nova rodada" do topo | quem olha é Admin ou Co-admin | Nova rodada | Marque o dia do jogo. Quem é do grupo confirma presença, a lista e a espera se montam sozinhas, e você manda o link da rodada no WhatsApp. |
-| 4 | `draw` | Rodada do admin (06): "Sortear times" (ou "Montar times" com o sorteio desligado) | o botão está na tela | Sortear times / Montar times | **Sortear:** Com a lista fechada, o app sorteia times parelhos usando a nota do sorteio de cada um. Você ainda pode trocar e travar duplas. **Montar:** Com a lista fechada, você monta os times aqui, do seu jeito. |
-| 5 | `court` | Sorteio (07): "Confirmar e compartilhar" | o botão está na tela (times já sorteados ou montados) | Confirmar e compartilhar | Confirme os times e mande no WhatsApp. Depois, em Começar partida, este celular vira o placar da quadra, com a rotação e a fila "quem perde sai". |
+| Nº  | id            | Tela e alvo                                                                                                            | Quando o alvo conta                                                   | Título do balão              | Texto do balão                                                                                                                                                                                                       |
+| --- | ------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `createGroup` | Início (03): botão "Criar grupo" do estado vazio; com grupos, o "+" do cabeçalho (rótulo "Criar grupo")                | Início carregado, e (0 grupos ou organiza pelo menos 1 grupo)         | Criar grupo                  | Vai organizar o racha? Comece aqui: escolha um modelo e dê um nome ao grupo. Se você recebeu um convite, abra o link que chegou no WhatsApp.                                                                         |
+| 2   | `invite`      | Tela do grupo: "Convidar para o grupo" do cartão "Grupo criado"; sem o cartão, o botão com contorno abaixo dos atalhos | quem olha é Admin ou Co-admin e o build tem a base do link de convite | Convidar para o grupo        | Mande o convite do grupo no WhatsApp ou mostre o QR na quadra. Quem entra fica no grupo e vê todas as rodadas.                                                                                                       |
+| 3   | `newRound`    | Tela do grupo: "Nova rodada" do cartão; sem o cartão, "+ Nova rodada" do topo                                          | quem olha é Admin ou Co-admin                                         | Nova rodada                  | Marque o dia do jogo. Quem é do grupo confirma presença, a lista e a espera se montam sozinhas, e você manda o link da rodada no WhatsApp.                                                                           |
+| 4   | `draw`        | Rodada do admin (06): "Sortear times" (ou "Montar times" com o sorteio desligado)                                      | o botão está na tela                                                  | Sortear times / Montar times | **Sortear:** Com a lista fechada, o app sorteia times parelhos usando a nota do sorteio de cada um. Você ainda pode trocar e travar duplas. **Montar:** Com a lista fechada, você monta os times aqui, do seu jeito. |
+| 5   | `court`       | Sorteio (07): "Confirmar e compartilhar"                                                                               | o botão está na tela (times já sorteados ou montados)                 | Confirmar e compartilhar     | Confirme os times e mande no WhatsApp. Depois, em Começar partida, este celular vira o placar da quadra, com a rotação e a fila "quem perde sai".                                                                    |
 
 Textos fixos: contador "{N} de 5" (leitor de tela: "Passo {N} de 5"); botões "Próximo", "Pular" (leitor de tela: "Pular o tutorial") e, no passo 5, "Concluir" no lugar de "Próximo". Linha da tela 30: "Ver o tutorial de novo", com a ajuda "Os balões voltam a aparecer no caminho de criar grupo, rodada e sorteio.". Todos em `src/strings/tour.pt-BR.ts`, ligados em `pt-BR.ts`, e passando em `one-name-per-thing.test.ts` (convite do grupo, link da rodada, nota do sorteio).
 
@@ -154,7 +154,9 @@ Dois passos seguidos na mesma tela, só para quem organiza.
 33. WHILE o teclado está aberto (porta `keyboard` dos serviços) THEN o sistema SHALL não mostrar balão; WHEN ele fecha THEN o balão SHALL aparecer, se o passo ainda conta.
 34. WHILE a janela está mais larga que alta THEN o sistema SHALL não mostrar balão (o app é retrato, `app.json`; a guarda vale para o modo quadra, que gira).
 35. IF o retângulo do alvo não está inteiro dentro da área visível da janela (tela rolada, alvo abaixo da dobra) THEN o passo SHALL não aparecer nem ser marcado nessa visita; o alvo SHALL ser medido de novo quando a tela rola até parar (`onMomentumScrollEnd`/`onScrollEndDrag` do `Screen`) e, se ficar inteiro visível, o balão SHALL aparecer.
-   - alvo de 48 dp com y = 95% da altura → não aparece; depois de rolar e o alvo ficar em y = 60% → aparece.
+
+- alvo de 48 dp com y = 95% da altura → não aparece; depois de rolar e o alvo ficar em y = 60% → aparece.
+
 36. WHEN a tela do alvo perde o foco (outra tela por cima, troca de aba, toque numa notificação) THEN a camada SHALL fechar sem marcar o passo; ao voltar, o balão SHALL reaparecer.
 37. WHEN o tamanho da janela muda (divisão de tela, rotação) THEN o alvo SHALL ser medido de novo e o balão reposicionado pelo critério 9.
 
@@ -202,30 +204,30 @@ Estimativa: ~1.200 a 1.500 linhas com testes. **Uma parte** se ficar abaixo de ~
 
 ## Out of scope
 
-| Excluded | Why |
-| --- | --- |
-| Percurso do jogador (convite, Vou, cartinha) | resposta 286: parte futura |
-| Tutorial da quadra detalhada (placar, rotação, menu 23, correção 24) | resposta 286: parte futura; e a quadra gira e tem folhas próprias |
-| Balão na folha de pré-jogo (08, "Começar partida") | a 08 é uma folha por cima da 07; o passo 5 explica o "Começar partida" no texto (pergunta 290) |
-| Rolar a tela sozinho até o alvo | precisaria do `ref` do `ScrollView` de cada tela; os alvos escolhidos ficam na primeira dobra (E6.12, critério 8a) e o critério 35 cobre o resto |
-| Animação do balão | sem pedido; a camada aparece e some sem animação (respeita "reduzir movimento" por construção) |
-| Página web (`/r`, `/c`) | o pedido é "no app" |
-| Registro por conta no servidor | não há dado do servidor a guardar; o registro é do aparelho |
+| Excluded                                                             | Why                                                                                                                                              |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Percurso do jogador (convite, Vou, cartinha)                         | resposta 286: parte futura                                                                                                                       |
+| Tutorial da quadra detalhada (placar, rotação, menu 23, correção 24) | resposta 286: parte futura; e a quadra gira e tem folhas próprias                                                                                |
+| Balão na folha de pré-jogo (08, "Começar partida")                   | a 08 é uma folha por cima da 07; o passo 5 explica o "Começar partida" no texto (pergunta 290)                                                   |
+| Rolar a tela sozinho até o alvo                                      | precisaria do `ref` do `ScrollView` de cada tela; os alvos escolhidos ficam na primeira dobra (E6.12, critério 8a) e o critério 35 cobre o resto |
+| Animação do balão                                                    | sem pedido; a camada aparece e some sem animação (respeita "reduzir movimento" por construção)                                                   |
+| Página web (`/r`, `/c`)                                              | o pedido é "no app"                                                                                                                              |
+| Registro por conta no servidor                                       | não há dado do servidor a guardar; o registro é do aparelho                                                                                      |
 
 ## Assumptions
 
-| Assumption | Chosen default | Rationale | Confirmed? |
-| --- | --- | --- | --- |
-| Os 5 passos e seus alvos | os da tabela (Criar grupo; Convidar para o grupo; Nova rodada; Sortear/Montar times; Confirmar e compartilhar) | resposta 286 lista os 5; os alvos vêm da E6.12 (T1, T2, UX17) | y (286) - os alvos, n |
-| Textos dos balões | os da tabela | seguem o glossário da E6.12 (convite do grupo, link da rodada, nota do sorteio) | n |
-| Quem já usa o app (pergunta 288) | sem registro e com 1 ou mais grupos no primeiro Início = veterano, gravado como pulado | não interromper os admins do piloto que já sabem o caminho | n (recomendação seguida) |
-| Onde fica "Ver o tutorial de novo" (pergunta 289) | linha na seção "Mais" da tela 30, aberta pela engrenagem da aba Eu | a 14 tem design próprio e é a vitrine da cartinha; a 30 já é a lista de "Termos", "Privacidade" | n (recomendação seguida) |
-| "Pular" | encerra o tutorial inteiro | é o que "Pular" diz; "Ver de novo" desfaz | y (287: "Pular sempre visível") |
-| Toque no botão destacado | executa a ação e conta como "Próximo" | é o "interativo" do pedido: o balão ensina usando o botão de verdade | n |
-| Toque na área escura | ignorado | evita fechar sem querer; "Pular" está sempre visível | n |
-| Voltar do Android | igual a "Próximo" no passo da vez, sem navegar | não prende a pessoa nem encerra tudo por um gesto reflexo | n |
-| Registro depois de "Sair" | continua | é do aparelho, sem dado pessoal; quem sai e entra não revê | n |
-| Visual | `tourScrim` = o `scrim` das folhas, anel laranja `accent`, balão `surface` 86% da largura | não há tela no design; usa só tokens existentes | n |
+| Assumption                                        | Chosen default                                                                                                 | Rationale                                                                                       | Confirmed?                      |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------- |
+| Os 5 passos e seus alvos                          | os da tabela (Criar grupo; Convidar para o grupo; Nova rodada; Sortear/Montar times; Confirmar e compartilhar) | resposta 286 lista os 5; os alvos vêm da E6.12 (T1, T2, UX17)                                   | y (286) - os alvos, n           |
+| Textos dos balões                                 | os da tabela                                                                                                   | seguem o glossário da E6.12 (convite do grupo, link da rodada, nota do sorteio)                 | n                               |
+| Quem já usa o app (pergunta 288)                  | sem registro e com 1 ou mais grupos no primeiro Início = veterano, gravado como pulado                         | não interromper os admins do piloto que já sabem o caminho                                      | n (recomendação seguida)        |
+| Onde fica "Ver o tutorial de novo" (pergunta 289) | linha na seção "Mais" da tela 30, aberta pela engrenagem da aba Eu                                             | a 14 tem design próprio e é a vitrine da cartinha; a 30 já é a lista de "Termos", "Privacidade" | n (recomendação seguida)        |
+| "Pular"                                           | encerra o tutorial inteiro                                                                                     | é o que "Pular" diz; "Ver de novo" desfaz                                                       | y (287: "Pular sempre visível") |
+| Toque no botão destacado                          | executa a ação e conta como "Próximo"                                                                          | é o "interativo" do pedido: o balão ensina usando o botão de verdade                            | n                               |
+| Toque na área escura                              | ignorado                                                                                                       | evita fechar sem querer; "Pular" está sempre visível                                            | n                               |
+| Voltar do Android                                 | igual a "Próximo" no passo da vez, sem navegar                                                                 | não prende a pessoa nem encerra tudo por um gesto reflexo                                       | n                               |
+| Registro depois de "Sair"                         | continua                                                                                                       | é do aparelho, sem dado pessoal; quem sai e entra não revê                                      | n                               |
+| Visual                                            | `tourScrim` = o `scrim` das folhas, anel laranja `accent`, balão `surface` 86% da largura                      | não há tela no design; usa só tokens existentes                                                 | n                               |
 
 **Open questions:**
 

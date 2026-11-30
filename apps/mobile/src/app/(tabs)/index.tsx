@@ -19,6 +19,7 @@ import { HomeRoundCards } from "../../features/rounds/ui/HomeRoundCards";
 import { useHasUnreadNotifications } from "../../features/notifications/hooks/use-push-session";
 import { homeGroupCount } from "../../features/tour/model/tour.selectors";
 import { useTour } from "../../features/tour/ui/tour-context";
+import { TourTarget } from "../../features/tour/ui/TourTarget";
 import { BellButton } from "../../features/notifications/ui/BellButton";
 import { strings } from "../../strings/pt-BR";
 import { useTheme } from "../../theme/theme-context";
@@ -106,7 +107,11 @@ export default function HomeScreen() {
         state={state}
         onRetry={retry}
         onCreateGroup={goToCreateGroup}
-        tourStep="createGroup"
+        emptyAction={
+          <TourTarget step="createGroup" eligible>
+            <Button label={strings.groups.createGroup} onPress={goToCreateGroup} />
+          </TourTarget>
+        }
         renderList={(groups) => (
           <HomeRoundCards
             groups={groups}

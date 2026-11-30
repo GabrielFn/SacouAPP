@@ -2,7 +2,7 @@ import type { TourMemory } from "../ports/tour-memory";
 import { toRecord, tourReducer, type TourAction, type TourState } from "./tour.reducer";
 import type { TourRecord } from "./tour-steps";
 
-function sameRecord(a: TourRecord, b: TourRecord): boolean {
+export function sameRecord(a: TourRecord, b: TourRecord): boolean {
   return a.skipped === b.skipped && a.done.length === b.done.length;
 }
 
