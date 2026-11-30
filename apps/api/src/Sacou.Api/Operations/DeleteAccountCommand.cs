@@ -33,10 +33,9 @@ public sealed class DeleteAccountCommand(IReadOnlyList<string> arguments) : IOpe
             return await UsageAsync(output, problem).ConfigureAwait(false);
         }
 
-        var configuration = services.GetRequiredService<IConfiguration>();
-        if (string.IsNullOrWhiteSpace(configuration[DatabaseConnectionSetup.ConnectionStringKey]))
+        if (!OperationCommands.HasDatabaseUrl(services.GetRequiredService<IConfiguration>()))
         {
-            return await UsageAsync(output, "missing " + DatabaseUrl.EnvironmentVariable).ConfigureAwait(false);
+            return await UsageAsync(output, OperationCommands.MissingDatabaseUrl).ConfigureAwait(false);
         }
 
         var deleted = await IdentityModule.DeleteAccountAsync(services, parsed.Uid!, cancellationToken).ConfigureAwait(false);
@@ -114,7 +113,7 @@ public sealed class DeleteAccountCommand(IReadOnlyList<string> arguments) : IOpe
     }
 
     private static Task<int> UsageAsync(TextWriter output, string problem) =>
-        WriteAsync(output, $"usage: {Name} {UidOption} <Firebase UID>, with {DatabaseUrl.EnvironmentVariable}: {problem}", UsageError);
+        WriteAsync(output, $"usage: {Name} {UidOption} <Firebase UID> [--dry-run], with {DatabaseUrl.EnvironmentVariable}: {problem}", UsageError);
 
     /// <summary>The UID, or the problem with the arguments (never a value given).</summary>
     internal sealed record ParsedArguments(string? Uid, string? Problem)

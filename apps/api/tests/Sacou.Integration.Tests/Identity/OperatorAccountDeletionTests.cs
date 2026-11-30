@@ -1,9 +1,7 @@
-using System.Diagnostics;
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
@@ -28,9 +26,7 @@ public sealed class OperatorAccountDeletionTests(IntegrationDatabase database) :
     private const string Nickname = "Pedido-por-email";
     private const int Succeeded = 0;
     private const int NoAccount = 3;
-    private const string ApiAssembly = "Sacou.Api.dll";
 
-    private static readonly TimeSpan ExitTimeout = TimeSpan.FromSeconds(60);
     private static readonly TimeSpan ClockTolerance = TimeSpan.FromMinutes(1);
 
     private readonly ApiWithDatabase api = new(database);
@@ -117,6 +113,7 @@ public sealed class OperatorAccountDeletionTests(IntegrationDatabase database) :
         Assert.StartsWith("delete-account: ok, account erased, 0 groups with a new admin, 0 groups left without admin, ", output, StringComparison.Ordinal);
         Assert.Equal(1, await MemberRows.CountActiveAdminsAsync(api.ConnectionString, world.GroupId));
         Assert.Equal("player", (await MemberRows.ReadAsync(api.ConnectionString, world.MemberIds[A.Player])).Role);
+        AssertNothingPersonal(world.Subjects[A.Admin], world.Users[A.Admin], world.GroupId);
     }
 
     /// <summary>Criterion 5: a UID with no account and no mark writes no mark (through the API's services).</summary>
@@ -178,54 +175,20 @@ public sealed class OperatorAccountDeletionTests(IntegrationDatabase database) :
     }
 
     /// <summary>The API's binary, as the operator runs it, with the database as <c>SACOU_DATABASE_URL</c>.</summary>
-    private async Task<(int Code, string Stdout, string Stderr)> RunProcessAsync(string uid)
+    private Task<(int Code, string Stdout, string Stderr)> RunProcessAsync(string uid)
     {
         var server = new NpgsqlConnectionStringBuilder(api.ConnectionString);
-        var start = new ProcessStartInfo(DotnetHost())
-        {
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-            WorkingDirectory = AppContext.BaseDirectory,
-        };
-        foreach (var argument in new[] { Path.Combine(AppContext.BaseDirectory, ApiAssembly), DeleteAccountCommand.Name, "--uid", uid })
-        {
-            start.ArgumentList.Add(argument);
-        }
-
-        foreach (var key in start.Environment.Keys.Where(key => key.StartsWith("SACOU_", StringComparison.OrdinalIgnoreCase)).ToList())
-        {
-            start.Environment.Remove(key);
-        }
 
         // An insecure sslmode is accepted only in Development (ADR 0068, D5); the test database has no TLS.
-        start.Environment["ASPNETCORE_ENVIRONMENT"] = "Development";
-        start.Environment["ASPNETCORE_URLS"] = "http://127.0.0.1:1";
-        start.Environment["SACOU_DATABASE_URL"] =
-            $"postgresql://{Uri.EscapeDataString(server.Username!)}:{Uri.EscapeDataString(server.Password!)}@{server.Host}:{server.Port}/{server.Database}?sslmode=disable";
-
-        using var process = Process.Start(start) ?? throw new InvalidOperationException("dotnet did not start.");
-        var stdout = process.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
-        var stderr = process.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
-        timeout.CancelAfter(ExitTimeout);
-        try
+        var environment = new Dictionary<string, string?>(StringComparer.Ordinal)
         {
-            await process.WaitForExitAsync(timeout.Token);
-        }
-        catch (OperationCanceledException)
-        {
-            process.Kill(entireProcessTree: true);
-            throw new TimeoutException("The command did not exit on its own: the server started.");
-        }
+            ["ASPNETCORE_ENVIRONMENT"] = "Development",
+            ["ASPNETCORE_URLS"] = "http://127.0.0.1:1",
+            ["SACOU_DATABASE_URL"] =
+                $"postgresql://{Uri.EscapeDataString(server.Username!)}:{Uri.EscapeDataString(server.Password!)}@{server.Host}:{server.Port}/{server.Database}?sslmode=disable",
+        };
 
-        return (process.ExitCode, await stdout, await stderr);
-    }
-
-    private static string DotnetHost()
-    {
-        var root = Path.GetFullPath(Path.Combine(RuntimeEnvironment.GetRuntimeDirectory(), "..", "..", ".."));
-        return Path.Combine(root, OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet");
+        return ApiProcess.RunAsync([DeleteAccountCommand.Name, "--uid", uid], environment, TestContext.Current.CancellationToken);
     }
 
     /// <summary>Criterion 3: the deleted login gets 410 on the sign-in and 403 elsewhere, and no row is created.</summary>

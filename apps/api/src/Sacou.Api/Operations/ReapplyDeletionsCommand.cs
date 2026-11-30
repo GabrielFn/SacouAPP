@@ -49,9 +49,9 @@ public sealed class ReapplyDeletionsCommand(IReadOnlyList<string> arguments) : I
         }
 
         var configuration = services.GetRequiredService<IConfiguration>();
-        if (string.IsNullOrWhiteSpace(configuration[DatabaseConnectionSetup.ConnectionStringKey]))
+        if (!OperationCommands.HasDatabaseUrl(configuration))
         {
-            return await UsageAsync(output, "missing " + DatabaseUrl.EnvironmentVariable).ConfigureAwait(false);
+            return await UsageAsync(output, OperationCommands.MissingDatabaseUrl).ConfigureAwait(false);
         }
 
         var source = DatabaseUrl.ToConnectionString(configuration[SourceVariable], services.GetRequiredService<IHostEnvironment>().IsDevelopment());
