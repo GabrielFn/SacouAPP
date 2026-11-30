@@ -7,7 +7,7 @@ import {
 } from "../model/draw-flow.reducer";
 import { withLeaf } from "../../groups/model/settings-patch";
 import { drawnG1, drawSettings, g1Members, g1Round, G1_ANSWER } from "../model/draw.test.fixture";
-import type { ConfirmTeamsBody } from "../../../services/api/sacou-api";
+import type { ConfirmTeamsBody, MemberLevel } from "../../../services/api/sacou-api";
 import type { DrawVariables } from "../queries/draw-mutation";
 import { useDrawScreen } from "./use-draw-screen";
 
@@ -29,6 +29,9 @@ const world = vi.hoisted(() => ({
   confirmFailed: false,
   dispatch: vi.fn(),
   share: vi.fn<(text: string) => Promise<void>>(),
+  /** The cache of the draw notes; `undefined` while it loads. */
+  levels: undefined as readonly MemberLevel[] | undefined,
+  levelsAsked: new Array<boolean>(),
 }));
 
 vi.mock("react", async (importOriginal) => ({
@@ -62,6 +65,10 @@ vi.mock("../../../services/api/use-online", () => ({ useOnline: () => world.onli
 vi.mock("../../groups/queries/use-group-queries", () => ({
   useGroup: () => ({ data: { name: "Racha de terça", role: world.role.get("role") } }),
   useGroupMembers: () => ({ data: g1Members(), error: null }),
+  useMemberLevels: (_groupId: string, enabled: boolean) => {
+    world.levelsAsked.push(enabled);
+    return { data: enabled ? world.levels : undefined };
+  },
 }));
 vi.mock("../../rounds/queries/use-round-queries", () => ({
   useRound: () => ({
@@ -97,6 +104,8 @@ beforeEach(() => {
   world.confirmFailed = false;
   world.dispatch.mockReset();
   world.share.mockReset().mockResolvedValue(undefined);
+  world.levels = undefined;
+  world.levelsAsked = [];
 });
 
 describe("the first draw goes once per opening (D4)", () => {
@@ -320,5 +329,49 @@ describe("Montar times, with the draw off (question 72)", () => {
     expect(world.share.mock.calls[0]?.[0]).toContain("Laranja: Ana, João, Pedro, Lia, Marcos, Bia");
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(world.dispatch).toHaveBeenCalledWith({ type: "pre-game-opened" });
+  });
+});
+
+describe("the draw notes strip (E6.12, criteria 67 and 69)", () => {
+  /** Ana and João, both confirmed in G1, wait for a note; everybody else is checked. */
+  const pendingOf = (pendingIds: readonly string[]): readonly MemberLevel[] =>
+    g1Members().map((member) => ({
+      memberId: member.memberId,
+      adminLevel: pendingIds.includes(member.memberId) ? null : 3,
+      reviewed: !pendingIds.includes(member.memberId),
+      suggestedLevel: null,
+    }));
+
+  test("K of the N confirmed, and the reducer learns the teams showed with K > 0", () => {
+    world.levels = pendingOf(["ana", "joao"]);
+    const model = render(drawnG1());
+    expect(model.notes).toEqual({ kind: "pending", pending: 2, confirmed: 14 });
+    expect(world.dispatch).toHaveBeenCalledWith({ type: "pending-notes-shown" });
+  });
+
+  test("back with every note checked: Notas conferidas, and the teams stay", () => {
+    world.levels = pendingOf([]);
+    const shown = drawFlowReducer(drawnG1(), { type: "pending-notes-shown" });
+    const model = render(shown);
+    expect(model.notes).toEqual({ kind: "reviewed" });
+    expect(model.state.arrangement).toEqual(drawnG1().arrangement);
+    expect(world.dispatch).not.toHaveBeenCalled();
+  });
+
+  test("the notes still loading: no strip, and the draw goes on", () => {
+    expect(render(drawnG1()).notes).toBeNull();
+  });
+
+  test.each(["player", "scorekeeper"])("a %s never asks for the notes", (role) => {
+    world.role.set("role", role);
+    world.levels = pendingOf(["ana"]);
+    expect(render(drawnG1()).notes).toBeNull();
+    expect(world.levelsAsked.every((asked) => !asked)).toBe(true);
+  });
+
+  test("Montar times (the draw off): no strip", () => {
+    world.drawOn = false;
+    world.levels = pendingOf(["ana"]);
+    expect(render().notes).toBeNull();
   });
 });
