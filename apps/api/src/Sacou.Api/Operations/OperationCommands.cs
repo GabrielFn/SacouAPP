@@ -1,3 +1,5 @@
+using Sacou.Api.Configuration;
+
 namespace Sacou.Api.Operations;
 
 /// <summary>
@@ -16,6 +18,13 @@ public interface IOperationCommand
 /// </summary>
 public static class OperationCommands
 {
+    /// <summary>The usage problem of a command run with no database URL.</summary>
+    internal const string MissingDatabaseUrl = "missing " + DatabaseUrl.EnvironmentVariable;
+
+    /// <summary>Whether the database URL reached the configuration: every command needs it, before any connection.</summary>
+    internal static bool HasDatabaseUrl(IConfiguration configuration) =>
+        !string.IsNullOrWhiteSpace(configuration[DatabaseConnectionSetup.ConnectionStringKey]);
+
     /// <summary>The command named, with the exact name and case, by the first argument; null starts the server.</summary>
     public static IOperationCommand? TryMatch(IReadOnlyList<string> args)
     {

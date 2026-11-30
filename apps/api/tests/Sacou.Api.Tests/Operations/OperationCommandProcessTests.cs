@@ -1,8 +1,7 @@
-using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
-using System.Runtime.InteropServices;
 using Sacou.Api.Operations;
+using Sacou.Tests.TestSupport;
 using Xunit;
 
 namespace Sacou.Api.Tests.Operations;
@@ -14,12 +13,10 @@ namespace Sacou.Api.Tests.Operations;
 /// </summary>
 public sealed class OperationCommandProcessTests
 {
-    private const string ApiAssembly = "Sacou.Api.dll";
     private const string UnreachableDatabase = "postgres://sacou:sacou@127.0.0.1:1/sacou?sslmode=disable";
 
     /// <summary>Another database on the same unreachable server: the source must never be the restored database (criterion 11).</summary>
     private const string UnreachableSource = "postgres://sacou_backup:sacou@127.0.0.1:1/sacou_current?sslmode=disable";
-    private static readonly TimeSpan ExitTimeout = TimeSpan.FromSeconds(60);
 
     [Theory]
     [InlineData("2020-01-01T00:00:00Z", ReapplyDeletionsCommand.DumpTooOld, @"^reapply-deletions: dump older than the mark retention \(\d+ days\)$")]
@@ -115,65 +112,21 @@ public sealed class OperationCommandProcessTests
         RunAsync(port, source, new Dictionary<string, string?>(StringComparer.Ordinal), arguments);
 
     /// <summary><paramref name="overrides"/> go last; a null value removes the variable.</summary>
-    private static async Task<(int Code, string Stdout, string Stderr)> RunAsync(
+    private static Task<(int Code, string Stdout, string Stderr)> RunAsync(
         int port, string source, IReadOnlyDictionary<string, string?> overrides, params string[] arguments)
     {
-        var start = new ProcessStartInfo(DotnetHost())
+        var environment = new Dictionary<string, string?>(StringComparer.Ordinal)
         {
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-            WorkingDirectory = AppContext.BaseDirectory,
+            ["ASPNETCORE_ENVIRONMENT"] = "Development",
+            ["ASPNETCORE_URLS"] = $"http://127.0.0.1:{port}",
+            ["SACOU_DATABASE_URL"] = UnreachableDatabase,
+            [ReapplyDeletionsCommand.SourceVariable] = source,
         };
-        start.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, ApiAssembly));
-        foreach (var argument in arguments)
-        {
-            start.ArgumentList.Add(argument);
-        }
-
-        foreach (var key in start.Environment.Keys.Where(key => key.StartsWith("SACOU_", StringComparison.OrdinalIgnoreCase)).ToList())
-        {
-            start.Environment.Remove(key);
-        }
-
-        start.Environment["ASPNETCORE_ENVIRONMENT"] = "Development";
-        start.Environment["ASPNETCORE_URLS"] = $"http://127.0.0.1:{port}";
-        start.Environment["SACOU_DATABASE_URL"] = UnreachableDatabase;
-        start.Environment[ReapplyDeletionsCommand.SourceVariable] = source;
         foreach (var (key, value) in overrides)
         {
-            if (value is null)
-            {
-                start.Environment.Remove(key);
-            }
-            else
-            {
-                start.Environment[key] = value;
-            }
+            environment[key] = value;
         }
 
-        using var process = Process.Start(start) ?? throw new InvalidOperationException("dotnet did not start.");
-        var stdout = process.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
-        var stderr = process.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
-        timeout.CancelAfter(ExitTimeout);
-        try
-        {
-            await process.WaitForExitAsync(timeout.Token);
-        }
-        catch (OperationCanceledException)
-        {
-            process.Kill(entireProcessTree: true);
-            throw new TimeoutException("The command did not exit on its own: the server started.");
-        }
-
-        return (process.ExitCode, await stdout, await stderr);
-    }
-
-    /// <summary>The <c>dotnet</c> host of the runtime this test runs on: its root is three levels above the shared runtime.</summary>
-    private static string DotnetHost()
-    {
-        var root = Path.GetFullPath(Path.Combine(RuntimeEnvironment.GetRuntimeDirectory(), "..", "..", ".."));
-        return Path.Combine(root, OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet");
+        return ApiProcess.RunAsync(arguments, environment, TestContext.Current.CancellationToken);
     }
 }

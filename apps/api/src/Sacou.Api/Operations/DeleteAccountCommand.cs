@@ -45,9 +45,9 @@ public sealed class DeleteAccountCommand(IReadOnlyList<string> arguments) : IOpe
             return await UsageAsync(output, problem).ConfigureAwait(false);
         }
 
-        if (string.IsNullOrWhiteSpace(configuration[DatabaseConnectionSetup.ConnectionStringKey]))
+        if (!OperationCommands.HasDatabaseUrl(configuration))
         {
-            return await UsageAsync(output, "missing " + DatabaseUrl.EnvironmentVariable).ConfigureAwait(false);
+            return await UsageAsync(output, OperationCommands.MissingDatabaseUrl).ConfigureAwait(false);
         }
 
         if (await CheckDatabaseAsync(services, cancellationToken).ConfigureAwait(false) is { } refusal)
