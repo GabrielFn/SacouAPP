@@ -105,6 +105,24 @@ Termo do app (pt-BR) e nome fixo no código (inglês). Fontes: `produto.md:279-3
 | Cartinha | `PlayerCard` | |
 | Faixa da cartinha | A definir (E1.3) | Bronze, Prata, Ouro, Elite |
 
+## Palavras da interface
+
+Um nome para cada coisa em todo texto do app e das páginas (E6.12, critério 57; perguntas 274, 277 e 281). Os nomes do código (`GroupInvite`, `guest`, `level`, `ratings`) não mudam. Os testes `apps/mobile/src/strings/one-name-per-thing.test.ts` percorrem os textos do app e reprovam os nomes da coluna "Nunca chamar de" que eles guardam.
+
+| Coisa | Nome na interface | Nunca chamar de | Onde aparece |
+| --- | --- | --- | --- |
+| Link `/c` e QR que põem a pessoa no **grupo** | **convite do grupo**; o verbo é "convidar" | "link da rodada", "lista" | 19d, tela do grupo, 19, página `/c` |
+| Link `/r` que põe a pessoa na **lista de uma rodada** | **link da rodada** | "convite" | 06, "Nova rodada", página `/r` |
+| Quem vai a uma rodada | **lista da rodada** (confirmados, espera); o admin **põe alguém na lista** | "membros"; "adicionar quem confirmou no WhatsApp" | 06, 26, 21, página `/r` |
+| Pessoa do grupo | **membro** | "jogador" como sinônimo de membro | tela do grupo, 19 |
+| Admin, Co-admin, Placar, Jogador | **papel** | "tipo" | 19, 19c |
+| Mensalista ou avulso | **tipo** | "papel" | 19, 19c, 19d, `/c` |
+| Pessoa do grupo ou da rodada sem conta no Sacou | **sem conta no app** ("alguém sem conta") | "convidado", "jogador sem conta" | 21, 21b, 19 (seção) |
+| Nível que o admin dá para o sorteio | **nota do sorteio**; o verbo da lista é "conferir" ("3 notas do sorteio para conferir."); "Confirmar" é só o botão de cada pessoa na 19b | "avaliação", "rating", "revisar", "definir" como nome da tela; nunca dizer que as partidas corrigem a nota (ADR 0047, D3 e D5) | 19, 19a, 19b, 19c, 21a, tela do grupo, 07 (na 07, "nota 3,7" e "média de nota" ficam: ali o contexto é o sorteio) |
+| Nível que o jogador sugere para si no perfil | **nível** (a "sugestão"); as cinco frases ("Tô aprendendo" a "Jogo federado") ficam numa fonte só, `skillLevels.names`, que o perfil e a 19a leem | "nota" | perfil, 19a ("sugeriu 4,0 no cadastro." e a frase do nível sob o número) |
+| Nome, Como jogamos, sair e excluir | **Ajustes do grupo** | "Configurações" (é da aba Eu) | tela do grupo |
+| Regras do jogo, dia, horário e local | **Como jogamos** | "Ajustes" | tela 18 (e a primeira linha de "Ajustes do grupo") |
+
 ## Planos
 
 | Termo no app | Nome no código | Nota |
