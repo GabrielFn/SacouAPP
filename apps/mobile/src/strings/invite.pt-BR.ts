@@ -38,17 +38,20 @@ export const inviteStrings = {
   regenerateConfirm: "Desativar e gerar outro",
   cancel: "Cancelar",
   activeLinks: {
-    title: "Links valendo",
-    created: (day: string, uses: number) =>
-      `Criado em ${day} · ${uses === 1 ? "1 entrada" : `${String(uses)} entradas`}`,
+    title: (count: number) => `Links valendo (${String(count)})`,
+    /** "Mensalista · criado em 12 nov · 3 entradas". */
+    row: (typeName: string, day: string, uses: number) =>
+      `${typeName} · criado em ${day} · ${uses === 1 ? "1 entrada" : `${String(uses)} entradas`}`,
     disable: "Desativar",
     confirmTitle: "Desativar este link?",
     confirmBody: "Quem tiver este link não entra mais por ele.",
     confirm: "Desativar",
     cancel: "Cancelar",
-    disableLabel: (day: string) => `Desativar o link criado em ${day}`,
+    disableLabel: (typeName: string, day: string) =>
+      `Desativar o link de ${typeName.toLowerCase()} criado em ${day}`,
   },
   validity: "O link vale até você desativar.",
+  roundHint: "Só para uma rodada? Mande o link da rodada, na tela da rodada.",
   loading: "Gerando o link do convite",
   loadError: "Não deu para gerar o link",
   retry: "Tentar de novo",

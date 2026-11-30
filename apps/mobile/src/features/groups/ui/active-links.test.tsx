@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 
 import type { Invite } from "../../../services/api/sacou-api";
 import { sizes } from "../../../theme/tokens.data";
-import { activeLinkRows } from "../model/active-links";
+import { activeLinkRows, disableStepOf } from "../model/active-links";
 import { ActiveLinks } from "./ActiveLinks";
 
 vi.mock("react-native", () => ({ View: "View", Pressable: "Pressable" }));
@@ -49,30 +49,41 @@ const base = {
   onCancel: vi.fn(),
 };
 
-const invite = (inviteId: string, createdAt: string, useCount = 0): Invite => ({
+const invite = (
+  inviteId: string,
+  createdAt: string,
+  useCount = 0,
+  memberType: Invite["memberType"] = "dropIn",
+): Invite => ({
   inviteId,
   createdAt,
   createdBy: "a",
   expiresAt: null,
   useCount,
-  memberType: "dropIn",
+  memberType,
 });
 
 const OLD = invite("old", "2026-11-10T15:00:00Z", 3);
-const NEW = invite("new", "2026-11-12T15:00:00Z", 1);
+const NEW = invite("new", "2026-11-12T15:00:00Z", 1, "regular");
 const SHOWN = invite("shown", "2026-11-20T15:00:00Z");
 
 describe("the rows of 'Links valendo'", () => {
-  test("the newest first, without the link shown above", () => {
-    const rows = activeLinkRows([OLD, SHOWN, NEW], "shown");
-    expect(rows.map((row) => row.inviteId)).toEqual(["new", "old"]);
-    expect(rows[0]?.text).toBe("Criado em 12 nov · 1 entrada");
-    expect(rows[1]?.text).toBe("Criado em 10 nov · 3 entradas");
-    expect(rows[0]?.disableLabel).toBe("Desativar o link criado em 12 nov");
+  test("every valid link, the shown one too, the newest first, each with its type", () => {
+    const rows = activeLinkRows([OLD, SHOWN, NEW]);
+    expect(rows.map((row) => row.inviteId)).toEqual(["shown", "new", "old"]);
+    expect(rows[1]?.text).toBe("Mensalista · criado em 12 nov · 1 entrada");
+    expect(rows[2]?.text).toBe("Avulso · criado em 10 nov · 3 entradas");
+    expect(rows[1]?.disableLabel).toBe("Desativar o link de mensalista criado em 12 nov");
   });
 
-  test("no other link: no rows", () => {
-    expect(activeLinkRows([SHOWN], "shown")).toEqual([]);
+  test("no link: no rows", () => {
+    expect(activeLinkRows([])).toEqual([]);
+  });
+
+  test("turning off the shown link swaps it for a new one; any other is only turned off", () => {
+    expect(disableStepOf("shown", "shown")).toBe("regenerateShown");
+    expect(disableStepOf("old", "shown")).toBe("revoke");
+    expect(disableStepOf("old", null)).toBe("revoke");
   });
 });
 
@@ -80,22 +91,20 @@ describe("ActiveLinks", () => {
   test("shows the title and one 'Desativar' per link; touching it turns that link off", () => {
     const onDisable = vi.fn();
     const nodes = elementsIn(
-      ActiveLinks({ ...base, rows: activeLinkRows([OLD, NEW], null), onAsk: onDisable }),
+      ActiveLinks({ ...base, rows: activeLinkRows([OLD, NEW]), onAsk: onDisable }),
     );
-    expect(nodes.some((node) => node.props.children === "Links valendo")).toBe(true);
+    expect(nodes.some((node) => node.props.children === "Links valendo (2)")).toBe(true);
     const buttons = nodes.filter((node) => node.type === "Pressable");
     expect(buttons.map((button) => button.props.accessibilityLabel)).toEqual([
-      "Desativar o link criado em 12 nov",
-      "Desativar o link criado em 10 nov",
+      "Desativar o link de mensalista criado em 12 nov",
+      "Desativar o link de avulso criado em 10 nov",
     ]);
     buttons[1]?.props.onPress?.();
     expect(onDisable).toHaveBeenCalledWith("old");
   });
 
   test("while one is being turned off, the buttons are disabled", () => {
-    const nodes = elementsIn(
-      ActiveLinks({ ...base, rows: activeLinkRows([OLD], null), disabled: true }),
-    );
+    const nodes = elementsIn(ActiveLinks({ ...base, rows: activeLinkRows([OLD]), disabled: true }));
     expect(nodes.find((node) => node.type === "Pressable")?.props.disabled).toBe(true);
   });
 
@@ -103,7 +112,7 @@ describe("ActiveLinks", () => {
     const onAsk = vi.fn();
     const onConfirm = vi.fn();
     const nodes = elementsIn(
-      ActiveLinks({ ...base, rows: activeLinkRows([OLD], null), onAsk, onConfirm }),
+      ActiveLinks({ ...base, rows: activeLinkRows([OLD]), onAsk, onConfirm }),
     );
     nodes.find((node) => node.type === "Pressable")?.props.onPress?.();
     expect(onAsk).toHaveBeenCalledWith("old");
@@ -116,7 +125,7 @@ describe("ActiveLinks", () => {
     const nodes = elementsIn(
       ActiveLinks({
         ...base,
-        rows: activeLinkRows([OLD], null),
+        rows: activeLinkRows([OLD]),
         confirmingInviteId: "old",
         onConfirm,
         onCancel,
@@ -136,14 +145,14 @@ describe("ActiveLinks", () => {
   });
 
   test("without a question the confirmation is closed", () => {
-    const nodes = elementsIn(ActiveLinks({ ...base, rows: activeLinkRows([OLD], null) }));
+    const nodes = elementsIn(ActiveLinks({ ...base, rows: activeLinkRows([OLD]) }));
     const sheet = nodes.find((node) => node.type === "ConfirmSheet");
     expect((sheet?.props as unknown as { visible: boolean }).visible).toBe(false);
   });
 
   test("a failed turn-off shows the error", () => {
     const nodes = elementsIn(
-      ActiveLinks({ ...base, rows: activeLinkRows([OLD], null), errorText: "Sem conexão" }),
+      ActiveLinks({ ...base, rows: activeLinkRows([OLD]), errorText: "Sem conexão" }),
     );
     const strip = nodes.find((node) => node.type === "ErrorStrip");
     expect((strip?.props as unknown as { text: string }).text).toBe("Sem conexão");
