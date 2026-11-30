@@ -1,7 +1,8 @@
+import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
 import { useTheme } from "../theme/theme-context";
-import { BalanceIcon, CheckIcon, ChevronRightIcon } from "./Icons";
+import { CheckIcon, ChevronRightIcon } from "./Icons";
 import { Text } from "./Text";
 
 // The strips that tell something without alarm (E6.12, criterion 64): a neutral ground of the theme, never
@@ -32,10 +33,12 @@ export interface InfoStripProps {
   /** What the screen reader says of the whole strip, the text and the verb. */
   readonly accessibilityLabel: string;
   readonly onPress: () => void;
+  /** The icon at the left, given by who uses the strip (the balance of the notes). */
+  readonly children: ReactNode;
 }
 
 /** "⚖ 3 notas do sorteio para conferir.  Conferir": the whole strip is one touch target. */
-export function InfoStrip({ text, action, accessibilityLabel, onPress }: InfoStripProps) {
+export function InfoStrip({ text, action, accessibilityLabel, onPress, children }: InfoStripProps) {
   const { colors } = useTheme();
   return (
     <Pressable
@@ -44,7 +47,7 @@ export function InfoStrip({ text, action, accessibilityLabel, onPress }: InfoStr
       onPress={onPress}
       style={useStripStyle()}
     >
-      <BalanceIcon />
+      {children}
       <Text variant="bodyStrong" style={{ flex: 1 }}>
         {text}
       </Text>

@@ -33,6 +33,39 @@ function ListCard({ children }: ListCardProps) {
   );
 }
 
+export interface SectionHeadProps {
+  /** `null` in the state "Só você" (sketch 15a). */
+  readonly title: string | null;
+  /** The head of the level column, on top of the first section even when it has no title (criterion 66). */
+  readonly column: boolean;
+}
+
+/** The title of a section and, on the first one, "Nota do sorteio" at the right; nothing if neither. */
+export function SectionHead({ title, column }: SectionHeadProps) {
+  const { tokens } = useTheme();
+  if (title === null && !column) return null;
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.spacing.s10 }}>
+      {title === null ? (
+        <View style={{ flex: 1 }} />
+      ) : (
+        <Text
+          variant="muted"
+          accessibilityRole="header"
+          style={{
+            flex: 1,
+            fontFamily: fontFamilies.body700,
+            fontSize: tokens.fontSizes.small,
+          }}
+        >
+          {title}
+        </Text>
+      )}
+      {column ? <LevelColumnHeader /> : null}
+    </View>
+  );
+}
+
 export interface MembersSectionsListProps {
   readonly sections: readonly MembersSection[];
   /** Everybody in the group: the row of who looks decides if the others have a sheet. */
@@ -64,22 +97,7 @@ export function MembersSectionsList({
     <View style={{ gap: tokens.spacing.l }}>
       {sections.map((section, index) => (
         <View key={section.key} style={{ gap: tokens.spacing.s10 }}>
-          {section.title === null ? null : (
-            <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.spacing.s10 }}>
-              <Text
-                variant="muted"
-                accessibilityRole="header"
-                style={{
-                  flex: 1,
-                  fontFamily: fontFamilies.body700,
-                  fontSize: tokens.fontSizes.small,
-                }}
-              >
-                {section.title}
-              </Text>
-              {index === 0 && levelOf !== null ? <LevelColumnHeader /> : null}
-            </View>
-          )}
+          <SectionHead title={section.title} column={index === 0 && levelOf !== null} />
           {section.members.length === 0 ? (
             <Text variant="muted">{section.emptyHint}</Text>
           ) : (

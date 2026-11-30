@@ -54,3 +54,4 @@ Perguntas 277, 278 e 279. A nota do admin se chama **nota do sorteio** em todas 
 - **Sorteio desligado.** A 19 esconde a faixa, a linha de privacidade e a coluna; a 19c mantém a nota com "Usada quando o sorteio estiver ligado.".
 - **Placar e Jogador** nunca pedem a lista de notas: as queries da tela do grupo, da 07 e da 19b ficam desligadas para eles.
 - A 19a mostra a frase do nível sob o número (`levelDescription`), com as frases do perfil numa fonte só (`skillLevels.names`).
+- **Título da 19a.** "Nota do sorteio de {apelido}", e não "da {apelido}" como no plano: o "da" erra para nomes masculinos. É o mesmo título da 21a.

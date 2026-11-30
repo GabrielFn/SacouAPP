@@ -1,8 +1,28 @@
 import { strings } from "../../../strings/pt-BR";
 import { dateSubtitle } from "../../rounds/model/round-dates";
-import type { RatingReviewModel } from "../hooks/use-rating-review";
 
 const texts = strings.ratings.review;
+
+interface Read {
+  readonly data: unknown;
+  readonly error: Error | null;
+}
+
+/** The reads of 19b the gate and the header look at; the hook's model satisfies it. */
+export interface ReviewReads {
+  readonly group: {
+    readonly data: { readonly name: string } | undefined;
+    readonly error: Error | null;
+  };
+  readonly members: Read;
+  readonly levels: Read;
+  /** The round of the draw; `null` for the whole group. */
+  readonly round: {
+    readonly data: { readonly localDate: string } | undefined;
+    readonly error: Error | null;
+  } | null;
+  readonly allowed: boolean;
+}
 
 /** What the screen can show yet: nothing for Placar and Jogador, a wait, or the cards. */
 export type ReviewGate =
@@ -14,7 +34,7 @@ export type ReviewGate =
  * Opened from the draw, the round is one more read: until its list arrives nothing is listed, and if it
  * fails the error shows, never the pending of the whole group (criterion 68).
  */
-export function reviewGate(model: RatingReviewModel): ReviewGate {
+export function reviewGate(model: ReviewReads): ReviewGate {
   if (model.group.data !== undefined && !model.allowed) return { kind: "forbidden" };
   const reads = readsOf(model);
   const loaded = reads.every((read) => read.data !== undefined);
@@ -22,18 +42,13 @@ export function reviewGate(model: RatingReviewModel): ReviewGate {
   return loaded ? { kind: "ready" } : { kind: "waiting", failure };
 }
 
-interface Read {
-  readonly data: unknown;
-  readonly error: Error | null;
-}
-
 /** Every read the cards need: the group, its members, the levels and, from the draw, the round. */
-function readsOf({ group, members, levels, round }: RatingReviewModel): readonly Read[] {
+function readsOf({ group, members, levels, round }: ReviewReads): readonly Read[] {
   return round === null ? [group, members, levels] : [group, members, levels, round];
 }
 
-/** "Racha de terça · membros", or "Racha de terça · rodada de ter 3/12" when opened from the draw. */
-export function reviewHeader(model: RatingReviewModel): string {
+/** "Racha de terça · membros", or "Racha de terça · rodada de qui 3/12" when opened from the draw. */
+export function reviewHeader(model: ReviewReads): string {
   const name = model.group.data?.name ?? "";
   const localDate = model.round?.data?.localDate;
   return localDate === undefined

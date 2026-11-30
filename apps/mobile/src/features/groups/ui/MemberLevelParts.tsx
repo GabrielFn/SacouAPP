@@ -4,7 +4,7 @@ import { wallClockNow } from "../../../services/api/wall-clock";
 import { strings } from "../../../strings/pt-BR";
 import { useTheme } from "../../../theme/theme-context";
 import { fontFamilies } from "../../../theme/tokens.data";
-import { LockIcon } from "../../../ui/Icons";
+import { BalanceIcon, LockIcon } from "../../../ui/Icons";
 import { LevelSheet } from "../../../ui/LevelSheet";
 import { InfoStrip } from "../../../ui/NoticeStrip";
 import { Text } from "../../../ui/Text";
@@ -29,7 +29,9 @@ export function PendingNotesStrip({ count, onReview }: PendingNotesStripProps) {
       action={ratingTexts.pending.review}
       accessibilityLabel={ratingTexts.pendingLabel(count)}
       onPress={onReview}
-    />
+    >
+      <BalanceIcon />
+    </InfoStrip>
   );
 }
 

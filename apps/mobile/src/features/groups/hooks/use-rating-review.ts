@@ -2,15 +2,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useReducer } from "react";
 
 import { errorTextOf } from "../../../services/api/api-error-text";
-import type { Member, MemberLevel, MemberLevelItem, Round } from "../../../services/api/sacou-api";
+import type { MemberLevelItem } from "../../../services/api/sacou-api";
 import { strings } from "../../../strings/pt-BR";
 import { useServices } from "../../../services/services-context";
-import { confirmedOf } from "../../draw/model/draw-request";
 import { roundQuery } from "../../rounds/queries/round-queries";
 import { canManageLevels } from "../model/member-actions";
-import { reviewCards, reviewItem, type ReviewCard } from "../model/member-levels";
-import { sortMembers } from "../model/members.selectors";
-import { pendingInRound } from "../model/notes-entry";
+import { reviewItem, type ReviewCard } from "../model/member-levels";
+import { cardsOf, confirmAllItems } from "../model/review-cards";
 import {
   draftOf,
   initialRatingReviewState,
@@ -44,34 +42,6 @@ export interface RatingReviewModel {
   readonly confirmAll: () => void;
   /** "Tentar de novo" of a read that failed. */
   readonly retry: () => void;
-}
-
-/** What each card sends now: its draft, else the suggestion, else `null` ("Não sei"). */
-export function confirmAllItems(
-  cards: readonly ReviewCard[],
-  state: RatingReviewState,
-): readonly MemberLevelItem[] {
-  return cards.map((card) =>
-    reviewItem(card.member.memberId, draftOf(state, card.member.memberId), card.suggestion),
-  );
-}
-
-/**
- * The cards of 19b. Opened from the draw, only the pending ones among the confirmed of that round, the same
- * list the draw request sends (`confirmedOf`); until the round arrives, none, never the whole group.
- */
-export function cardsOf(
-  members: readonly Member[] | undefined,
-  levels: readonly MemberLevel[] | undefined,
-  round: Pick<Round, "going"> | undefined | null,
-): readonly ReviewCard[] {
-  if (members === undefined || levels === undefined || round === undefined) return [];
-  const cards = reviewCards(sortMembers(members), levels);
-  if (round === null) return cards;
-  const inRound = new Set(
-    pendingInRound(members, levels, confirmedOf(round)).map((member) => member.memberId),
-  );
-  return cards.filter((card) => inRound.has(card.member.memberId));
 }
 
 /** The round of the draw, asked only when 19b was opened with one and by who can rate. */

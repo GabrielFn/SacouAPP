@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import type { MemberLevel } from "../../../services/api/sacou-api";
 import { SKILL_LEVEL } from "../../../ui/skill-level";
-import { confirmAllItems } from "../hooks/use-rating-review";
+import { confirmAllItems } from "./review-cards";
 import { levelLookupOf, levelSheetOf } from "../hooks/use-members-screen";
 import {
   inBatches,

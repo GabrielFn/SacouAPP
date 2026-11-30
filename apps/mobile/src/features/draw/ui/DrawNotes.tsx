@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 
 import { strings } from "../../../strings/pt-BR";
+import { BalanceIcon } from "../../../ui/Icons";
 import { DoneStrip, InfoStrip } from "../../../ui/NoticeStrip";
 import { groupRatingsHref } from "../../groups/navigation";
 import type { DrawNotesStrip } from "../model/draw-notes";
@@ -29,6 +30,8 @@ export function DrawNotes({ groupId, roundId, strip }: DrawNotesProps) {
       onPress={() => {
         router.push(groupRatingsHref(groupId, roundId));
       }}
-    />
+    >
+      <BalanceIcon />
+    </InfoStrip>
   );
 }

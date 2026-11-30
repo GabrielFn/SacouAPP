@@ -1,25 +1,21 @@
 import { describe, expect, test } from "vitest";
 
-import type { RatingReviewModel } from "../hooks/use-rating-review";
-import { reviewGate, reviewHeader } from "./review-gate";
+import { reviewGate, reviewHeader, type ReviewReads } from "./review-gate";
 
-interface Read {
-  readonly data: unknown;
-  readonly error: Error | null;
-}
+type RoundRead = NonNullable<ReviewReads["round"]>;
 
-const ok = (data: unknown): Read => ({ data, error: null });
-const loading: Read = { data: undefined, error: null };
-const failed: Read = { data: undefined, error: new Error("round") };
+const loading: RoundRead = { data: undefined, error: null };
+const failed: RoundRead = { data: undefined, error: new Error("round") };
+const loaded = (localDate: string): RoundRead => ({ data: { localDate }, error: null });
 
-function modelWith(round: Read | null): RatingReviewModel {
+function modelWith(round: RoundRead | null): ReviewReads {
   return {
-    group: ok({ name: "Racha de terça", role: "admin" }),
-    members: ok([]),
-    levels: ok([]),
+    group: { data: { name: "Racha de terça" }, error: null },
+    members: { data: [], error: null },
+    levels: { data: [], error: null },
     round,
     allowed: true,
-  } as unknown as RatingReviewModel;
+  };
 }
 
 describe("19b opened from the draw waits for the list of the round (criterion 68)", () => {
@@ -35,8 +31,8 @@ describe("19b opened from the draw waits for the list of the round (criterion 68
     expect(reviewGate(modelWith(failed))).toEqual({ kind: "waiting", failure: failed.error });
   });
 
-  test("the header names the round: Racha de terça · rodada de ter 3/12", () => {
-    expect(reviewHeader(modelWith(ok({ localDate: "2026-12-03" })))).toBe(
+  test("the header names the round: Racha de terça · rodada de qui 3/12", () => {
+    expect(reviewHeader(modelWith(loaded("2026-12-03")))).toBe(
       "Racha de terça · rodada de qui 3/12",
     );
     expect(reviewHeader(modelWith(null))).toBe("Racha de terça · membros");

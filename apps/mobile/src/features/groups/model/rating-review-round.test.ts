@@ -2,9 +2,9 @@ import { describe, expect, test } from "vitest";
 
 import type { MemberLevel } from "../../../services/api/sacou-api";
 import { g1Members, g1Round } from "../../draw/model/draw.test.fixture";
-import { cardsOf, confirmAllItems } from "../hooks/use-rating-review";
 import { groupRatingsHref } from "../navigation";
 import { initialRatingReviewState } from "./rating-review.reducer";
+import { cardsOf, confirmAllItems } from "./review-cards";
 
 const members = g1Members();
 const pendingIds = ["ana", "joao", "davi", "sofia"];
