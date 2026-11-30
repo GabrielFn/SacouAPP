@@ -15,9 +15,16 @@ public interface IGroupMembership
 
     /// <summary>
     /// Every member id the person has or had, in any group and any status (active, left, removed), oldest first:
-    /// the personal data export reads the attendances of all of them (E3.16, ADR 0056, D6).
+    /// the personal data export reads the attendances of all of them (E3.16, ADR 0056, D6). Deleted groups included
+    /// (E6.10, door 3): the export and the account erasure keep reaching what the person has there.
     /// </summary>
     Task<IReadOnlyList<Guid>> ListMemberIdsOfUserAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The same member ids, but only in groups that were not deleted (E6.10): what the person still sees, such as the
+    /// list of notifications and its unread count.
+    /// </summary>
+    Task<IReadOnlyList<Guid>> ListMemberIdsInLiveGroupsOfUserAsync(Guid userId, CancellationToken cancellationToken);
 
     /// <summary>
     /// The ids among <paramref name="memberIds"/> that are members of the group, in any status (active, left,

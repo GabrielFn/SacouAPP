@@ -15,7 +15,7 @@ public sealed class RoundLinkReaderTests
     {
         var store = new CountingStore();
 
-        var found = await new RoundLinkReader(store).FindAsync(code, TestContext.Current.CancellationToken);
+        var found = await new RoundLinkReader(store, GroupDirectoryStub.Live()).FindAsync(code, TestContext.Current.CancellationToken);
 
         Assert.Equal(RoundErrors.RoundLinkInvalid, found.Error);
         Assert.Equal(0, store.Lookups);
@@ -26,10 +26,36 @@ public sealed class RoundLinkReaderTests
     {
         var store = new CountingStore();
 
-        var found = await new RoundLinkReader(store).FindAsync("AAAAAAAAAAAAAAAAAAAAAA", TestContext.Current.CancellationToken);
+        var found = await new RoundLinkReader(store, GroupDirectoryStub.Live()).FindAsync("AAAAAAAAAAAAAAAAAAAAAA", TestContext.Current.CancellationToken);
 
         Assert.Equal(RoundErrors.RoundLinkInvalid, found.Error);
         Assert.Equal(1, store.Lookups);
+    }
+
+    /// <summary>E6.10, criterion 20: the round of a deleted group gets the refusal of a code that found nothing.</summary>
+    [Fact]
+    public async Task RoundOfAGroupTheGroupsNoLongerKnows_IsTheSameRefusal()
+    {
+        var groups = GroupDirectoryStub.Missing();
+
+        var found = await new RoundLinkReader(new FoundStore(), groups).FindAsync("AAAAAAAAAAAAAAAAAAAAAA", TestContext.Current.CancellationToken);
+
+        Assert.Equal(RoundErrors.RoundLinkInvalid, found.Error);
+        Assert.Equal(1, groups.Lookups);
+    }
+
+    [Fact]
+    public async Task RoundOfALiveGroup_IsFound()
+    {
+        var found = await new RoundLinkReader(new FoundStore(), GroupDirectoryStub.Live()).FindAsync("AAAAAAAAAAAAAAAAAAAAAA", TestContext.Current.CancellationToken);
+
+        Assert.True(found.IsSuccess);
+    }
+
+    private sealed class FoundStore : UnsupportedRoundStore
+    {
+        public override Task<Round?> FindByLinkCodeAsync(RoundLinkCode code, CancellationToken cancellationToken) =>
+            Task.FromResult<Round?>(RoundFixture.NewRound());
     }
 
     private sealed class CountingStore : UnsupportedRoundStore

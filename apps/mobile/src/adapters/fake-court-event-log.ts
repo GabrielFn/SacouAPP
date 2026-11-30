@@ -242,5 +242,14 @@ export function createFakeCourtEventLog(ids: IdGenerator): FakeCourtEventLog {
       sessions.value = Object.fromEntries(kept);
       return Promise.resolve(ok(forgotten));
     },
+    forgetSessionsOfGroup(groupId) {
+      if (groupId === "") return Promise.resolve(ok(0));
+      const kept = Object.entries(sessions.value).filter(
+        ([, session]) => session.origin?.groupId !== groupId,
+      );
+      const forgotten = Object.keys(sessions.value).length - kept.length;
+      sessions.value = Object.fromEntries(kept);
+      return Promise.resolve(ok(forgotten));
+    },
   };
 }

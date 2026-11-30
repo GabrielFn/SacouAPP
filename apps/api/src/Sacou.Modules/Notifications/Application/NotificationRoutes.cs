@@ -18,7 +18,10 @@ internal static class NotificationRoutes
     public const string ReadAll = "/v1/me/notifications/read-all";
 }
 
-/// <summary>The caller, and every member id they have or had: a notification is always read through them (ADR 0069, D7).</summary>
+/// <summary>
+/// The caller, and every member id they have or had in a group that was not deleted: a notification is always read through
+/// them (ADR 0069, D7), so one of a deleted group is neither listed nor counted (E6.10).
+/// </summary>
 internal sealed record Recipient(Guid UserId, IReadOnlyList<Guid> Members);
 
 internal sealed class Recipients(ICurrentUser currentUser, IGroupMembership membership)
@@ -38,7 +41,7 @@ internal sealed class Recipients(ICurrentUser currentUser, IGroupMembership memb
             return Result.Failure<Recipient>(user.Error);
         }
 
-        var members = await membership.ListMemberIdsOfUserAsync(user.Value, cancellationToken).ConfigureAwait(false);
+        var members = await membership.ListMemberIdsInLiveGroupsOfUserAsync(user.Value, cancellationToken).ConfigureAwait(false);
         return Result.Success(new Recipient(user.Value, members));
     }
 }

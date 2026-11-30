@@ -79,3 +79,11 @@ export const COUNT_SESSIONS_OF_OWNER =
 export const DELETE_REFUSED_OF_OWNER = `DELETE FROM court_refused_events WHERE court_session_id IN (${SESSIONS_OF_OWNER})`;
 export const DELETE_EVENTS_OF_OWNER = `DELETE FROM court_events WHERE court_session_id IN (${SESSIONS_OF_OWNER})`;
 export const DELETE_SESSIONS_OF_OWNER = "DELETE FROM court_sessions WHERE owner_key = ?";
+
+// The deletion of a group on this phone (E6.10): its sessions leave the device, the children before the parent.
+const SESSIONS_OF_GROUP = "SELECT court_session_id FROM court_sessions WHERE group_id = ?";
+export const COUNT_SESSIONS_OF_GROUP =
+  "SELECT COUNT(*) AS value FROM court_sessions WHERE group_id = ?";
+export const DELETE_REFUSED_OF_GROUP = `DELETE FROM court_refused_events WHERE court_session_id IN (${SESSIONS_OF_GROUP})`;
+export const DELETE_EVENTS_OF_GROUP = `DELETE FROM court_events WHERE court_session_id IN (${SESSIONS_OF_GROUP})`;
+export const DELETE_SESSIONS_OF_GROUP = "DELETE FROM court_sessions WHERE group_id = ?";

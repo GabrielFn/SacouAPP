@@ -72,7 +72,7 @@ public sealed class RoundLinkAccessTests
         var round = NewRound().WithLinkCode(RoundLinkCode.TryParse(Code)!);
         var membership = new Membership(isMember: null);
         var handler = new AnswerByRoundLinkHandler(
-            new Caller(), new RoundLinkReader(new OneRound(round)), membership, new Joining(),
+            new Caller(), new RoundLinkReader(new OneRound(round), GroupDirectoryStub.Live()), membership, new Joining(),
             null!, new FixedTime(round.Slot.StartsAt.AddDays(-1)), NullLogger<AnswerByRoundLinkHandler>.Instance);
 
         var attempt = await handler.HandleAsync(Code, AttendanceResponse.Going, TestContext.Current.CancellationToken);
@@ -92,7 +92,7 @@ public sealed class RoundLinkAccessTests
         new(Options.Create(new RoundPageOptions { PublicBaseUrl = origin }), new Membership(null));
 
     private static Task<Result<ResolvedRoundLinkResponse>> Resolve(Round round, DateTimeOffset now, string code, bool member) =>
-        new ResolveRoundLinkHandler(new Caller(), new RoundLinkReader(new OneRound(round)), new Membership(member), new FixedTime(now))
+        new ResolveRoundLinkHandler(new Caller(), new RoundLinkReader(new OneRound(round), GroupDirectoryStub.Live()), new Membership(member), new FixedTime(now))
             .HandleAsync(code, TestContext.Current.CancellationToken);
 
     private sealed class FixedTime(DateTimeOffset now) : TimeProvider
@@ -122,6 +122,8 @@ public sealed class RoundLinkAccessTests
         public Task<IReadOnlyList<GroupMembership>> ListActiveAsync(Guid groupId, CancellationToken cancellationToken) => throw new NotSupportedException();
 
         public Task<IReadOnlyList<Guid>> ListMemberIdsOfUserAsync(Guid userId, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<IReadOnlyList<Guid>> ListMemberIdsInLiveGroupsOfUserAsync(Guid userId, CancellationToken cancellationToken) => throw new NotSupportedException();
 
         public Task<IReadOnlySet<Guid>> FindMembersOfGroupAsync(Guid groupId, IReadOnlyCollection<Guid> memberIds, CancellationToken cancellationToken) =>
             throw new NotSupportedException();

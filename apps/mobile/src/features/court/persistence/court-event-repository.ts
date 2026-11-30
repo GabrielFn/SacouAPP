@@ -18,7 +18,7 @@ import {
   moveCursor,
   readSyncColumns,
 } from "./court-sync-statements";
-import { forgetSessionsOf } from "./forget-statements";
+import { forgetSessionsOf, forgetSessionsOfGroup } from "./forget-statements";
 import { FIRST_BATCH } from "./migrations.data";
 import {
   loadRefused,
@@ -54,6 +54,7 @@ import {
 const VALUE_COLUMN = "value";
 /** An empty account key matches no session on purpose: nothing runs (E6.8). */
 const NO_OWNER_KEY = "";
+const NO_GROUP_ID = "";
 const NONE_FORGOTTEN = 0;
 
 /** Carries an `Err` out of a transaction so it rolls back; it never leaves this file. */
@@ -284,5 +285,9 @@ export function createCourtEventRepository(database: SqlDatabase, ids: IdGenerat
       ownerKey === NO_OWNER_KEY
         ? Promise.resolve(ok(NONE_FORGOTTEN))
         : guarded(() => atomically(database, (tx) => forgetSessionsOf(tx, ownerKey))),
+    forgetSessionsOfGroup: (groupId) =>
+      groupId === NO_GROUP_ID
+        ? Promise.resolve(ok(NONE_FORGOTTEN))
+        : guarded(() => atomically(database, (tx) => forgetSessionsOfGroup(tx, groupId))),
   };
 }

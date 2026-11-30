@@ -172,4 +172,10 @@ export interface CourtEventLog {
    * left; an empty key touches nothing and answers 0.
    */
   forgetSessionsOf(ownerKey: string): Promise<CourtLogResult<number>>;
+  /**
+   * The deletion of a group on this phone (E6.10): in one transaction, every session whose origin is the group
+   * leaves with its events and its refused ones, of any account, open or closed, sent or not. The sessions of other
+   * groups, the samples and the device ID stay. Answers how many sessions left; an empty ID touches nothing.
+   */
+  forgetSessionsOfGroup(groupId: string): Promise<CourtLogResult<number>>;
 }

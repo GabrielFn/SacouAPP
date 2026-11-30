@@ -25,6 +25,12 @@ internal sealed class StoreGroupMembership(IGroupStore store) : IGroupMembership
         return [.. memberships.Select(membership => membership.Member.Id.Value)];
     }
 
+    public async Task<IReadOnlyList<Guid>> ListMemberIdsInLiveGroupsOfUserAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var memberships = await store.ListMembershipsOfUserAsync(new UserId(userId), cancellationToken).ConfigureAwait(false);
+        return [.. memberships.Where(membership => !membership.GroupDeleted).Select(membership => membership.Member.Id.Value)];
+    }
+
     public Task<IReadOnlySet<Guid>> FindMembersOfGroupAsync(
         Guid groupId, IReadOnlyCollection<Guid> memberIds, CancellationToken cancellationToken) =>
         store.FindMembersOfGroupAsync(new GroupId(groupId), memberIds, cancellationToken);

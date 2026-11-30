@@ -10,7 +10,7 @@ using Sacou.Shared.Results;
 
 namespace Sacou.Modules.Groups.Infrastructure;
 
-/// <summary>Reads with <c>AsNoTracking</c> and never lock; the one write path locks the settings row (ADR 0041, D5).</summary>
+/// <summary>Reads with <c>AsNoTracking</c> and never lock; the one write path locks the group row, then the settings row (ADR 0041, D5; E6.10).</summary>
 internal sealed class PostgresGroupSettingsStore(GroupsDbContext database, TimeProvider time) : IGroupSettingsStore
 {
     public async Task<StoredSettings?> FindAsync(GroupId group, CancellationToken cancellationToken)
@@ -64,8 +64,17 @@ internal sealed class PostgresGroupSettingsStore(GroupsDbContext database, TimeP
         }
     }
 
+    /// <summary>
+    /// The group row first, as every write of the group (ADR 0040, D7 and D8): a write that waited for a deletion finds no
+    /// live group and writes nothing (E6.10, door 2). Then the settings row, which orders the settings writes (ADR 0041, D5).
+    /// </summary>
     private async Task<Result<SettingsState>> LockAndLoadAsync(GroupId group, MemberId actor, CancellationToken cancellationToken)
     {
+        if (!await GroupRowLock.TryLockAsync(database, group, cancellationToken).ConfigureAwait(false))
+        {
+            return Result.Failure<SettingsState>(GroupErrors.GroupNotFound);
+        }
+
         await EnsureRowAsync(group, actor, cancellationToken).ConfigureAwait(false);
         var locked = await database.Database
             .SqlQuery<Guid>($"SELECT group_id AS \"Value\" FROM groups.group_settings WHERE group_id = {group.Value} FOR UPDATE")

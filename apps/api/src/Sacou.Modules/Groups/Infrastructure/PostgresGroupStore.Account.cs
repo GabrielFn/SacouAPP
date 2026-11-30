@@ -13,14 +13,23 @@ internal sealed partial class PostgresGroupStore
     /// <summary>Passes of the erasure before giving up on a person who keeps joining groups; each pass is one transaction.</summary>
     private const int MaxErasureAttempts = 3;
 
+    /// <summary>Ignores the filter of deleted groups on purpose (E6.10, door 3): the person's own data keeps every membership.</summary>
     public async Task<IReadOnlyList<AccountMembership>> ListMembershipsOfUserAsync(UserId user, CancellationToken cancellationToken)
     {
-        var rows = await WithGroupNamesAsync(
-            database.Members.AsNoTracking().Where(member => member.UserId == user.Value), cancellationToken).ConfigureAwait(false);
-        return [.. rows.Select(row => new AccountMembership(row.GroupId, row.Name, row.Member))];
+        var rows = await database.Members.AsNoTracking().IgnoreQueryFilters()
+            .Where(member => member.UserId == user.Value)
+            .Join(
+                database.Groups.AsNoTracking().IgnoreQueryFilters(),
+                member => member.GroupId,
+                group => group.Id,
+                (member, group) => new { member, group.Name, Deleted = group.DeletedAt != null })
+            .OrderBy(pair => pair.member.JoinedAt).ThenBy(pair => pair.member.Id)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        return [.. rows.Select(pair => new AccountMembership(
+            new GroupId(pair.member.GroupId), RowMapping.ToName(pair.Name), RowMapping.ToMember(pair.member), pair.Deleted))];
     }
 
-    /// <summary>The members with the name of their group, in the order they joined: the person's groups, active or all.</summary>
+    /// <summary>The members with the name of their group, in the order they joined: the person's live groups.</summary>
     private async Task<IReadOnlyList<(GroupId GroupId, GroupName Name, GroupMember Member)>> WithGroupNamesAsync(
         IQueryable<MemberRow> members, CancellationToken cancellationToken)
     {

@@ -13,8 +13,15 @@ internal sealed record MemberGroup(GroupId GroupId, GroupName Name, GroupMember 
 /// <summary>An active member and, for a guest without an account, the name and position the admin typed (ADR 0053, D10).</summary>
 internal sealed record RosterEntry(GroupMember Member, GuestProfile? Guest);
 
-/// <summary>One membership of the person, in any status, with the group's current name (E3.16: the personal data export).</summary>
-internal sealed record AccountMembership(GroupId GroupId, GroupName GroupName, GroupMember Member);
+/// <summary>
+/// One membership of the person, in any status, with the group's current name (E3.16: the personal data export), in a
+/// deleted group too (E6.10, door 3): <see cref="GroupDeleted"/> says so, and then the group is gone for the person.
+/// </summary>
+internal sealed record AccountMembership(GroupId GroupId, GroupName GroupName, GroupMember Member, bool GroupDeleted)
+{
+    /// <summary>Whether the person still sees the group: an active member of a group that was not deleted.</summary>
+    public bool SeesGroup => Member.IsActive && !GroupDeleted;
+}
 
 /// <summary>What the group detail shows besides the caller's membership.</summary>
 internal sealed record GroupOverview(GroupId GroupId, GroupName Name, int ActiveMembers);
@@ -49,7 +56,10 @@ internal interface IGroupStore
     /// <summary>Active memberships only, in the order the person joined.</summary>
     Task<IReadOnlyList<MemberGroup>> ListActiveGroupsAsync(UserId user, CancellationToken cancellationToken);
 
-    /// <summary>Every membership of the person, active, left and removed, in the order they joined (E3.16).</summary>
+    /// <summary>
+    /// Every membership of the person, active, left and removed, in the order they joined (E3.16), in deleted groups
+    /// too: one of the closed list of reads that ignore the deletion (E6.10, door 3; the export and the card).
+    /// </summary>
     Task<IReadOnlyList<AccountMembership>> ListMembershipsOfUserAsync(UserId user, CancellationToken cancellationToken);
 
     /// <summary>

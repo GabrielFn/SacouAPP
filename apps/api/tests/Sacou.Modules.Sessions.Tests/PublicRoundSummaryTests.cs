@@ -134,7 +134,7 @@ public sealed class PublicRoundSummaryTests
     public async Task GroupThatDoesNotExist_GivesNoSummary()
     {
         var summaries = new StorePublicRoundSummary(
-            new RoundLinkReader(new OneRoundStore(RoundFixture.NewRound())), new NoGroups(), new NoSettings(), new NoListNames(), new NoMembers(), TimeProvider.System);
+            new RoundLinkReader(new OneRoundStore(RoundFixture.NewRound()), GroupDirectoryStub.Live()), new NoGroups(), new NoSettings(), new NoListNames(), new NoMembers(), TimeProvider.System);
 
         Assert.Null(await summaries.FindByCodeAsync(AnyCode, TestContext.Current.CancellationToken));
     }
@@ -143,7 +143,7 @@ public sealed class PublicRoundSummaryTests
     public async Task CodeOfNoRound_GivesNoSummary()
     {
         var summaries = new StorePublicRoundSummary(
-            new RoundLinkReader(new OneRoundStore(null)), new NoGroups(), new NoSettings(), new NoListNames(), new NoMembers(), TimeProvider.System);
+            new RoundLinkReader(new OneRoundStore(null), GroupDirectoryStub.Live()), new NoGroups(), new NoSettings(), new NoListNames(), new NoMembers(), TimeProvider.System);
 
         Assert.Null(await summaries.FindByCodeAsync(AnyCode, TestContext.Current.CancellationToken));
     }
@@ -337,6 +337,9 @@ public sealed class PublicRoundSummaryTests
             throw new NotSupportedException();
 
         public Task<IReadOnlyList<Guid>> ListMemberIdsOfUserAsync(Guid userId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<IReadOnlyList<Guid>> ListMemberIdsInLiveGroupsOfUserAsync(Guid userId, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 
         public Task<IReadOnlySet<Guid>> FindMembersOfGroupAsync(

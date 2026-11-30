@@ -13,12 +13,12 @@ internal sealed class StoreUserMemberships(IGroupStore store, IGroupSettingsRead
         foreach (var membership in memberships)
         {
             var member = membership.Member;
-            var modality = member.IsActive ? await ModalityAsync(membership.GroupId.Value, cancellationToken).ConfigureAwait(false) : (GameModality?)null;
+            var modality = membership.SeesGroup ? await ModalityAsync(membership.GroupId.Value, cancellationToken).ConfigureAwait(false) : (GameModality?)null;
             found.Add(new UserMembership(
                 membership.GroupId.Value,
-                member.IsActive ? membership.GroupName.Value : null,
+                membership.SeesGroup ? membership.GroupName.Value : null,
                 member.Id.Value,
-                member.IsActive,
+                membership.SeesGroup,
                 member.JoinedAt,
                 member.LeftAt,
                 modality));
