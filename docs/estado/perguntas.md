@@ -329,5 +329,7 @@ Já respondido no chat (29/11): só o Admin exclui; o grupo "some do app" (exclu
 262. Como o suporte restaura. **Recomendação: SQL documentado** no piloto, sem comando `restore-group`.
 263. Grupo excluído na cartinha. **Recomendação: igual a um grupo de que a pessoa saiu**, sem nome, contando nos totais.
 
+Implementado: 258, 260 e 261 na Parte 1 (#279); 259 vira a E6.11 (expurgo em 60 dias, `progresso.md`); 262 é `docs/operacao/restaurar-grupo.md`, testado em `GroupRestorationTests`; 263 na Parte 2 (cartinha e exportação sem o nome, ADR 0089, D6).
+
 ## 29/11/2026: revisão do fluxo de grupo (E6.12)
 264. Tipo de quem entra pelo convite do grupo (hoje sempre avulso). **Resposta do Gabriel: o admin escolhe no convite** (mensalista ou avulso; cada link carrega o tipo). O link da rodada (`/r`) segue avulso.

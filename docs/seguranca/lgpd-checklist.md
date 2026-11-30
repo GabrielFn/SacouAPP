@@ -39,7 +39,7 @@ Toda linha do inventário tem a coluna `Retenção` com prazo concreto (em dias,
 |---|---|---|
 | Conta, perfil, nota sobre a pessoa, push | Enquanto a conta existir; apagados no `DELETE /v1/me` | ok |
 | Histórico do ex-jogador (`MemberId` em eventos, presenças, estatísticas, votos) | Enquanto o grupo existir (pergunta 223, `decisoes.md:35`) | ok |
-| Grupo abandonado (sem exclusão; o Admin exclui pelo app, E6.10, e o grupo excluído fica 60 dias até o expurgo da E6.11, pergunta 259) | Enquanto existir | decisão do Gabriel (pergunta 200), depois do piloto |
+| Grupo abandonado (sem exclusão) e grupo excluído pelo Admin (E6.10, ADR 0089) | Abandonado: enquanto existir. Excluído: some para todos na hora, os nomes dos convidados sem conta são apagados na mesma transação, e o resto fica 60 dias (pergunta 259), prazo em que o suporte restaura pelo SQL de [`restaurar-grupo.md`](../operacao/restaurar-grupo.md) (pergunta 262); o expurgo depois do prazo é a E6.11 | abandonado: decisão do Gabriel (pergunta 200), depois do piloto; excluído: expurgo pendente (E6.11) |
 | Cópia diária do banco (linha "Cópia do banco") | 30 dias; conta apagada depois do dump volta numa restauração até a G1 existir | lacuna G1 |
 | Marca de exclusão (linha "Marca de exclusão") | 60 dias (pergunta 222); hoje sem prazo | lacuna G3 |
 | Apelidos na página `/r` (linha "Perfil do jogador") | Até 7 dias depois da rodada (pergunta 224); hoje para sempre | lacuna G6 |
