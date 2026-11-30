@@ -19,6 +19,7 @@ import { GroupRoundsContent, GroupRoundsScreen } from "./GroupRoundsScreen";
 interface ScreenState {
   width: number;
   push: ReturnType<typeof vi.fn>;
+  replace: ReturnType<typeof vi.fn>;
   model: GroupRoundsModel;
   header: GroupHeaderModel;
   inviteBaseUrl: string | null;
@@ -27,12 +28,19 @@ interface ScreenState {
 const screen = vi.hoisted((): ScreenState => ({
   width: 360,
   push: vi.fn(),
+  replace: vi.fn(),
   model: { kind: "loading" },
   header: { name: "Racha de terça", role: "admin", activeMembers: 14 },
   inviteBaseUrl: "https://sacou.example/c",
 }));
 
-vi.mock("expo-router", () => ({ useRouter: () => ({ push: screen.push }) }));
+vi.mock("expo-router", () => ({
+  useRouter: () => ({ push: screen.push, replace: screen.replace }),
+}));
+vi.mock("../hooks/use-group-adjustments", () => ({
+  useGroupAdjustments: () => ({ kind: "adjustments" }),
+}));
+vi.mock("./GroupAdjustments", () => ({ GroupAdjustments: function GroupAdjustments() {} }));
 vi.mock("react-native", () => ({ View: "View", Pressable: "Pressable" }));
 vi.mock("../../../theme/theme-context", () => ({
   useTheme: () => ({
@@ -81,6 +89,7 @@ const LEAVES = new Set([
   "Text",
   "DayStrip",
   "RoundCardStatus",
+  "GroupAdjustments",
 ]);
 
 /** Renders our own components by calling them, and keeps every element on the way (the leaves stay as they are). */
@@ -148,6 +157,7 @@ function render(model: GroupRoundsModel): readonly Found[] {
 
 beforeEach(() => {
   screen.push.mockClear();
+  screen.replace.mockClear();
   screen.width = 360;
   screen.header = { name: "Racha de terça", role: "admin", activeMembers: 14 };
   screen.inviteBaseUrl = "https://sacou.example/c";
@@ -391,5 +401,25 @@ describe("the card Grupo criado (S2)", () => {
     expect(named(render({ kind: "error", retry: vi.fn() }), "FirstStepsCard")).toHaveLength(0);
     screen.header = { name: "Racha", role: "scorekeeper", activeMembers: 1 };
     expect(named(render(listOf([], false)), "FirstStepsCard")).toHaveLength(0);
+  });
+});
+
+describe("Ajustes do grupo closes the group screen (S4)", () => {
+  test("after the rounds, with the role and the name of the cache; Como jogamos opens screen 18", () => {
+    const found = render(listOf([round("a", START + DAY_MS)], true));
+    const names = found.map((item) => item.name);
+    expect(names.indexOf("GroupAdjustments")).toBeGreaterThan(names.lastIndexOf("GroupRoundRow"));
+    const [section] = named(found, "GroupAdjustments");
+    expect(section?.props.role).toBe("admin");
+    expect(section?.props.name).toBe("Racha de terça");
+    (section?.props.onRules as () => void)();
+    expect(screen.push).toHaveBeenCalledWith(groupSettingsHref("g1"));
+  });
+
+  test("it shows in the state Grupo criado too, and leaving goes back to tab Grupos", () => {
+    screen.header = { name: "Racha", role: "player", activeMembers: 1 };
+    const [section] = named(render(listOf([], false)), "GroupAdjustments");
+    (section?.props.onLeft as () => void)();
+    expect(screen.replace).toHaveBeenCalledWith(groupsHref);
   });
 });

@@ -21,11 +21,13 @@ import {
   groupSettingsHref,
   groupsHref,
 } from "../../groups/navigation";
+import { useGroupAdjustments } from "../hooks/use-group-adjustments";
 import { useGroupHeader, type GroupHeaderModel } from "../hooks/use-group-header";
 import { useGroupRounds, type GroupRoundsModel } from "../hooks/use-group-rounds";
 import type { GroupRoundItem } from "../model/group-rounds";
 import { createRoundHref, roundHref, summaryHref } from "../navigation";
 import { FirstStepsCard } from "./FirstStepsCard";
+import { GroupAdjustments } from "./GroupAdjustments";
 import { GroupRoundRow } from "./GroupRoundRow";
 import { GroupShortcuts } from "./GroupShortcuts";
 
@@ -164,13 +166,14 @@ function GroupTitle({ header, showNewRound, onNewRound }: GroupTitleProps) {
  * The group screen (R97 part 2, D6; ADR 0075; E6.12): the name and the role, the shortcuts "Membros" and
  * "Como jogamos", "Convidar para o grupo" for who organizes, then the next rounds and the recent ones.
  * Right after the group is created, the card "Grupo criado" takes the place of "+ Nova rodada" and of
- * that invite button. It has no reducer: it only reads the cache and navigates.
+ * that invite button. "Ajustes do grupo" closes the screen (S4); its sheets have their own reducer.
  */
 export function GroupRoundsScreen({ groupId }: GroupRoundsScreenProps) {
   const router = useRouter();
   const { inviteBaseUrl } = useServices();
   const model = useGroupRounds(groupId);
   const header = useGroupHeader(groupId);
+  const adjustments = useGroupAdjustments(groupId, header.name);
   const buttons = groupScreenButtons({
     role: header.role,
     activeMembers: header.activeMembers,
@@ -190,6 +193,9 @@ export function GroupRoundsScreen({ groupId }: GroupRoundsScreenProps) {
   const invite = () => {
     router.push(groupInviteHref(groupId));
   };
+  const rules = () => {
+    router.push(groupSettingsHref(groupId));
+  };
   return (
     <Screen scroll>
       <GroupTitle header={header} showNewRound={buttons.newRoundPill} onNewRound={newRound} />
@@ -204,9 +210,7 @@ export function GroupRoundsScreen({ groupId }: GroupRoundsScreenProps) {
         onMembers={() => {
           router.push(groupMembersHref(groupId));
         }}
-        onSettings={() => {
-          router.push(groupSettingsHref(groupId));
-        }}
+        onSettings={rules}
       />
       {buttons.inviteButton ? (
         <Button
@@ -217,6 +221,15 @@ export function GroupRoundsScreen({ groupId }: GroupRoundsScreenProps) {
         />
       ) : null}
       {buttons.firstSteps ? null : <GroupRoundsContent model={model} onOpen={open} />}
+      <GroupAdjustments
+        role={header.role}
+        name={header.name}
+        model={adjustments}
+        onRules={rules}
+        onLeft={() => {
+          router.replace(groupsHref);
+        }}
+      />
     </Screen>
   );
 }
