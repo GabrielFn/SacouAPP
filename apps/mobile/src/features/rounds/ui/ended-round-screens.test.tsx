@@ -33,7 +33,7 @@ vi.mock("./RoundHeading", () => ({ RoundHeading: () => null, RoundLoading: () =>
 vi.mock("./RoundStatsPanel", () => ({ RoundStatsPanel: () => null }));
 vi.mock("./ConfirmedBlock", () => ({ ConfirmedBlock: () => null }));
 vi.mock("./ConfirmedSheet", () => ({ ConfirmedSheet: () => null }));
-vi.mock("./PresenceCard", () => ({ PresenceCard: () => null }));
+vi.mock("./PresenceCard", () => ({ PresenceCard: () => null, OrganizerPresence: () => null }));
 vi.mock("./PresenceFooter", () => ({ PresenceFooter: () => null }));
 
 type Node = ReactElement<{ children?: ReactNode; footer?: ReactNode }>;

@@ -3,7 +3,7 @@ import { roundsStrings } from "../../../strings/rounds.pt-BR";
 import { addableMembers, type AddableRow } from "./addable-members";
 import { capacityHint, type CapacityHint } from "./capacity-hint";
 import { presenceCard, type PresenceCardView } from "./presence-card";
-import { confirmedAmount, isCanceled, type RoundSettingsView } from "./round-detail";
+import { confirmedAmount, isCanceled, isEnded, type RoundSettingsView } from "./round-detail";
 import { rosterOf, waitlistLine, type RosterEntry } from "./roster";
 
 /** The names of a round, derived on each render from the round and the member list (rule 1). */
@@ -66,6 +66,20 @@ export function playerPresence(
     dropInHours: settings.values.attendance.dropInOpensHoursBefore,
     now,
   });
+}
+
+/**
+ * The card "Sua presença" of who organizes, on screen 06 (E6.12, S5): the same card and buttons as screen
+ * 26, only while the round is neither canceled nor over, and only with the attendance on (criterion 30).
+ */
+export function adminPresence(
+  round: Round,
+  settings: RoundSettingsView | null,
+  members: readonly Member[],
+  now: number,
+): PresenceCardView | null {
+  if (isCanceled(round) || isEnded(round, now)) return null;
+  return playerPresence(round, settings, members, now);
 }
 
 export interface AddPlayerView {

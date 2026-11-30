@@ -5,6 +5,7 @@ import { useTheme } from "../../../theme/theme-context";
 import { CheckIcon } from "../../../ui/Icons";
 import { Text } from "../../../ui/Text";
 import type { PresenceCardView, PresenceCounts } from "../model/presence-card";
+import { PresenceFooter, type PresenceFooterProps } from "./PresenceFooter";
 
 const { presence } = strings.rounds;
 
@@ -73,6 +74,35 @@ export function PresenceCard({ view, counts, going }: PresenceCardProps) {
           </Text>
         )}
       </View>
+    </View>
+  );
+}
+
+export interface OrganizerPresenceProps extends PresenceCardProps, PresenceFooterProps {}
+
+/**
+ * The same card for who organizes, on screen 06 (E6.12, S5): the footer of 06 keeps "Abrir quadra" and
+ * "Sortear times", so the answer buttons of screen 26 come right under the card, in the body.
+ */
+export function OrganizerPresence({
+  view,
+  counts,
+  going,
+  actions,
+  pending,
+  onRespond,
+  onAskLeave,
+}: OrganizerPresenceProps) {
+  const { tokens } = useTheme();
+  return (
+    <View style={{ gap: tokens.spacing.s10 }}>
+      <PresenceCard view={view} counts={counts} going={going} />
+      <PresenceFooter
+        actions={actions}
+        pending={pending}
+        onRespond={onRespond}
+        onAskLeave={onAskLeave}
+      />
     </View>
   );
 }

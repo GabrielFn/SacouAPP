@@ -35,6 +35,7 @@ import {
   PENDING_ROUND_SCREENS,
   type PendingRoundScreen,
 } from "../navigation";
+import { AdminLeaveSheet, AdminPresence } from "./AdminPresence";
 import { ConfirmedSheet } from "./ConfirmedSheet";
 import { EndedBadge, EndedFooter } from "./EndedRound";
 import { RoundHeading } from "./RoundHeading";
@@ -246,10 +247,14 @@ export function AdminRoundScreen({
           onAdd={() => {
             router.push(addPlayerHref(groupId, round.roundId));
           }}
+          presence={
+            <AdminPresence round={round} settings={settings} members={members} model={model} />
+          }
         />
       )}
       {model.errorText === null ? null : <ErrorStrip text={model.errorText} />}
       <RemoveSheets round={round} roster={roster} model={model} canRemove={offers.canRemove} />
+      <AdminLeaveSheet round={round} settings={settings} members={members} model={model} />
     </Screen>
   );
 }

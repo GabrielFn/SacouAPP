@@ -1,7 +1,6 @@
 import type { Group, Member, Round } from "../../../services/api/sacou-api";
 import { strings } from "../../../strings/pt-BR";
 import { BackBar } from "../../../ui/BackBar";
-import { ConfirmSheet } from "../../../ui/ConfirmSheet";
 import { ErrorStrip } from "../../../ui/ErrorStrip";
 import { Screen } from "../../../ui/Screen";
 import { groupsHref } from "../../groups/navigation";
@@ -14,6 +13,7 @@ import { roundTeamsView, type RoundTeamsView } from "../model/round-teams";
 import { ConfirmedBlock } from "./ConfirmedBlock";
 import { ConfirmedSheet } from "./ConfirmedSheet";
 import { EndedBadge, EndedFooter } from "./EndedRound";
+import { LeaveListSheet } from "./LeaveListSheet";
 import { PresenceCard } from "./PresenceCard";
 import { PresenceFooter } from "./PresenceFooter";
 import { RoundTeamsCard } from "./RoundTeamsCard";
@@ -21,7 +21,7 @@ import { RoundChips } from "./RoundChips";
 import { RoundHeading } from "./RoundHeading";
 import { SummaryLink } from "./SummaryLink";
 
-const { presence, detail } = strings.rounds;
+const { detail } = strings.rounds;
 
 export interface PlayerBodyProps {
   readonly round: Round;
@@ -126,17 +126,7 @@ export function PlayerRoundScreen({
         removing={false}
         onClose={close}
       />
-      <ConfirmSheet
-        visible={state.sheet.kind === "leave"}
-        title={presence.leaveTitle}
-        body={card?.actions.kind === "leave" ? (card.actions.leaveBody ?? "") : ""}
-        confirmLabel={presence.leaveConfirm}
-        cancelLabel={presence.keep}
-        onConfirm={() => {
-          model.respond("notGoing");
-        }}
-        onCancel={close}
-      />
+      <LeaveListSheet card={card} model={model} />
     </Screen>
   );
 }

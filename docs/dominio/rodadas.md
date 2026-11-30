@@ -106,6 +106,8 @@ Todas sob `/v1/groups/{groupId}`, com o filtro do Sessions (mesmas respostas do 
 | `POST /series/{seriesId}/stop` | `ManageRounds` | 204 (de novo, 204) |
 | `POST /rounds/{roundId}/draw` | `DrawTeams` | 200 com os times e as notas, `Cache-Control: no-store` ([sorteio.md](sorteio.md)) |
 
+O admin responde a própria presença pela mesma `attendance/me` (E6.12, S5): a tela 06 mostra o cartão "Sua presença" da 26, com os mesmos estados e botões, enquanto a rodada tem a presença ligada e não está cancelada nem encerrada. Ele segue a janela dos avulsos como qualquer jogador; a folha 21 ("Pôr alguém na lista", `attendance/{memberId}`) continua podendo pô-lo na lista fora dela.
+
 Rotas do link (E3.12), **sem** `{groupId}`, com o código no corpo e `Cache-Control: no-store`:
 
 | Rota | Quem | Sucesso |

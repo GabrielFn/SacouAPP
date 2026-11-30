@@ -20,6 +20,21 @@ export const groupRoundsStrings = {
     round: "2. Marcar a primeira rodada",
     newRound: "Nova rodada",
   },
+  adjustments: {
+    title: "Ajustes do grupo",
+    rules: "Como jogamos",
+    rulesHint: "Regras, dia, horário e local",
+    rulesLabel: "Como jogamos, regras, dia, horário e local",
+    name: "Nome do grupo",
+    nameLabel: (name: string) => `Nome do grupo: ${name}. Mudar`,
+    leave: "Sair do grupo",
+  },
+  rename: {
+    title: "Nome do grupo",
+    field: "Nome",
+    save: "Salvar",
+    cancel: "Cancelar",
+  },
   upcoming: "Próximas",
   recent: "Recentes",
   state: {
