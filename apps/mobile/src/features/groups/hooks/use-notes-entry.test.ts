@@ -4,15 +4,31 @@ import type { GroupRole } from "../../../services/api/sacou-api";
 import { member } from "../model/members.test.fixture";
 import { useNotesEntry } from "./use-notes-entry";
 
-const reads = vi.hoisted(() => ({
-  membersEnabled: [] as boolean[],
-  levelsEnabled: [] as boolean[],
+interface Reads {
+  membersEnabled: boolean[];
+  levelsEnabled: boolean[];
+  drawEnabled: boolean;
+  activeMembers: number | undefined;
+  settingsLoaded: boolean;
+  levelsLoaded: boolean;
+}
+
+const reads = vi.hoisted((): Reads => ({
+  membersEnabled: [],
+  levelsEnabled: [],
   drawEnabled: true,
+  activeMembers: 3,
+  settingsLoaded: true,
+  levelsLoaded: true,
 }));
 
 vi.mock("../queries/use-group-queries", () => ({
-  useGroup: () => ({ data: { activeMembers: 3 } }),
-  useGroupSettings: () => ({ data: { settings: { draw: { enabled: reads.drawEnabled } } } }),
+  useGroup: () => ({
+    data: reads.activeMembers === undefined ? undefined : { activeMembers: reads.activeMembers },
+  }),
+  useGroupSettings: () => ({
+    data: reads.settingsLoaded ? { settings: { draw: { enabled: reads.drawEnabled } } } : undefined,
+  }),
   useGroupMembers: (_groupId: string, enabled: boolean) => {
     reads.membersEnabled.push(enabled);
     return {
@@ -24,12 +40,13 @@ vi.mock("../queries/use-group-queries", () => ({
   useMemberLevels: (_groupId: string, enabled: boolean) => {
     reads.levelsEnabled.push(enabled);
     return {
-      data: enabled
-        ? [
-            { memberId: "a", adminLevel: 3, reviewed: true, suggestedLevel: null },
-            { memberId: "b", adminLevel: null, reviewed: false, suggestedLevel: 4 },
-          ]
-        : undefined,
+      data:
+        enabled && reads.levelsLoaded
+          ? [
+              { memberId: "a", adminLevel: 3, reviewed: true, suggestedLevel: null },
+              { memberId: "b", adminLevel: null, reviewed: false, suggestedLevel: 4 },
+            ]
+          : undefined,
     };
   },
 }));
@@ -38,6 +55,9 @@ beforeEach(() => {
   reads.membersEnabled = [];
   reads.levelsEnabled = [];
   reads.drawEnabled = true;
+  reads.activeMembers = 3;
+  reads.settingsLoaded = true;
+  reads.levelsLoaded = true;
 });
 
 describe("the draw notes of the group screen read only for who rates (ADR 0047)", () => {
@@ -59,6 +79,27 @@ describe("the draw notes of the group screen read only for who rates (ADR 0047)"
 
   test("the draw off: no line", () => {
     reads.drawEnabled = false;
+    expect(useNotesEntry("g", "admin")).toBeNull();
+  });
+
+  test("1 member, the admin own note pending: no line (criterion 61)", () => {
+    reads.activeMembers = 1;
+    expect(useNotesEntry("g", "admin")).toBeNull();
+  });
+
+  test("2 members: the line shows", () => {
+    reads.activeMembers = 2;
+    expect(useNotesEntry("g", "admin")).toBe(1);
+  });
+
+  test("the levels still loading or failed, the settings loading, the group loading: never a line", () => {
+    reads.levelsLoaded = false;
+    expect(useNotesEntry("g", "admin")).toBeNull();
+    reads.levelsLoaded = true;
+    reads.settingsLoaded = false;
+    expect(useNotesEntry("g", "admin")).toBeNull();
+    reads.settingsLoaded = true;
+    reads.activeMembers = undefined;
     expect(useNotesEntry("g", "admin")).toBeNull();
   });
 });

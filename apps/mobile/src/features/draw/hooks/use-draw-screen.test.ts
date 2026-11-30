@@ -32,6 +32,8 @@ const world = vi.hoisted(() => ({
   /** The cache of the draw notes; `undefined` while it loads. */
   levels: undefined as readonly MemberLevel[] | undefined,
   levelsAsked: new Array<boolean>(),
+  /** The confirmed of the round; `undefined` is everyone of G1. */
+  going: undefined as readonly string[] | undefined,
 }));
 
 vi.mock("react", async (importOriginal) => ({
@@ -72,7 +74,7 @@ vi.mock("../../groups/queries/use-group-queries", () => ({
 }));
 vi.mock("../../rounds/queries/use-round-queries", () => ({
   useRound: () => ({
-    data: g1Round(undefined, {
+    data: g1Round(world.going, {
       settings: {
         schemaVersion: 1,
         layer: null,
@@ -106,6 +108,7 @@ beforeEach(() => {
   world.share.mockReset().mockResolvedValue(undefined);
   world.levels = undefined;
   world.levelsAsked = [];
+  world.going = undefined;
 });
 
 describe("the first draw goes once per opening (D4)", () => {
@@ -373,5 +376,30 @@ describe("the draw notes strip (E6.12, criteria 67 and 69)", () => {
     world.drawOn = false;
     world.levels = pendingOf(["ana"]);
     expect(render().notes).toBeNull();
+  });
+
+  test("a pending note of someone outside the round does not count (criterion 67)", () => {
+    world.going = ["ana", "joao", "pedro", "lia"];
+    world.levels = pendingOf(["ana", "davi", "sofia"]);
+    expect(render(drawnG1()).notes).toEqual({ kind: "pending", pending: 1, confirmed: 4 });
+  });
+
+  test("K = 0 and the teams never marked: no strip at all", () => {
+    world.levels = pendingOf([]);
+    expect(render(drawnG1()).notes).toBeNull();
+    expect(world.dispatch).not.toHaveBeenCalled();
+  });
+
+  test("only pending outside the round: K = 0, no strip", () => {
+    world.going = ["ana", "joao"];
+    world.levels = pendingOf(["davi", "sofia"]);
+    expect(render(drawnG1()).notes).toBeNull();
+  });
+
+  test("Sortear de novo clears the mark: back to no strip when K is 0", () => {
+    world.levels = pendingOf([]);
+    const marked = drawFlowReducer(drawnG1(), { type: "pending-notes-shown" });
+    const again = drawFlowReducer(marked, { type: "drawn", answer: G1_ANSWER });
+    expect(render(again).notes).toBeNull();
   });
 });
