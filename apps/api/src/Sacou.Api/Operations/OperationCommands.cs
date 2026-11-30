@@ -12,7 +12,7 @@ public interface IOperationCommand
 
 /// <summary>
 /// Picks the command from the container's arguments. The Cloud Run service passes none, so it always starts the server;
-/// only someone who runs the image by hand, with both database URLs, reaches a command.
+/// only someone who runs the image by hand, with the database URL, reaches a command.
 /// </summary>
 public static class OperationCommands
 {

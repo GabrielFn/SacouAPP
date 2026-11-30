@@ -12,11 +12,60 @@ public sealed class OperationCommandsTests
     [InlineData("--urls", "http://0.0.0.0:8080")]
     [InlineData("Reapply-Deletions")]
     [InlineData("--reapply-deletions")]
+    [InlineData("Delete-Account")]
+    [InlineData("DELETE-ACCOUNT")]
+    [InlineData("--uid", "x", "delete-account")]
+    [InlineData(" delete-account")]
     public void WithoutTheCommandName_TheServerStarts(params string[] args) => Assert.Null(OperationCommands.TryMatch(args));
 
     [Fact]
     public void TheCommandName_PicksTheReapply() =>
         Assert.IsType<ReapplyDeletionsCommand>(OperationCommands.TryMatch(["reapply-deletions", "--dump-created-at", "2026-11-25T04:00:00Z"]));
+
+    /// <summary>E6.9, criterion 10: the second command, by its exact name only.</summary>
+    [Fact]
+    public void TheCommandName_PicksTheDeletion() =>
+        Assert.IsType<DeleteAccountCommand>(OperationCommands.TryMatch(["delete-account", "--uid", "abc"]));
+
+    /// <summary>E6.9, criterion 6: exactly <c>--uid</c> with a login <c>AuthSubject</c> accepts.</summary>
+    [Theory]
+    [InlineData("abc")]
+    [InlineData("aZ3kP9qL2mN8xR4tV6yB1cD5fG7h")]
+    public void DeleteAccount_TakesTheUid(string uid) => Assert.Equal(uid, DeleteAccountCommand.Parse(["--uid", uid]).Uid);
+
+    [Theory]
+    [InlineData]
+    [InlineData("--uid")]
+    [InlineData("--uid", "uid-a", "uid-b")]
+    [InlineData("--uid", "  ")]
+    [InlineData("--uid", "")]
+    [InlineData("--UID", "uid-x")]
+    [InlineData("--uid=uid-x")]
+    [InlineData("--uid", "uid-x", "--uid", "uid-x")]
+    [InlineData("--dry-run", "--dry-run", "--uid", "uid-x")]
+    [InlineData("--dry-run", "--uid", "uid-x")]
+    [InlineData("uid-x", "--uid")]
+    public void DeleteAccount_WrongArguments_AreAUsageError(params string[] arguments)
+    {
+        var parsed = DeleteAccountCommand.Parse(arguments);
+
+        Assert.Null(parsed.Uid);
+        Assert.NotNull(parsed.Problem);
+        Assert.All(arguments.Where(argument => argument.Trim().Length > 0 && !argument.StartsWith("--", StringComparison.Ordinal)),
+            value => Assert.DoesNotContain(value, parsed.Problem, StringComparison.Ordinal));
+    }
+
+    /// <summary>E6.9, criterion 8: only numbers, in the culture-free form.</summary>
+    [Fact]
+    public void Deletion_IsOneLineOfNumbers() => Assert.Equal(
+        "ok, account erased, 1 groups with a new admin, 0 groups left without admin, 0.4 s",
+        DeleteAccountCommand.Describe(new OperatorAccountDeletion(OperatorAccountDeletionOutcome.Erased, 1, 0, TimeSpan.FromMilliseconds(420))));
+
+    [Theory]
+    [InlineData(OperatorAccountDeletionCodes.InvalidSubject, DeleteAccountCommand.UsageError)]
+    [InlineData(OperatorAccountDeletionCodes.Interrupted, DeleteAccountCommand.Failed)]
+    [InlineData("groups.some-failure-of-tomorrow", DeleteAccountCommand.Failed)]
+    public void DeleteAccount_EachFailure_HasItsExitCode(string code, int expected) => Assert.Equal(expected, DeleteAccountCommand.ExitCodeFor(code));
 
     [Theory]
     [InlineData("2026-11-25T04:00:00Z", "2026-11-25T04:00:00+00:00")]

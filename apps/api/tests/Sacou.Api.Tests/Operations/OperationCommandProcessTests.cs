@@ -50,6 +50,32 @@ public sealed class OperationCommandProcessTests
         AssertOneLine(ReapplyDeletionsCommand.UsageError, @"^reapply-deletions: usage: .*points to the restored database$", code, stdout, stderr);
     }
 
+    /// <summary>
+    /// E6.9, criteria 6, 7 and 10: <c>delete-account</c> exits on its own, never listens, and never echoes an argument.
+    /// In Production with no other setting (a <c>docker run</c> outside Cloud Run): the options checked on start never run.
+    /// </summary>
+    [Theory]
+    [InlineData("Development", new[] { "delete-account" }, @"^delete-account: usage: .*: missing --uid$")]
+    [InlineData("Development", new[] { "delete-account", "--uid", "uid-secreto-1", "uid-secreto-2" }, @"^delete-account: usage: .*: unknown argument$")]
+    [InlineData("Production", new[] { "delete-account", "--uid", "uid-secreto-1" }, @"^delete-account: usage: .*: missing SACOU_DATABASE_URL$")]
+    public async Task DeleteAccount_IsAUsageError_BeforeAnyConnection(string environment, string[] arguments, string expectedLine)
+    {
+        using var held = new TcpListener(IPAddress.Loopback, 0);
+        held.Start();
+        var port = ((IPEndPoint)held.LocalEndpoint).Port;
+        var overrides = new Dictionary<string, string?>(StringComparer.Ordinal) { ["ASPNETCORE_ENVIRONMENT"] = environment };
+        if (environment == "Production")
+        {
+            overrides["SACOU_DATABASE_URL"] = null;
+            overrides[ReapplyDeletionsCommand.SourceVariable] = null;
+        }
+
+        var (code, stdout, stderr) = await RunAsync(port, UnreachableSource, overrides, arguments);
+
+        AssertOneLine(DeleteAccountCommand.UsageError, expectedLine, code, stdout, stderr);
+        Assert.DoesNotContain("uid-secreto", stdout + stderr, StringComparison.Ordinal);
+    }
+
     private static void AssertOneLine(int expectedCode, string expectedLine, int code, string stdout, string stderr)
     {
         Assert.True(expectedCode == code, $"exit {code}: {stderr}");
@@ -59,7 +85,12 @@ public sealed class OperationCommandProcessTests
         Assert.DoesNotContain("127.0.0.1", stdout + stderr, StringComparison.Ordinal);
     }
 
-    private static async Task<(int Code, string Stdout, string Stderr)> RunAsync(int port, string source, params string[] arguments)
+    private static Task<(int Code, string Stdout, string Stderr)> RunAsync(int port, string source, params string[] arguments) =>
+        RunAsync(port, source, new Dictionary<string, string?>(StringComparer.Ordinal), arguments);
+
+    /// <summary><paramref name="overrides"/> go last; a null value removes the variable.</summary>
+    private static async Task<(int Code, string Stdout, string Stderr)> RunAsync(
+        int port, string source, IReadOnlyDictionary<string, string?> overrides, params string[] arguments)
     {
         var start = new ProcessStartInfo(DotnetHost())
         {
@@ -83,6 +114,17 @@ public sealed class OperationCommandProcessTests
         start.Environment["ASPNETCORE_URLS"] = $"http://127.0.0.1:{port}";
         start.Environment["SACOU_DATABASE_URL"] = UnreachableDatabase;
         start.Environment[ReapplyDeletionsCommand.SourceVariable] = source;
+        foreach (var (key, value) in overrides)
+        {
+            if (value is null)
+            {
+                start.Environment.Remove(key);
+            }
+            else
+            {
+                start.Environment[key] = value;
+            }
+        }
 
         using var process = Process.Start(start) ?? throw new InvalidOperationException("dotnet did not start.");
         var stdout = process.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
