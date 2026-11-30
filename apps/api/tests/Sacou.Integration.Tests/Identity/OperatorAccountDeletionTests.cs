@@ -7,10 +7,13 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Sacou.Api.Operations;
 using Sacou.Integration.Tests.Groups;
 using Sacou.Integration.Tests.Notifications;
+using Sacou.Modules.Identity.Contracts;
 using Sacou.Tests.TestSupport;
 using Xunit;
 using A = Sacou.Integration.Tests.Groups.GroupActor;
@@ -28,6 +31,7 @@ public sealed class OperatorAccountDeletionTests(IntegrationDatabase database) :
     private const string Nickname = "Pedido-por-email";
     private const int Succeeded = 0;
     private const int NoAccount = 3;
+    private const int Failed = 5;
     private const string ApiAssembly = "Sacou.Api.dll";
 
     private static readonly TimeSpan ExitTimeout = TimeSpan.FromSeconds(60);
@@ -155,6 +159,144 @@ public sealed class OperatorAccountDeletionTests(IntegrationDatabase database) :
         Assert.Equal(0, await CountAsync("SELECT count(*) FROM identity.deleted_accounts WHERE subject_hash = @id", Hash(uid)));
     }
 
+    /// <summary>
+    /// Criterion 11: the dry run, in either order, tells what the deletion would do and writes nothing; with no account it
+    /// is the same 3, and after the deletion the same "already erased".
+    /// </summary>
+    [Fact]
+    public async Task DryRun_Previews_AndWritesNothing()
+    {
+        using var client = api.CreateClient();
+        var groupName = "Racha da prévia " + Guid.NewGuid().ToString("N")[..8];
+        var world = await GroupWorld.CreateAsync(api, client, groupName);
+        var uid = world.Subjects[A.Admin];
+        var soloGroup = await world.CreateGroupAsync(A.Admin, "Racha solitário da prévia");
+        using (var guest = await world.SendAsync(A.Admin, HttpMethod.Post, $"{GroupWorld.GroupsPath}/{soloGroup}/guests", GuestCalls.AddBody(Guid.NewGuid(), "Convidado-previa")))
+        {
+            Assert.Equal(HttpStatusCode.Created, guest.StatusCode);
+        }
+
+        await PutProfileAsync(world, A.Admin, Nickname);
+        var before = await WorldRowsAsync(world, soloGroup, uid);
+        const string Expected = "delete-account: dry run, account found, 1 groups would get a new admin; nothing written";
+
+        var (code, output) = await RunAsync(["--dry-run", "--uid", uid]);
+        var (otherOrder, otherOutput) = await RunAsync(["--uid", uid, "--dry-run"]);
+
+        Assert.Equal((Succeeded, Expected), (code, output.TrimEnd()));
+        Assert.Equal((Succeeded, Expected), (otherOrder, otherOutput.TrimEnd()));
+        Assert.Equal(before, await WorldRowsAsync(world, soloGroup, uid));
+        Assert.Equal(1, await CountAsync("SELECT count(*) FROM identity.users WHERE id = @id", world.Users[A.Admin]));
+
+        var unknown = "uid-" + Guid.NewGuid().ToString("N");
+        var (noAccount, noAccountOutput) = await RunAsync(["--dry-run", "--uid", unknown]);
+        Assert.Equal((NoAccount, "delete-account: no account with this uid; nothing written"), (noAccount, noAccountOutput.TrimEnd()));
+
+        Assert.Equal(Succeeded, (await RunAsync(uid)).Code);
+        var (gone, goneOutput) = await RunAsync(["--dry-run", "--uid", uid]);
+        Assert.Equal((Succeeded, "delete-account: ok, already erased; nothing to do"), (gone, goneOutput.TrimEnd()));
+
+        AssertNothingPersonal(uid, Nickname, groupName, unknown, world.Users[A.Admin], world.MemberIds[A.Admin], world.GroupId);
+    }
+
+    /// <summary>
+    /// Criterion 14: a database failure in the first pass exits 5 with the account still there, logging only the
+    /// exception's type; the next run, without the failure, erases it.
+    /// </summary>
+    [Fact]
+    public async Task FailureInTheFirstPass_ExitsFive_AndTheNextRunErases()
+    {
+        using var client = api.CreateClient();
+        var world = await GroupWorld.CreateAsync(api, client);
+        var uid = world.Subjects[A.Admin];
+
+        var (code, output) = await RunAsync(["--uid", uid], new FailingErasure(failOnCall: 0));
+
+        Assert.Equal((Failed, "delete-account: failed (identity.operator-deletion-interrupted); run again"), (code, output.TrimEnd()));
+        Assert.Equal(1, await CountAsync("SELECT count(*) FROM identity.users WHERE id = @id", world.Users[A.Admin]));
+        Assert.Contains(outputs, line => line.Contains(nameof(NpgsqlException), StringComparison.Ordinal));
+        Assert.DoesNotContain(outputs, line => line.Contains(FailingErasure.Message, StringComparison.Ordinal));
+
+        var (again, secondOutput) = await RunAsync(uid);
+
+        Assert.Equal(Succeeded, again);
+        Assert.StartsWith("delete-account: ok, account erased, ", secondOutput, StringComparison.Ordinal);
+        Assert.Equal(0, await CountAsync("SELECT count(*) FROM identity.users WHERE id = @id", world.Users[A.Admin]));
+        AssertNothingPersonal(uid, world.Users[A.Admin], world.MemberIds[A.Admin], world.GroupId);
+    }
+
+    /// <summary>
+    /// Criterion 14: a failure in the sweep, after the mark, exits 5; the next run finds the mark and stops at "already
+    /// erased" (the accepted risk of ADR 0056, D7: the sweep is not repeated).
+    /// </summary>
+    [Fact]
+    public async Task FailureInTheSweep_ExitsFive_AndTheNextRunIsAlreadyErased()
+    {
+        using var client = api.CreateClient();
+        var world = await GroupWorld.CreateAsync(api, client);
+        var uid = world.Subjects[A.Admin];
+
+        var (code, _) = await RunAsync(["--uid", uid], new FailingErasure(failOnCall: 1));
+
+        Assert.Equal(Failed, code);
+        Assert.Equal(0, await CountAsync("SELECT count(*) FROM identity.users WHERE id = @id", world.Users[A.Admin]));
+        Assert.Equal(1, await CountAsync("SELECT count(*) FROM identity.deleted_accounts WHERE subject_hash = @id", Hash(uid)));
+
+        var (again, secondOutput) = await RunAsync(uid);
+
+        Assert.Equal((Succeeded, "delete-account: ok, already erased; nothing to do"), (again, secondOutput.TrimEnd()));
+        AssertNothingPersonal(uid, world.Users[A.Admin], world.MemberIds[A.Admin], world.GroupId);
+    }
+
+    /// <summary>
+    /// Criterion 15 (D7a with the operator as the caller, the arrangement of C4): an acceptance resolved the person, and
+    /// the whole command runs before its transaction. The acceptance is refused, and no active member of the person is left.
+    /// </summary>
+    [Fact]
+    public async Task AcceptanceResolvedBeforeTheCommand_LeavesNoActiveMember()
+    {
+        using var client = api.CreateClient();
+        var world = await GroupWorld.CreateAsync(api, client);
+        var uid = world.Subjects[A.NonMember];
+        var command = -1;
+        api.AfterCurrentUserResolved = async () => command = (await RunAsync(uid)).Code;
+
+        using var accepted = await world.SendAsync(A.NonMember, HttpMethod.Post, GroupWorld.AcceptPath, GroupWorld.TokenBody(world.Invite.Token));
+
+        Assert.Equal(Succeeded, command);
+        Assert.Equal(HttpStatusCode.Forbidden, accepted.StatusCode);
+        Assert.Equal("identity.user-not-registered", await CodeAsync(accepted));
+        Assert.Equal(0, await CountAsync("SELECT count(*) FROM groups.members WHERE user_id = @id AND status = 'active'", world.Users[A.NonMember]));
+        AssertNothingPersonal(uid, world.Users[A.NonMember], world.GroupId);
+    }
+
+    /// <summary>
+    /// Criterion 16, the behaviour of today's <c>AfterRestore</c> confirmed (ADR 0091): in a deleted group (ADR 0089)
+    /// where the person is the only admin, the link goes as in <c>DELETE /v1/me</c> and the oldest active member with an
+    /// account becomes Admin, as in a live group. The preview reads only live groups, so neither number counts it.
+    /// </summary>
+    [Fact]
+    public async Task DeletedGroup_LinkGoes_AndTheOldestIsPromoted_WithoutBeingCounted()
+    {
+        using var client = api.CreateClient();
+        var world = await GroupWorld.CreateAsync(api, client);
+        var person = world.MemberIds[A.Admin];
+        var heir = await OldestOtherActiveMemberAsync(world.GroupId, person);
+        await DeleteGroupAsync(world.GroupId, person);
+
+        var (preview, previewOutput) = await RunAsync(["--dry-run", "--uid", world.Subjects[A.Admin]]);
+        var (code, output) = await RunAsync(world.Subjects[A.Admin]);
+
+        Assert.Equal((Succeeded, "delete-account: dry run, account found, 0 groups would get a new admin; nothing written"), (preview, previewOutput.TrimEnd()));
+        Assert.Equal(Succeeded, code);
+        Assert.StartsWith("delete-account: ok, account erased, 0 groups with a new admin, 0 groups left without admin, ", output, StringComparison.Ordinal);
+        Assert.Equal(new MemberState("admin", "drop_in", "left", HasLeftAt: true), await MemberRows.ReadAsync(api.ConnectionString, person));
+        Assert.Equal(0, await CountAsync("SELECT count(*) FROM groups.members WHERE user_id = @id", world.Users[A.Admin]));
+        Assert.Equal("admin", (await MemberRows.ReadAsync(api.ConnectionString, heir)).Role);
+        Assert.Equal(1, await CountAsync("SELECT count(*) FROM groups.groups WHERE id = @id AND deleted_at IS NOT NULL", world.GroupId));
+        AssertNothingPersonal(world.Subjects[A.Admin], world.Users[A.Admin], person, heir, world.GroupId);
+    }
+
     /// <summary>Criterion 8: the outputs and the logs of this API hold no login, hash, id, name nor the database password.</summary>
     private void AssertNothingPersonal(string uid, params object[] more)
     {
@@ -166,15 +308,52 @@ public sealed class OperatorAccountDeletionTests(IntegrationDatabase database) :
         Assert.All(forbidden, text => Assert.DoesNotContain(text, everything, StringComparison.OrdinalIgnoreCase));
     }
 
-    private async Task<(int Code, string Output)> RunAsync(string uid)
+    private Task<(int Code, string Output)> RunAsync(string uid) => RunAsync(["--uid", uid]);
+
+    /// <summary>The command through the API's services; with <paramref name="erasure"/>, one more module erasure after the API's own.</summary>
+    private async Task<(int Code, string Output)> RunAsync(string[] arguments, IAccountErasure? erasure = null)
     {
-        var command = OperationCommands.TryMatch(["delete-account", "--uid", uid]);
+        var command = OperationCommands.TryMatch([DeleteAccountCommand.Name, .. arguments]);
         await using var output = new StringWriter(CultureInfo.InvariantCulture);
         var logged = api.Logs.Count;
-        var code = await command!.RunAsync(api.Services, output, TestContext.Current.CancellationToken);
+        int code;
+        if (erasure is null)
+        {
+            code = await command!.RunAsync(api.Services, output, TestContext.Current.CancellationToken);
+        }
+        else
+        {
+            await using var failing = api.WithWebHostBuilder(builder => builder.ConfigureTestServices(services => services.AddSingleton(erasure)));
+            code = await command!.RunAsync(failing.Services, output, TestContext.Current.CancellationToken);
+        }
+
         outputs.Add(output.ToString());
         outputs.AddRange(api.Logs.EntriesSince(logged));
         return (code, output.ToString());
+    }
+
+    /// <summary>The group deleted by its admin (ADR 0089), as the delete route leaves it.</summary>
+    private async Task DeleteGroupAsync(Guid group, Guid byMember)
+    {
+        await using var connection = await MemberRows.OpenAsync(api.ConnectionString);
+        await using var update = new NpgsqlCommand(
+            "UPDATE groups.groups SET deleted_at = now(), deleted_by_member_id = @member WHERE id = @group", connection);
+        update.Parameters.AddWithValue("member", byMember);
+        update.Parameters.AddWithValue("group", group);
+        Assert.Equal(1, await update.ExecuteNonQueryAsync(TestContext.Current.CancellationToken));
+    }
+
+    /// <summary>An erasure that fails as a lost connection would, on its <c>failOnCall</c>-th call (0-based), after the API's own.</summary>
+    private sealed class FailingErasure(int failOnCall) : IAccountErasure
+    {
+        public const string Message = "connection lost at 10.0.0.9";
+
+        private int calls;
+
+        public Task<IReadOnlyList<Guid>> EraseAsync(Guid userId, ErasureMode mode, CancellationToken cancellationToken) =>
+            Interlocked.Increment(ref calls) - 1 == failOnCall
+                ? throw new NpgsqlException(Message)
+                : Task.FromResult<IReadOnlyList<Guid>>([]);
     }
 
     /// <summary>The API's binary, as the operator runs it, with the database as <c>SACOU_DATABASE_URL</c>.</summary>
