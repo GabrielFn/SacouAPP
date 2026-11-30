@@ -62,6 +62,11 @@ function modelOf(state: GroupAdjustmentsState, extra: Partial<GroupAdjustmentsMo
   } satisfies GroupAdjustmentsModel;
 }
 
+/** Stands in for the children the screen passes; never rendered, only found by name. */
+function EndMarker() {
+  return null;
+}
+
 const CLOSED: GroupAdjustmentsState = { kind: "closed" };
 const NAME = "Racha de terça";
 
@@ -86,6 +91,21 @@ describe("the lines of Ajustes do grupo, by role (criterion 21)", () => {
       "Como jogamos, regras, dia, horário e local",
       "Sair do grupo",
     ]);
+  });
+
+  test("what the screen passes in (Excluir and Denunciar, S9) comes after the lines", () => {
+    const found = expand(
+      GroupAdjustments({
+        role: "admin",
+        name: NAME,
+        model: modelOf(CLOSED),
+        onRules: vi.fn(),
+        onLeft: vi.fn(),
+        children: <EndMarker />,
+      }),
+    );
+    const names = found.map((item) => item.name);
+    expect(names.indexOf("EndMarker")).toBeGreaterThan(names.lastIndexOf("Pressable"));
   });
 
   test("every line keeps the 44 floor", () => {

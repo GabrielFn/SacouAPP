@@ -9,10 +9,8 @@ import { Screen } from "../../../ui/Screen";
 import { Text } from "../../../ui/Text";
 import { useGroupSettingsScreen } from "../hooks/use-group-settings-screen";
 import { templateLabelText } from "../model/group-settings.selectors";
-import { groupsHref, queueRuleHref } from "../navigation";
+import { queueRuleHref } from "../navigation";
 import { SETTINGS_SCREEN } from "../model/settings-layout";
-import { DeleteGroupSection } from "./DeleteGroupSection";
-import { GroupReportSection } from "./ReportGroupRow";
 import { SettingsBlockView } from "./SettingsBlockView";
 import { SettingsHeader } from "./SettingsHeader";
 import { SettingsSheets } from "./SettingsSheets";
@@ -24,7 +22,10 @@ export interface GroupSettingsScreenProps {
   readonly groupId: string;
 }
 
-/** Screen 18, "Como jogamos": the rules of the group, saved on each touch (D4). */
+/**
+ * Screen 18, "Como jogamos": the rules of the group, saved on each touch (D4). It ends at the last block of rules;
+ * "Excluir grupo" and "Denunciar grupo" live in "Ajustes do grupo" of the group screen (E6.12, S9, question 276).
+ */
 export function GroupSettingsScreen({ groupId }: GroupSettingsScreenProps) {
   const router = useRouter();
   const model = useGroupSettingsScreen(groupId);
@@ -77,15 +78,6 @@ export function GroupSettingsScreen({ groupId }: GroupSettingsScreenProps) {
         />
       ))}
       <SettingsSheets model={model} ready={ready} />
-      <GroupReportSection groupId={groupId} />
-      <DeleteGroupSection
-        groupId={groupId}
-        groupName={ready.group.name}
-        role={ready.group.role}
-        onDeleted={() => {
-          router.replace(groupsHref);
-        }}
-      />
     </Screen>
   );
 }

@@ -45,6 +45,9 @@ vi.mock("../hooks/use-group-adjustments", () => ({
   useGroupAdjustments: () => ({ kind: "adjustments" }),
 }));
 vi.mock("./GroupAdjustments", () => ({ GroupAdjustments: function GroupAdjustments() {} }));
+vi.mock("../../groups/ui/GroupEndActions", () => ({
+  GroupEndActions: function GroupEndActions() {},
+}));
 vi.mock("react-native", () => ({ View: "View", Pressable: "Pressable" }));
 vi.mock("../../../theme/theme-context", () => ({
   useTheme: () => ({
@@ -97,6 +100,7 @@ const LEAVES = new Set([
   "DayStrip",
   "RoundCardStatus",
   "GroupAdjustments",
+  "GroupEndActions",
 ]);
 
 /** Renders our own components by calling them, and keeps every element on the way (the leaves stay as they are). */
@@ -422,6 +426,20 @@ describe("Ajustes do grupo closes the group screen (S4)", () => {
     expect(section?.props.name).toBe("Racha de terça");
     (section?.props.onRules as () => void)();
     expect(screen.push).toHaveBeenCalledWith(groupSettingsHref("g1"));
+  });
+
+  test("Excluir and Denunciar close the section (S9), with the group's name and role; deleting goes to Grupos", () => {
+    const found = render(listOf([round("a", START + DAY_MS)], true));
+    const names = found.map((item) => item.name);
+    expect(names.indexOf("GroupEndActions")).toBeGreaterThan(names.indexOf("GroupAdjustments"));
+    const [actions] = named(found, "GroupEndActions");
+    expect(actions?.props).toMatchObject({
+      groupId: "g1",
+      groupName: "Racha de terça",
+      role: "admin",
+    });
+    (actions?.props.onDeleted as () => void)();
+    expect(screen.replace).toHaveBeenCalledWith(groupsHref);
   });
 
   test("it shows in the state Grupo criado too, and leaving goes back to tab Grupos", () => {
