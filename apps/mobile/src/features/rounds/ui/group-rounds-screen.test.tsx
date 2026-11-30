@@ -1,19 +1,35 @@
-import { isValidElement, type ReactElement, type ReactNode } from "react";
+import { Fragment, isValidElement, type ReactElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-import type { RoundSummary } from "../../../services/api/sacou-api";
+import type { GroupRole, RoundSummary } from "../../../services/api/sacou-api";
 import { createScaledTokens } from "../../../theme/scale";
-import { groupsHref } from "../../groups/navigation";
+import {
+  groupInviteHref,
+  groupMembersHref,
+  groupSettingsHref,
+  groupsHref,
+} from "../../groups/navigation";
+import type { GroupHeaderModel } from "../hooks/use-group-header";
 import type { GroupRoundsModel } from "../hooks/use-group-rounds";
 import { groupRoundsView } from "../model/group-rounds";
 import { createRoundHref, roundHref, summaryHref } from "../navigation";
 import { GroupRoundRow } from "./GroupRoundRow";
 import { GroupRoundsContent, GroupRoundsScreen } from "./GroupRoundsScreen";
 
-const screen = vi.hoisted(() => ({
+interface ScreenState {
+  width: number;
+  push: ReturnType<typeof vi.fn>;
+  model: GroupRoundsModel;
+  header: GroupHeaderModel;
+  inviteBaseUrl: string | null;
+}
+
+const screen = vi.hoisted((): ScreenState => ({
   width: 360,
   push: vi.fn(),
   model: { kind: "loading" },
+  header: { name: "Racha de terça", role: "admin", activeMembers: 14 },
+  inviteBaseUrl: "https://sacou.example/c",
 }));
 
 vi.mock("expo-router", () => ({ useRouter: () => ({ push: screen.push }) }));
@@ -25,9 +41,18 @@ vi.mock("../../../theme/theme-context", () => ({
   }),
 }));
 vi.mock("../hooks/use-group-rounds", () => ({ useGroupRounds: () => screen.model }));
+vi.mock("../hooks/use-group-header", () => ({ useGroupHeader: () => screen.header }));
+vi.mock("../../../services/services-context", () => ({
+  useServices: () => ({ inviteBaseUrl: screen.inviteBaseUrl }),
+}));
+vi.mock("../../../ui/Button", () => ({ Button: function Button() {} }));
 vi.mock("../../../ui/BackBar", () => ({ BackBar: function BackBar() {} }));
 vi.mock("../../../ui/EmptyState", () => ({ EmptyState: function EmptyState() {} }));
-vi.mock("../../../ui/Icons", () => ({ PlusIcon: function PlusIcon() {} }));
+vi.mock("../../../ui/Icons", () => ({
+  PlusIcon: function PlusIcon() {},
+  LinkIcon: function LinkIcon() {},
+  GroupIcon: function GroupIcon() {},
+}));
 vi.mock("../../../ui/LoadingState", () => ({ LoadingState: function LoadingState() {} }));
 vi.mock("../../../ui/OfflineBanner", () => ({ OfflineBanner: function OfflineBanner() {} }));
 vi.mock("../../../ui/PillButton", () => ({ PillButton: function PillButton() {} }));
@@ -45,6 +70,9 @@ const LEAVES = new Set([
   "BackBar",
   "EmptyState",
   "PlusIcon",
+  "LinkIcon",
+  "GroupIcon",
+  "Button",
   "LoadingState",
   "OfflineBanner",
   "PillButton",
@@ -60,6 +88,7 @@ function expand(node: ReactNode): readonly Found[] {
   if (!isValidElement(node)) return [];
   const element = node as ReactElement<Record<string, ReactNode>>;
   const type = element.type;
+  if (type === Fragment) return expand(element.props.children);
   const name = typeof type === "string" ? type : (type as { name: string }).name;
   const self: Found = { name, props: element.props };
   if (typeof type === "string" || LEAVES.has(name)) {
@@ -105,8 +134,8 @@ function listOf(
   return {
     kind: "list",
     view: groupRoundsView("g1", rounds, now),
-    groupName: "Racha de terça",
     canCreate,
+    roundCount: rounds.length,
     bannerText: null,
   };
 }
@@ -119,6 +148,8 @@ function render(model: GroupRoundsModel): readonly Found[] {
 beforeEach(() => {
   screen.push.mockClear();
   screen.width = 360;
+  screen.header = { name: "Racha de terça", role: "admin", activeMembers: 14 };
+  screen.inviteBaseUrl = "https://sacou.example/c";
 });
 
 describe("Nova rodada is for who organizes", () => {
@@ -129,8 +160,13 @@ describe("Nova rodada is for who organizes", () => {
     expect(screen.push).toHaveBeenCalledWith(createRoundHref("g1"));
   });
 
-  test("hidden for a player, an unknown role and while loading", () => {
+  test.each(["scorekeeper", "player"] as const)("hidden for %s", (role) => {
+    screen.header = { ...screen.header, role };
     expect(named(render(listOf([], false)), "PillButton")).toHaveLength(0);
+  });
+
+  test("hidden while the role is unknown", () => {
+    screen.header = { name: undefined, role: undefined, activeMembers: undefined };
     expect(named(render({ kind: "loading" }), "PillButton")).toHaveLength(0);
   });
 });
@@ -141,7 +177,9 @@ describe("where a round leads", () => {
     const found = render(
       listOf([round("open", now + DAY_MS), round("ended", START - DAY_MS)], false, now),
     );
-    const pressables = named(found, "Pressable");
+    const pressables = named(found, "Pressable").filter(
+      (item) => item.props.accessibilityRole === "link",
+    );
     expect(pressables).toHaveLength(2);
     (pressables[0]?.props.onPress as () => void)();
     (pressables[1]?.props.onPress as () => void)();
@@ -156,7 +194,9 @@ describe("a canceled round", () => {
     const found = render(
       listOf([round("gone", START - DAY_MS, { status: "canceled" })], false, now),
     );
-    const [row] = named(found, "Pressable");
+    const [row] = named(found, "Pressable").filter(
+      (item) => item.props.accessibilityRole === "link",
+    );
     (row?.props.onPress as () => void)();
     expect(screen.push).toHaveBeenCalledWith(roundHref("g1", "gone"));
   });
@@ -166,7 +206,9 @@ describe("the states of the screen", () => {
   test("loading shows the indicator and no list", () => {
     const found = render({ kind: "loading" });
     expect(named(found, "LoadingState")).toHaveLength(1);
-    expect(named(found, "Pressable")).toHaveLength(0);
+    expect(
+      named(found, "Pressable").filter((item) => item.props.accessibilityRole === "link"),
+    ).toHaveLength(0);
   });
 
   test("an error offers Tentar de novo, that retries", () => {
@@ -243,4 +285,110 @@ describe("the row of a round (accessibility and layout)", () => {
       expect(style.width).toBeUndefined();
     },
   );
+});
+
+const buttonLabels = (found: readonly Found[]) =>
+  named(found, "Button").map((item) => item.props.label);
+const pressLabelled = (found: readonly Found[], label: string) => {
+  (
+    named(found, "Pressable").find((item) => item.props.accessibilityLabel === label)?.props
+      .onPress as () => void
+  )();
+};
+
+describe("the shortcuts of the group screen (S1)", () => {
+  test("the title is the name of the group, with the role of who looks under it", () => {
+    const found = render(listOf([round("a", START + DAY_MS)], true));
+    expect(named(found, "BackBar")[0]?.props.title).toBe("Racha de terça");
+    expect(texts(found)).toContain("Você é admin");
+  });
+
+  test("Membros says the count and opens screen 19; Como jogamos opens screen 18", () => {
+    const found = render(listOf([round("a", START + DAY_MS)], true));
+    pressLabelled(found, "Membros, 14 no grupo");
+    pressLabelled(found, "Como jogamos, regras, dia, horário e local");
+    expect(screen.push).toHaveBeenNthCalledWith(1, groupMembersHref("g1"));
+    expect(screen.push).toHaveBeenNthCalledWith(2, groupSettingsHref("g1"));
+  });
+
+  test("while the group loads Membros has no number, and a failed rounds list keeps the shortcuts", () => {
+    screen.header = { name: undefined, role: undefined, activeMembers: undefined };
+    const found = render({ kind: "error", retry: vi.fn() });
+    const labels = named(found, "Pressable").map((item) => item.props.accessibilityLabel);
+    expect(labels).toContain("Membros");
+    expect(labels).toContain("Como jogamos, regras, dia, horário e local");
+    expect(texts(found).join(" ")).not.toContain("0 no grupo");
+    expect(named(found, "BackBar")[0]?.props.title).toBe("Rodadas");
+  });
+
+  test("the shortcuts are for every role; Convidar para o grupo only for Admin and Co-admin", () => {
+    const rounds = [round("a", START + DAY_MS)];
+    expect(buttonLabels(render(listOf(rounds, true)))).toEqual(["Convidar para o grupo"]);
+    screen.header = { ...screen.header, role: "coAdmin" };
+    expect(buttonLabels(render(listOf(rounds, true)))).toEqual(["Convidar para o grupo"]);
+    for (const role of ["scorekeeper", "player"] as GroupRole[]) {
+      screen.header = { ...screen.header, role };
+      const found = render(listOf(rounds, false));
+      expect(buttonLabels(found)).toEqual([]);
+      expect(named(found, "Pressable").map((item) => item.props.accessibilityLabel)).toContain(
+        "Membros, 14 no grupo",
+      );
+    }
+  });
+
+  test("Convidar para o grupo is an outline button and opens screen 19d", () => {
+    const [invite] = named(render(listOf([round("a", START + DAY_MS)], true)), "Button");
+    expect(invite?.props.variant).toBe("outline");
+    (invite?.props.onPress as () => void)();
+    expect(screen.push).toHaveBeenCalledWith(groupInviteHref("g1"));
+  });
+
+  test("a build without the invite base has no invite button", () => {
+    screen.inviteBaseUrl = null;
+    expect(buttonLabels(render(listOf([round("a", START + DAY_MS)], true)))).toEqual([]);
+  });
+});
+
+describe("the card Grupo criado (S2)", () => {
+  const created = () => {
+    screen.header = { name: "Racha de terça", role: "admin", activeMembers: 1 };
+    return render(listOf([], true));
+  };
+
+  test("1 member and no round: the card, with one button of each name", () => {
+    const found = created();
+    expect(named(found, "FirstStepsCard")).toHaveLength(1);
+    expect(buttonLabels(found)).toEqual(["Convidar para o grupo", "Nova rodada"]);
+    expect(named(found, "PillButton")).toHaveLength(0);
+    expect(texts(found)).toContain("Grupo criado. Agora:");
+  });
+
+  test("the principal button is the invite; Nova rodada is the outline one", () => {
+    const [invite, newRound] = named(created(), "Button");
+    expect(invite?.props.variant).toBeUndefined();
+    expect(newRound?.props.variant).toBe("outline");
+    (invite?.props.onPress as () => void)();
+    (newRound?.props.onPress as () => void)();
+    expect(screen.push).toHaveBeenNthCalledWith(1, groupInviteHref("g1"));
+    expect(screen.push).toHaveBeenNthCalledWith(2, createRoundHref("g1"));
+  });
+
+  test("a second member or a first round takes the card away and brings the top button back", () => {
+    screen.header = { name: "Racha", role: "admin", activeMembers: 2 };
+    const found = render(listOf([], true));
+    expect(named(found, "FirstStepsCard")).toHaveLength(0);
+    expect(named(found, "PillButton")).toHaveLength(1);
+    expect(buttonLabels(found)).toEqual(["Convidar para o grupo"]);
+    screen.header = { name: "Racha", role: "admin", activeMembers: 1 };
+    const withRound = render(listOf([round("c", START - DAY_MS, { status: "canceled" })], true));
+    expect(named(withRound, "FirstStepsCard")).toHaveLength(0);
+  });
+
+  test("no card while the rounds load or fail, and none for Placar or Jogador", () => {
+    screen.header = { name: "Racha", role: "admin", activeMembers: 1 };
+    expect(named(render({ kind: "loading" }), "FirstStepsCard")).toHaveLength(0);
+    expect(named(render({ kind: "error", retry: vi.fn() }), "FirstStepsCard")).toHaveLength(0);
+    screen.header = { name: "Racha", role: "scorekeeper", activeMembers: 1 };
+    expect(named(render(listOf([], false)), "FirstStepsCard")).toHaveLength(0);
+  });
 });
