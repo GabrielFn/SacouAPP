@@ -1,6 +1,6 @@
 # R102 · Ajustes de interface do piloto (8 itens)
 
-**Approved**: pendente. Esperando a leitura do Gabriel e as respostas às perguntas R102-1 a R102-7 (abaixo). Com o Gabriel fora, vale a autonomia do `CLAUDE.md`: seguir as recomendações e registrar em `docs/estado/perguntas.md`.
+**Approved**: 2026-12-01 - user: "pode seguir, aprovo com as recomendações" (R102-4/297: a tela do grupo, vista no celular do Gabriel em 01/12)
 **Settled mid-build:** none
 **Review:** <written when the review is sent>
 **Fix pass:** <written when the fix pass is made>

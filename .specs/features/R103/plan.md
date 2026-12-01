@@ -1,6 +1,6 @@
 # R103 · Testar e corrigir "assumir a quadra"
 
-**Approved**: <a escrever quando o Gabriel aprovar - AAAA-MM-DD - user: "palavras dele">
+**Approved**: 2026-12-01 - user: "pode seguir, aprovo com as recomendações" (Q1/301: em parte respondida pela análise no celular, ver `findings.md`)
 **Settled mid-build:** none
 **Review:** <a escrever>
 **Fix pass:** <a escrever>
