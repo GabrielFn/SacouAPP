@@ -264,7 +264,7 @@ Fatos do código: a folha é `features/court/ui/AttributionSheet.tsx` (tela 31),
 | --- | --- | --- |
 | `AjustesGrupo.dc.html` (18): sem o ajuste "Todo ponto precisa de autor" | Interruptor novo abaixo de "Pontos individuais" | pendente - pergunta 314 |
 | `PontoIndividual.dc.html` (31): "Pular" e toque fora fecham | No modo obrigatório, sem "Pular", com "Desfazer ponto" e aviso | pendente - pergunta 316 |
-| Critério 37: interruptor nas telas 18 e 20 (criar rodada) | Só na tela 18; a 20 não ganha o ajuste nesta fatia (a criação de rodada não mostra os ajustes de MVP). A rodada herda do grupo e o ajuste por rodada fica para depois | AD-013, desvio da S6 (revisão do PR #315) |
+| Critério 37: interruptor nas telas 18 e 20 (criar rodada) | Só na tela 18; a 20 não ganha o ajuste nesta fatia. A rodada herda do grupo e o ajuste por rodada fica para depois | AD-013, desvio da S6 (revisão do PR #315) |
 | `PontoIndividual.dc.html` (31): "Desfazer ponto" sempre | Só quando o ponto perguntado é a última ação; senão some, e a nota troca de texto | revisão do PR #315 |
 
 O resto do que `Perfil.dc.html` desenha continua igual (AD-001 vale). As respostas viram `AD-NNN` em `.specs/STATE.md`.
