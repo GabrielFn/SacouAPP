@@ -21,6 +21,7 @@ import {
   type MembersScreenState,
 } from "../model/members-screen.reducer";
 import { canManageInvites, memberName, typeNoticeOf } from "../model/members.selectors";
+import { shownRole, shownSheet, shownType, type PendingMemberWrite } from "../model/shown-change";
 import { notesEntry, pendingCount } from "../model/notes-entry";
 import { groupMembersQuery } from "../queries/group-queries";
 import { reportBody, type ReportFlow, type ReportTarget } from "../model/report";
@@ -152,6 +153,20 @@ function useMembersSettings(groupId: string) {
   };
 }
 
+/** The role or type being saved, read from the variables of the pending mutation. */
+function pendingMemberWrite(
+  role: { isPending: boolean; variables?: { target: Member; role: GroupRole } },
+  type: { isPending: boolean; variables?: { target: Member; memberType: MemberType } },
+): PendingMemberWrite | null {
+  if (role.isPending && role.variables !== undefined) {
+    return { memberId: role.variables.target.memberId, role: role.variables.role };
+  }
+  if (type.isPending && type.variables !== undefined) {
+    return { memberId: type.variables.target.memberId, memberType: type.variables.memberType };
+  }
+  return null;
+}
+
 /** Screen 19: the queries, the reducer and the writes; the screen only draws (D6). */
 export function useMembersScreen(groupId: string): MembersScreenModel {
   const { sacouApi, inviteLinkStore } = useServices();
@@ -171,6 +186,7 @@ export function useMembersScreen(groupId: string): MembersScreenModel {
   const remove = useMutation(removeMemberMutation(deps, groupId));
   const setLevel = useMutation(setLevelMutation(deps, groupId));
   const report = useMemberReport(groupId, members.data, state, dispatch);
+  const pendingWrite = pendingMemberWrite(role, type);
   const writes = [role, type, leave, remove, setLevel];
   const failed = writes.find((write) => write.isError);
   return {
@@ -180,7 +196,7 @@ export function useMembersScreen(groupId: string): MembersScreenModel {
     typeNotice: type.isSuccess ? typeNoticeOf(type.variables) : null,
     state,
     dispatch,
-    sheet: sheetOf(members.data, state.sheetMemberId),
+    sheet: shownSheet(sheetOf(members.data, state.sheetMemberId), pendingWrite),
     canInvite,
     levelOf,
     drawEnabled,
@@ -195,10 +211,10 @@ export function useMembersScreen(groupId: string): MembersScreenModel {
     pending: writes.some((write) => write.isPending),
     errorText: failed === undefined ? null : errorTextOf(failed.error),
     changeRole: (target, next) => {
-      if (next !== target.role) role.mutate({ target, role: next });
+      if (next !== shownRole(target, pendingWrite)) role.mutate({ target, role: next });
     },
     changeType: (target, next) => {
-      if (next !== target.memberType) type.mutate({ target, memberType: next });
+      if (next !== shownType(target, pendingWrite)) type.mutate({ target, memberType: next });
     },
     leave: (onLeft) => {
       dispatch({ type: "confirm-closed" });

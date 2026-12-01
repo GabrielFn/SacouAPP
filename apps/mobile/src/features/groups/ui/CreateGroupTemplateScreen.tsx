@@ -45,6 +45,11 @@ export function CreateGroupTemplateScreen() {
         }}
       />
       <StepIntro title={step1.title} subtitle={step1.subtitle} />
+      <FromScratchLink
+        onPress={() => {
+          router.push(createGroupCustomHref);
+        }}
+      />
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={step1.radiogroup}
@@ -60,11 +65,6 @@ export function CreateGroupTemplateScreen() {
           />
         ))}
       </View>
-      <FromScratchLink
-        onPress={() => {
-          router.push(createGroupCustomHref);
-        }}
-      />
     </Screen>
   );
 }

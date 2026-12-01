@@ -40,9 +40,11 @@ export const groupRoundsStrings = {
   state: {
     open: "Aberta",
     live: "Rolando agora",
-    ended: "Encerrada · Ver resumo",
+    ended: "Encerrada",
     canceled: "Cancelada",
   },
+  endedRowTitle: (date: string) => `${date} · Ver resumo`,
+  endedRowLabel: (date: string, venue: string) => `${date}, Encerrada, Ver resumo, ${venue}`,
   rowTitle: (date: string, state: string) => `${date} · ${state}`,
   rowLabel: (date: string, state: string, venue: string) => `${date}, ${state}, ${venue}`,
   noUpcoming: "Nenhuma rodada marcada.",

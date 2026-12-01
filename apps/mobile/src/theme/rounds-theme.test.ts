@@ -14,6 +14,12 @@ function ratio(first: string, second: string): number {
   return result.value;
 }
 
+describe("the pill Encerrada of the group list", () => {
+  it("reaches AA on the surface", () => {
+    expect(ratio(appTheme.textMuted, appTheme.surface)).toBeGreaterThanOrEqual(AA_TEXT);
+  });
+});
+
 describe("the dark panel of the round (06 and 26)", () => {
   it.each([
     ["sand text on the panel", appTheme.onPanel, appTheme.panelSurface],

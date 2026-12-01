@@ -135,17 +135,17 @@ export interface GroupTitleProps {
   readonly onNewRound: () => void;
 }
 
-/** The back button with the name of the group, "+ Nova rodada" beside it and the role under it. */
+/** The back button with the role beside it and "+ Nova rodada", then the name of the group on its own line. */
 function GroupTitle({ header, showNewRound, onNewRound }: GroupTitleProps) {
   const { tokens } = useTheme();
   return (
-    <>
+    <View style={{ gap: tokens.spacing.xs }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.spacing.s10 }}>
         <View style={{ flex: 1 }}>
           <BackBar
-            title={header.name ?? groupRounds.title}
+            title={header.role === undefined ? groupRounds.title : roleLine(header.role)}
             fallbackHref={groupsHref}
-            look="heading"
+            look="label"
           />
         </View>
         {showNewRound ? (
@@ -158,13 +158,15 @@ function GroupTitle({ header, showNewRound, onNewRound }: GroupTitleProps) {
           </TourTarget>
         ) : null}
       </View>
-      {header.role === undefined ? null : <Text variant="muted">{roleLine(header.role)}</Text>}
-    </>
+      <Text variant="display" displaySize="displayMedium" accessibilityRole="header">
+        {header.name ?? groupRounds.title}
+      </Text>
+    </View>
   );
 }
 
 /**
- * The group screen (R97 part 2, D6; ADR 0075; E6.12): the name and the role, the shortcuts "Membros" and
+ * The group screen (R97 part 2, D6; ADR 0075; E6.12): the role beside "Voltar" and the name under it, the shortcuts "Membros" and
  * "Como jogamos", "Convidar para o grupo" for who organizes, the draw notes to check for who rates, then the next rounds and the recent ones.
  * Right after the group is created, the card "Grupo criado" takes the place of "+ Nova rodada" and of
  * that invite button. "Ajustes do grupo" closes the screen (S4); its sheets have their own reducer.

@@ -1,4 +1,4 @@
-import { MutationObserver } from "@tanstack/react-query";
+import { MutationObserver, QueryObserver } from "@tanstack/react-query";
 import { describe, expect, test } from "vitest";
 
 import { createFakeSacouApi } from "../../../adapters/fake-sacou-api";
@@ -65,12 +65,78 @@ describe("writes of members", () => {
     expect(client.getQueryState(queryKeys.members(GROUP))?.isInvalidated).toBe(true);
   });
 
+  test("the role write stays pending until the members are read again", async () => {
+    const { fake, client, deps } = setup();
+    fake.respond("changeMemberRole", apiOk({ memberId: "o", role: "coAdmin" }));
+    let release: () => void = () => undefined;
+    let fetches = 0;
+    const queryObserver = new QueryObserver(client, {
+      queryKey: queryKeys.members(GROUP),
+      staleTime: Infinity,
+      queryFn: () => {
+        fetches += 1;
+        if (fetches === 1) return Promise.resolve([me, other]);
+        return new Promise<unknown[]>((resolve) => {
+          release = () => {
+            resolve([me, other]);
+          };
+        });
+      },
+    });
+    const unsubscribe = queryObserver.subscribe(() => undefined);
+    await client.query({ queryKey: queryKeys.members(GROUP), queryFn: () => [me, other] });
+    const mutation = new MutationObserver(client, changeRoleMutation(deps, GROUP));
+    let done = false;
+    const running = mutation.mutate({ target: other, role: "coAdmin" }).then(() => {
+      done = true;
+    });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(done).toBe(false);
+    release();
+    await running;
+    expect(done).toBe(true);
+    unsubscribe();
+  });
+
   test("a change of type sends the member and the type", async () => {
     const { fake, client, deps } = setup();
     fake.respond("changeMemberType", apiOk({ memberId: "o", memberType: "regular" }));
     const observer = new MutationObserver(client, changeTypeMutation(deps, GROUP));
     await observer.mutate({ target: other, memberType: "regular" });
     expect(fake.calls()[0]?.args).toEqual([{ groupId: GROUP, memberId: "o" }, "regular"]);
+  });
+
+  test("the type write stays pending until the members are read again", async () => {
+    const { fake, client, deps } = setup();
+    fake.respond("changeMemberType", apiOk({ memberId: "o", memberType: "regular" }));
+    let release: () => void = () => undefined;
+    let fetches = 0;
+    const queryObserver = new QueryObserver(client, {
+      queryKey: queryKeys.members(GROUP),
+      staleTime: Infinity,
+      queryFn: () => {
+        fetches += 1;
+        if (fetches === 1) return Promise.resolve([me, other]);
+        return new Promise<unknown[]>((resolve) => {
+          release = () => {
+            resolve([me, other]);
+          };
+        });
+      },
+    });
+    const unsubscribe = queryObserver.subscribe(() => undefined);
+    await client.query({ queryKey: queryKeys.members(GROUP), queryFn: () => [me, other] });
+    const mutation = new MutationObserver(client, changeTypeMutation(deps, GROUP));
+    let done = false;
+    const running = mutation.mutate({ target: other, memberType: "regular" }).then(() => {
+      done = true;
+    });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(done).toBe(false);
+    release();
+    await running;
+    expect(done).toBe(true);
+    unsubscribe();
   });
 });
 
