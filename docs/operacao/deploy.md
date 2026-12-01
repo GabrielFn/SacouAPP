@@ -28,6 +28,18 @@ As migrações rodam na partida de cada revisão, antes de a porta abrir. Se fal
 
 **Toda migração tem de ser compatível com a versão anterior** (expandir e depois contrair): durante o deploy, a revisão velha e a nova convivem. Renomear ou apagar coluna leva dois deploys: primeiro o código para de usar, depois a migração remove.
 
+### Folha nova no catálogo de configurações (R105 S6)
+
+Uma folha nova em `settings-catalog.json` (como `mvp.individualPointsRequired`) mexe no documento que o app lê e no PATCH que ele manda. Ordem de lançamento:
+
+1. **Publique o EAS Update com o leitor tolerante antes de aprovar o deploy da API em produção.** O app lê o documento do servidor com `parseServerGroupSettings`, que ignora chave desconhecida; um app sem ele descartaria o documento inteiro ao ver a folha nova.
+2. Aprove o `deploy-production`. A migração de dados (`AddIndividualPointsRequiredSetting`) grava a folha com o padrão em `group_settings` e `saved_templates`.
+
+O que fica coberto e o que não fica:
+
+- **App velho e API nova:** o PATCH sem a folha é aceito, porque o PATCH só troca as folhas que traz; a folha fica como estava.
+- **App novo e API velha (janela entre o passo 1 e o 2):** o app manda a folha nova e a API velha recusa com `settings.unknown-field`, então salvar as configurações do grupo falha até a API nova subir. Ler continua funcionando. Por isso o passo 2 vem logo depois do 1.
+
 ## Versão mínima do app e feature flags (E5.3 Parte 2, ADR 0084)
 
 Tudo na seção `AppConfig` de `apps/api/src/Sacou.Api/appsettings.json` (o `appsettings.Staging.json` sobrepõe só o teste). Mudar é um PR e um deploy normal.
