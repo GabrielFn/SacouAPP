@@ -48,7 +48,7 @@ function inflate(rect: TargetRect, by: number): TargetRect {
 /** The words of the step; the draw has two, by the name its button has (E6.13, criterion 23). */
 function balloonText(current: CurrentStep) {
   const { steps } = strings.tour;
-  return current.step === "draw" && current.rect.wording === "manual"
+  return current.step === "draw" && current.wording === "manual"
     ? steps.drawManual
     : steps[current.step];
 }

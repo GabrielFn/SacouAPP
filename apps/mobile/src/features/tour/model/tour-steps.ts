@@ -18,7 +18,11 @@ export interface TargetRect {
   readonly y: number;
   readonly width: number;
   readonly height: number;
-  /** Which wording the balloon uses when the button changes its name (the draw off: "Montar times"). */
+}
+
+/** What the tour knows of a step button: where it is, and the other wording of its balloon when the button has another name (the draw off). */
+export interface TourTargetInfo {
+  readonly rect: TargetRect;
   readonly wording?: TourWording;
 }
 

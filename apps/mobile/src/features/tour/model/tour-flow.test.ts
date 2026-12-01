@@ -196,9 +196,9 @@ describe("S3: Sortear times and Confirmar e compartilhar", () => {
     const memory = createStoredTourMemory(createMemoryKeyValueStore());
     const state = await play(memory, [
       ...before,
-      { type: "targetShown", step: "draw", rect: { ...RECT, wording: "manual" } },
+      { type: "targetShown", step: "draw", rect: RECT, wording: "manual" },
     ]);
-    expect(currentStep(state, VIEW)?.rect.wording).toBe("manual");
+    expect(currentStep(state, VIEW)?.wording).toBe("manual");
   });
 
   test("no button, no step: a closed round marks nothing", async () => {

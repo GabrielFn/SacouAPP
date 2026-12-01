@@ -6,6 +6,7 @@ import {
   TOUR_LENGTH,
   TOUR_STEPS,
   type TargetRect,
+  type TourWording,
   type TourStepId,
   type WindowSize,
 } from "./tour-steps";
@@ -13,6 +14,8 @@ import {
 export interface CurrentStep {
   readonly step: TourStepId;
   readonly rect: TargetRect;
+  /** The other wording of the balloon, when the button has another name. */
+  readonly wording?: TourWording;
   /** The fixed position of the step, 1 to 5, whatever was done before. */
   readonly number: number;
   readonly total: number;
@@ -41,10 +44,16 @@ export function currentStep(state: TourState, view: TourView): CurrentStep | nul
   if (progress.kind !== "ready" || !progress.known || isTourClosed(state)) return null;
   if (view.keyboardOpen || view.window.width > view.window.height) return null;
   for (const step of TOUR_STEPS) {
-    const rect = state.targets[step];
-    if (progress.done.includes(step) || rect === undefined) continue;
-    if (!fitsInside(rect, view.window)) return null;
-    return { step, rect, number: TOUR_STEPS.indexOf(step) + 1, total: TOUR_LENGTH };
+    const target = state.targets[step];
+    if (progress.done.includes(step) || target === undefined) continue;
+    if (!fitsInside(target.rect, view.window)) return null;
+    return {
+      step,
+      rect: target.rect,
+      wording: target.wording,
+      number: TOUR_STEPS.indexOf(step) + 1,
+      total: TOUR_LENGTH,
+    };
   }
   return null;
 }

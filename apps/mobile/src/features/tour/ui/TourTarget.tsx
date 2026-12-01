@@ -35,9 +35,9 @@ export interface TourTargetProps {
  */
 export function TourTarget({ step, eligible, wording, children }: TourTargetProps) {
   const { state, actions } = useTour();
+  const { scrollSettled } = state;
   const focused = useIsFocused();
-  // A new window size (split screen, rotation) renders the target again, and the effect below measures it.
-  useWindowDimensions();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const frame = useRef<ComponentRef<typeof View>>(null);
   const touchStart = useRef<TouchPoint | null>(null);
   const active = eligible && focused;
@@ -45,7 +45,7 @@ export function TourTarget({ step, eligible, wording, children }: TourTargetProp
 
   const measure = useCallback(() => {
     frame.current?.measureInWindow((x, y, width, height) => {
-      if (width > 0 && height > 0) register(step, { x, y, width, height, wording });
+      if (width > 0 && height > 0) register(step, { x, y, width, height }, wording);
     });
   }, [register, step, wording]);
 
@@ -56,10 +56,11 @@ export function TourTarget({ step, eligible, wording, children }: TourTargetProp
     };
   }, [active, unregister, step]);
 
-  // The screen may move the button without resizing it (a card arrives above it): measure after each render.
+  // Measure again when the button turns eligible, its wording changes, a scroll comes to rest or the window
+  // changes size (split screen, rotation); a button that only moves is caught by `onLayout`.
   useEffect(() => {
     if (active) measure();
-  });
+  }, [active, measure, scrollSettled, windowWidth, windowHeight]);
 
   return (
     <View

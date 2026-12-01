@@ -54,7 +54,7 @@ export interface RoundFooterProps {
   readonly onCourt: () => void;
 }
 
-function RoundFooter({ actions, drawOff, onDraw, onCourt }: RoundFooterProps) {
+export function RoundFooter({ actions, drawOff, onDraw, onCourt }: RoundFooterProps) {
   return (
     <>
       {actions.includes("court") ? <Button label={detail.openCourt} onPress={onCourt} /> : null}

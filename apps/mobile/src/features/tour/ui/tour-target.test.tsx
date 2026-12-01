@@ -9,19 +9,22 @@ interface Harness {
   focused: boolean;
   tour: TourContextValue;
   effects: EffectCallback[];
+  deps: (DependencyList | undefined)[];
 }
 
 const harness = vi.hoisted<Harness>(() => ({
   focused: true,
   tour: undefined as unknown as TourContextValue,
   effects: [],
+  deps: [],
 }));
 
 vi.mock("react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react")>()),
   useRef: (initial: unknown) => ({ current: initial }),
   useCallback: (callback: unknown, _deps: DependencyList) => callback,
-  useEffect: (run: EffectCallback, _deps?: DependencyList) => {
+  useEffect: (run: EffectCallback, deps?: DependencyList) => {
+    harness.deps.push(deps);
     harness.effects.push(run);
   },
 }));
@@ -47,6 +50,7 @@ interface FrameProps {
 
 function render(eligible = true): { frame: FrameProps; cleanups: (() => void)[] } {
   harness.effects = [];
+  harness.deps = [];
   const element = TourTarget({
     step: "createGroup",
     eligible,
@@ -71,7 +75,6 @@ describe("TourTarget", () => {
         skip: vi.fn(),
         restart: vi.fn(),
         homeLoaded: vi.fn(),
-        scrolled: vi.fn(),
       },
       meta: { total: 5 },
     };
@@ -114,6 +117,26 @@ describe("TourTarget", () => {
     expect(render().cleanups).toHaveLength(0);
     harness.focused = true;
     expect(render(false).cleanups).toHaveLength(0);
+  });
+
+  test("the measure effect restarts when a scroll comes to rest, and measures the button", () => {
+    const measureInWindow = vi.fn();
+    harness.tour = {
+      ...harness.tour,
+      state: { ...harness.tour.state, scrollSettled: 7 },
+    };
+    harness.effects = [];
+    harness.deps = [];
+    const element = TourTarget({
+      step: "createGroup",
+      eligible: true,
+      children: null,
+    }) as ReactElement<{ ref: { current: unknown } }>;
+    element.props.ref.current = { measureInWindow };
+    harness.effects.forEach((run) => run());
+    const measuring = harness.deps.filter((deps) => deps?.includes(7));
+    expect(measuring).toHaveLength(1);
+    expect(measureInWindow).toHaveBeenCalledTimes(1);
   });
 
   test("isTap tells a tap from a drag", () => {
