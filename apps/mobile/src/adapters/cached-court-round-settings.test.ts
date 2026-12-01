@@ -69,4 +69,13 @@ describe("the settings of the round of a court session, from the cache (D10)", (
       createCachedCourtRoundSettings(clientWithRound(true)).individualPointsRequired(ORIGIN),
     ).toBe(false);
   });
+
+  test("a round not on the phone, or whose settings do not parse, has no answer yet", () => {
+    expect(
+      createCachedCourtRoundSettings(new QueryClient()).individualPointsRequired(ORIGIN),
+    ).toBeNull();
+    expect(
+      createCachedCourtRoundSettings(clientWithRound("broken")).individualPointsRequired(ORIGIN),
+    ).toBeNull();
+  });
 });

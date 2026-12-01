@@ -19,7 +19,9 @@ export function createCachedCourtRoundSettings(client: QueryClient): CourtRoundS
     individualPoints: (origin) => settingsOf(origin)?.individualPoints ?? false,
     individualPointsRequired: (origin) => {
       const mvp = settingsOf(origin);
-      return (mvp?.individualPoints ?? false) && (mvp?.individualPointsRequired ?? false);
+      return mvp === null || mvp === undefined
+        ? null
+        : mvp.individualPoints && mvp.individualPointsRequired;
     },
   };
 }
