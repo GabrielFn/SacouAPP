@@ -36,6 +36,8 @@ Só siga se a resposta for `role = admin` (o `status` fica `active`: a exclusão
 
 O teste de integração `GroupRestorationTests` roda este bloco também, lido deste arquivo.
 
+**Se quem excluiu já apagou a conta** (pelo app ou pelo `delete-account` da E6.9): o membro ativo mais antigo com conta virou Admin do grupo excluído ([ADR 0091](../arquitetura/adr/0091-comando-delete-account-do-operador.md), D7). Antes de restaurar, confirme com esse novo Admin que ele quer o grupo de volta.
+
 ## 3. Restaurar
 
 Uma linha só, e só se o grupo ainda estiver excluído (a segunda vez não muda nada). Confira que a resposta é `UPDATE 1`:

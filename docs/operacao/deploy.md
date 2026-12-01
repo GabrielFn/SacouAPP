@@ -72,14 +72,11 @@ Variável (só o nome; não é segredo, o valor aparece na página): `SACOU_DATA
 
 **Antes do primeiro deploy da produção (Gabriel, pergunta 199):** GitHub → Settings → Environments → `production` → Environment variables → **Add variable**: nome `SACOU_DATA_PROTECTION_EMAIL`, valor o e-mail do encarregado. **Sem ela, o deploy da produção para antes** (`SACOU_DATA_PROTECTION_EMAIL is required in production.`), e a própria API também não subiria (`DataProtection:ContactEmail is required in Production.`). Pode pôr a mesma variável no environment `test` para conferir a página antes. Para trocar só o e-mail, rode de novo o workflow `deploy-api` do último commit da `main`.
 
-### Pedido de exclusão por e-mail até a E6.9 (decisão do orquestrador, 26/11/2026)
+### Pedido de exclusão por e-mail (E6.9)
 
-Até a E6.9 (comando do operador, que entra **antes do teste fechado**), o pedido que chega ao e-mail do encarregado é atendido à mão:
+Roteiro do operador: [`exclusao-por-email.md`](exclusao-por-email.md) (autenticidade do e-mail, confirmação com código, comando `delete-account` com a imagem do serviço, Firebase, resposta). **Nunca apagar à mão** no Console do Firebase nem no banco antes do `exit 0` do comando.
 
-1. Conferir o pedido: o cabeçalho `Authentication-Results` traz SPF, DKIM e DMARC `pass` no domínio do remetente, e o remetente é o e-mail de uma conta no Firebase (Console → Authentication → Users). Faltou um dos dois: responder pedindo que a pessoa escreva do e-mail da conta, sem apagar nada.
-2. Mandar uma confirmação ao e-mail da conta no Firebase (uma resposta nova, não um "responder" ao pedido) e esperar que ela volte respondida.
-3. **Não apagar à mão** no console do Firebase nem no banco: a exclusão (`DELETE /v1/me`, `apps/api/src/Sacou.Modules/Identity/DeleteMyAccount/DeleteMyAccountHandler.cs`) passa pelos módulos com as travas, confere os bloqueios (único admin), grava a marca de exclusão e faz uma varredura final; não há como repetir isso com segurança por SQL. O caminho normal é a E6.9, dentro do prazo de 15 dias: por isso **nenhum jogador real entra na produção antes da E6.9** (a página promete a exclusão sem instalar o app de novo). Se a pessoa preferir e ainda tiver o app, o operador pode indicar o passo a passo da página, sem exigir.
-4. Responder à pessoa quando a conta sumir (o Firebase não lista mais o e-mail).
+**Na produção, só depois do ensaio no `test`** (critério 23 da E6.9: as linhas `dry run` e `ok` com `exit 0`, a conta sumida do Firebase e "Contas excluídas (60 dias)" com +1, anotados no diário). Até lá continua valendo: **nenhum jogador real entra na produção** (decisão do orquestrador de 26/11/2026, `pendencias.md`).
 
 ## Primeiro deploy de cada serviço
 

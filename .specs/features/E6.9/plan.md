@@ -70,6 +70,7 @@ Comando, não rota HTTP. Nada exposto na API publicada: o serviço do Cloud Run 
 |---|---|---|
 | `--uid <UID>` | sim; o **User UID** da conta no Console do Firebase (Authentication → Users), validado por `AuthSubject.Create` | - |
 | `--dry-run` | não | ausente = executa |
+| `SACOU_DELETE_UID` (Parte 2, condição da revisão de segurança da Parte 1) | no lugar de `--uid`, nunca junto (os dois → 2); é a forma do roteiro, para o UID não ficar no argv do `docker run` | - |
 | `SACOU_DATABASE_URL` | sim; o banco do ambiente com o papel da API (segredo `sacou-database-url-<env>`) | - |
 
 | Saída (uma linha em `stdout`, nunca UID, hash, id, apelido, nome de grupo, URL ou senha) | Código |
@@ -79,8 +80,9 @@ Comando, não rota HTTP. Nada exposto na API publicada: o serviço do Cloud Run 
 | `delete-account: dry run, account found, <P> groups would get a new admin; nothing written` | 0 |
 | `delete-account: usage: delete-account --uid <Firebase UID> [--dry-run], with SACOU_DATABASE_URL: <problema>` (argumento ausente, repetido, desconhecido ou UID inválido; URL ausente; banco sem esquema `identity`; migrações do banco diferentes das da imagem) | 2 |
 | `delete-account: no account with this uid; nothing written` (sem usuário e sem marca: UID errado, ou pessoa que nunca entrou na API) | 3 |
-| `delete-account: failed (<código>); run again` (falha do banco no meio; cada passo é idempotente) | 5 |
-| Exceção não tratada (banco que não abre): pilha do .NET, código diferente | outro |
+| `delete-account: failed (<código>); run again` (falha do banco no meio, também a embrulhada pela estratégia de reexecução do Npgsql, ou Ctrl+C; cada passo é idempotente) | 5 |
+| `delete-account: failed (database-unavailable); run again` (Parte 2: o banco não abre na conferência do esquema; nada escrito) | 5 |
+| Exceção não tratada de outro tipo: pilha do .NET, código diferente | outro |
 
 Quem: só quem tem a URL do banco (Gabriel, no Cloud Shell, pelo Secret Manager). Sem a URL, o comando não alcança nada.
 

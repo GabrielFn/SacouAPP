@@ -10,6 +10,9 @@ public sealed record OperatorAccountDeletion(
 {
     public static OperatorAccountDeletion AlreadyErased(TimeSpan elapsed) => new(OperatorAccountDeletionOutcome.AlreadyErased, 0, 0, elapsed);
 
+    /// <summary>The <c>--dry-run</c>: the account is there, <paramref name="wouldPromote"/> groups would get a new admin, nothing written.</summary>
+    public static OperatorAccountDeletion Previewed(int wouldPromote, TimeSpan elapsed) => new(OperatorAccountDeletionOutcome.Previewed, wouldPromote, 0, elapsed);
+
     public static OperatorAccountDeletion NoAccount(TimeSpan elapsed) => new(OperatorAccountDeletionOutcome.NoAccount, 0, 0, elapsed);
 }
 
@@ -23,6 +26,9 @@ public enum OperatorAccountDeletionOutcome
 
     /// <summary>No user and no mark: a wrong login, or a person who never signed in. Nothing was written.</summary>
     NoAccount,
+
+    /// <summary>The <c>--dry-run</c> found the account; <c>GroupsWithNewAdmin</c> are the groups that would get one. Nothing written.</summary>
+    Previewed,
 }
 
 /// <summary>The codes of the operator deletion's failures (E6.9): the command turns each into its exit code, never into a value.</summary>

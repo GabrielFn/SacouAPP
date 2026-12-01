@@ -43,7 +43,10 @@ public sealed class OperationCommandsTests
     [InlineData("--uid=uid-x")]
     [InlineData("--uid", "uid-x", "--uid", "uid-x")]
     [InlineData("--dry-run", "--dry-run", "--uid", "uid-x")]
-    [InlineData("--dry-run", "--uid", "uid-x")]
+    [InlineData("--uid", "--dry-run")]
+    [InlineData("--uid", "--dry-run", "uid-x")]
+    [InlineData("--Dry-Run", "--uid", "uid-x")]
+    [InlineData("--dry-run")]
     [InlineData("uid-x", "--uid")]
     public void DeleteAccount_WrongArguments_AreAUsageError(params string[] arguments)
     {
@@ -54,6 +57,51 @@ public sealed class OperationCommandsTests
         Assert.All(arguments.Where(argument => argument.Trim().Length > 0 && !argument.StartsWith("--", StringComparison.Ordinal)),
             value => Assert.DoesNotContain(value, parsed.Problem, StringComparison.Ordinal));
     }
+
+    /// <summary>E6.9, criterion 11: <c>--dry-run</c> in either place gives the same preview; without it, the command deletes.</summary>
+    [Theory]
+    [InlineData(true, "--dry-run", "--uid", "uid-x")]
+    [InlineData(true, "--uid", "uid-x", "--dry-run")]
+    [InlineData(false, "--uid", "uid-x")]
+    public void DeleteAccount_DryRun_InAnyOrder(bool dryRun, params string[] arguments)
+    {
+        var parsed = DeleteAccountCommand.Parse(arguments);
+
+        Assert.Null(parsed.Problem);
+        Assert.Equal("uid-x", parsed.Uid);
+        Assert.Equal(dryRun, parsed.DryRun);
+    }
+
+    /// <summary>Security review of part 1: the UID may come in SACOU_DELETE_UID, out of the argv; never both ways.</summary>
+    [Theory]
+    [InlineData("uid-env", new string[0], "uid-env", false)]
+    [InlineData("uid-env", new[] { "--dry-run" }, "uid-env", true)]
+    [InlineData("", new[] { "--uid", "uid-x" }, "uid-x", false)]
+    public void DeleteAccount_TakesTheUidFromTheEnvironment(string environment, string[] arguments, string expected, bool dryRun)
+    {
+        var parsed = DeleteAccountCommand.Parse(arguments, environment);
+
+        Assert.Equal(expected, parsed.Uid);
+        Assert.Equal(dryRun, parsed.DryRun);
+    }
+
+    [Theory]
+    [InlineData("uid-env", "--uid", "uid-x")]
+    [InlineData("uid com espaço")]
+    [InlineData("   ")]
+    public void DeleteAccount_WrongUidFromTheEnvironment_IsAUsageError(string environment, params string[] arguments)
+    {
+        var parsed = DeleteAccountCommand.Parse(arguments, environment);
+
+        Assert.Null(parsed.Uid);
+        Assert.NotNull(parsed.Problem);
+        Assert.DoesNotContain(environment.Trim() is { Length: > 0 } value ? value : "\0", parsed.Problem, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Preview_IsOneLineOfNumbers() => Assert.Equal(
+        "dry run, account found, 2 groups would get a new admin; nothing written",
+        DeleteAccountCommand.Describe(OperatorAccountDeletion.Previewed(2, TimeSpan.FromMilliseconds(30))));
 
     /// <summary>E6.9, criterion 8: only numbers, in the culture-free form.</summary>
     [Fact]
