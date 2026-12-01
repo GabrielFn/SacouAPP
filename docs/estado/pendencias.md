@@ -229,3 +229,10 @@
 - **E6.12 Parte 2B, revisor (baixo):** o teste que reprova "revog" nos textos cobre só `apps/mobile/src/strings`; estender a `apps/web/src/strings.pt-BR.ts`.
 - **E6.12 Parte 2, teste no celular (o emulador não cobriu):** entrar por um link de mensalista com uma segunda conta e ver o tipo em Membros; a frase "você entra como mensalista" na página `/c` (login web não roda em localhost); Co-admin sem "Excluir grupo" em Ajustes do grupo.
 - **E6.12, celular de 30/11 (app da Play com o EAS Update):** em "Ajustes do grupo", a linha "Como jogamos" corta o começo do valor ("Regras, dia, horário e l…" aparece com o "R" pela metade): o valor longo invade o rótulo. Encurtar o valor ou deixá-lo quebrar abaixo do rótulo. Visual, baixo.
+
+## 01/12/2026
+- **E6.9 P2, testador (baixo):** a sabotagem "varredura sem promoção" (`ByOperator` com `Sweep`) só é pega pelo teste unitário; falta integração para a corrida "grupo criado entre as duas passadas".
+- **E6.9 P2, segurança (baixo):** `MigrationHistory.MatchesAsync<TContext>` mora em `Identity/Contracts` porque `Sacou.Shared` não tem EF; levar a um núcleo compartilhado no próximo uso.
+- **E6.13, emulador (visual, baixo):** destaque retangular deixa fundo claro nos cantos dos botões arredondados; "Seus grupos" quebra em 2 linhas com fonte 1.3; nome de grupo longo encosta no "Nova rodada" do cabeçalho (fora do diff); legenda de "Ver o tutorial de novo" em 3 linhas (linha ~2,2x as vizinhas): encurtar o texto.
+- **E6.13, verificador (baixo):** `AccountRow`/`RowLabel` trocam o layout pela presença de `description` (beira prop de modo); separar em `RowLabel` e `RowLabelWithDescription`.
+- **E6.13, emulador não cobriu:** teclado aberto com balão, botão "Confirmar" desabilitado/sorteando no 07, `ConfirmSheet` e 08 por cima do balão (cobertos por teste).
