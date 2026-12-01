@@ -72,16 +72,17 @@ public sealed class MyMatchesRoutesTests(IntegrationDatabase database) : IAsyncL
         var world = await GroupWorld.CreateAsync(api, client);
         var (round, year) = await RoundAsync(world);
         var phone = CourtPhone.New();
+        var started = phone.MatchStarted(world.MemberIds[A.Admin], world.MemberIds[A.Player]);
         var firstPoint = phone.Point("a");
         _ = await CourtCalls.AcceptedAsync(world, A.Scorekeeper, round, phone,
-            [phone.MatchStarted(world.MemberIds[A.Admin], world.MemberIds[A.Player]), firstPoint, phone.Point("a"), phone.ManualEnd("a")]);
+            [started, firstPoint, phone.Point("a"), phone.ManualEnd("a")]);
         Assert.Equal("loss", Single(await StatsCalls.MyMatchesAsync(world, A.Player, year))["result"]!.GetValue<string>());
 
         _ = await CourtCalls.AcceptedAsync(world, A.Scorekeeper, round, phone,
             [phone.RevertedTo(EventIdOf(firstPoint)), phone.Point("b"), phone.Point("b"), phone.ManualEnd("b")]);
         var line = Single(await StatsCalls.MyMatchesAsync(world, A.Player, year));
 
-        Assert.Equal(("win", 2, 0), (line["result"]!.GetValue<string>(), line["pointsFor"]!.GetValue<int>(), line["pointsAgainst"]!.GetValue<int>()));
+        Assert.Equal(("win", 2, 1), (line["result"]!.GetValue<string>(), line["pointsFor"]!.GetValue<int>(), line["pointsAgainst"]!.GetValue<int>()));
     }
 
     /// <summary>Criterion 4: a canceled round gives no line; criterion 6: a year outside the seasons is a 400; no token is a 401.</summary>
