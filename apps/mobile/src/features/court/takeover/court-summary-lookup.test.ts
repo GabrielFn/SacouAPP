@@ -176,4 +176,21 @@ describe("the read of the 09a has a deadline (R103, F3)", () => {
     expect(answer).toEqual(FOUND);
     expect(scheduler.pendingDelays()).toEqual([]);
   });
+
+  test("work that rejects answers the failure at once and drops the deadline", async () => {
+    const scheduler = createFakeScheduler(createFakeClock());
+    const deps = {
+      api: { getCourtSession: () => Promise.resolve(apiOk(SUMMARY)) },
+      wait: waitOn(scheduler),
+      account: () => Promise.reject(new Error("no token")),
+    };
+    const answer = await answerWithin(
+      scheduler,
+      COURT_SUMMARY_DEADLINE_MS,
+      lookUpCourtSummary(deps, ROUND),
+      SUMMARY_TIMED_OUT,
+    );
+    expect(answer).toEqual({ status: "failed", reason: "failed" });
+    expect(scheduler.pendingDelays()).toEqual([]);
+  });
 });
