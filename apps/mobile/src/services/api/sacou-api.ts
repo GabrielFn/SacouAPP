@@ -45,6 +45,10 @@ export type MyStats = Schemas["MyStatsReport"];
 export type MyStatsTotals = Schemas["MyStatsTotalsReport"];
 export type MyStatsGroup = Schemas["MyStatsGroupReport"];
 
+/** The person's own finished matches of the season (R105): ids, the group name, dates and integers only. */
+export type MyMatches = Schemas["MyMatchesReport"];
+export type MyMatch = Schemas["MyMatchReport"];
+
 export type Round = Schemas["RoundResponse"];
 export type RoundSummary = Schemas["RoundSummaryResponse"];
 /** The numbers of a finished round, computed by the server (E3.9); the app only formats them (screen 12). */
@@ -220,6 +224,8 @@ export interface SacouApi {
   saveMyProfile(body: SaveMyProfileBody): Promise<ApiResult<MyProfile>>;
   /** Screen 14: the season of the server (`America/Sao_Paulo`), only of the person who is signed in. */
   getMyStats(): Promise<ApiResult<MyStats>>;
+  /** "Suas partidas" (R105): the finished matches of the season of the server, most recent first, only the person's. */
+  getMyMatches(): Promise<ApiResult<MyMatches>>;
   /** Screen 30a: built on the spot, `no-store`; the answer lives only in the export, never in the cache. */
   exportMyData(): Promise<ApiResult<MyDataExport>>;
   /** Screen 30b: a preview only; the `DELETE` judges again under the locks of the groups. */

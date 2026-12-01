@@ -6,10 +6,11 @@ using Xunit;
 
 namespace Sacou.Integration.Tests.Stats;
 
-/// <summary>The two read routes of the Stats (E3.9 part 4b): the summary of a round and the person's own season.</summary>
+/// <summary>The read routes of the Stats (E3.9 part 4b, R105): the summary of a round, the person's own season and matches.</summary>
 internal static class StatsCalls
 {
     public const string MyStatsPath = "/v1/me/stats";
+    public const string MyMatchesPath = "/v1/me/matches";
 
     public static string SummaryPath(GroupWorld world, string roundId) => $"{RoundCalls.RoundPath(world, roundId)}/summary";
 
@@ -23,6 +24,13 @@ internal static class StatsCalls
     public static async Task<JsonObject> MyStatsAsync(GroupWorld world, GroupActor actor, string? year = null)
     {
         using var response = await world.SendAsync(actor, HttpMethod.Get, year is null ? MyStatsPath : $"{MyStatsPath}?year={year}");
+        return await OkAsync(response);
+    }
+
+    /// <summary>The person's own finished matches of the season (R105 S1), which must be a 200.</summary>
+    public static async Task<JsonObject> MyMatchesAsync(GroupWorld world, GroupActor actor, string? year = null)
+    {
+        using var response = await world.SendAsync(actor, HttpMethod.Get, year is null ? MyMatchesPath : $"{MyMatchesPath}?year={year}");
         return await OkAsync(response);
     }
 

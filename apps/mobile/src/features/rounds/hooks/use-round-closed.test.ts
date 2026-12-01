@@ -22,6 +22,7 @@ describe("useRoundClosed (R99 S1 criterion 5, S3 criterion 12)", () => {
       queryKeys.roundSummary("g1", "r1"),
       queryKeys.rounds("g1"),
       queryKeys.myStats(),
+      queryKeys.myMatches(),
     ];
     for (const key of keys) client.setQueryData(key, {});
     const unrelated = queryKeys.members("g1");

@@ -1,5 +1,4 @@
 import type { StoredProfile } from "./profile-stub";
-import type { OnboardingSkipState } from "../ports/onboarding-skip";
 
 /** What the gate reads of the profile query: its status, and the profile (`null`: never saved). */
 export interface ProfileQueryView {
@@ -10,15 +9,10 @@ export interface ProfileQueryView {
 export type OnboardingGate = "show" | "skip";
 
 /**
- * Screen 27 opens only when the server said there is no profile (404) and the person did not skip it
- * on this phone. Loading, no network, a server down or any error go to the app: nobody is held on the
- * quick profile (E4.3, D6).
+ * Screen 27 opens whenever the server said there is no profile (404): the nickname is mandatory on the
+ * first access (R106). Loading, no network, a server down or any error go to the app: nobody is held on
+ * the quick profile without an answer (E4.3, D6).
  */
-export function onboardingGate(
-  profile: ProfileQueryView,
-  skip: OnboardingSkipState,
-): OnboardingGate {
-  return profile.status === "success" && profile.data === null && skip === "notSkipped"
-    ? "show"
-    : "skip";
+export function onboardingGate(profile: ProfileQueryView): OnboardingGate {
+  return profile.status === "success" && profile.data === null ? "show" : "skip";
 }

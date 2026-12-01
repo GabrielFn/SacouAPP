@@ -41,17 +41,3 @@ export function profileRequest(state: ProfileFormState): SaveMyProfileBody {
     suggestedLevel: state.level,
   };
 }
-
-/**
- * "Pular" (question 40): only the nickname, when the field has one the API takes; `null` when there is
- * nothing to save (an empty field, as after a login by e-mail).
- */
-export function skipRequest(state: ProfileFormState): SaveMyProfileBody | null {
-  if (!canSubmit(state)) return null;
-  return {
-    nickname: normalizedNickname(state.nickname),
-    primaryPosition: null,
-    otherPositions: null,
-    suggestedLevel: null,
-  };
-}

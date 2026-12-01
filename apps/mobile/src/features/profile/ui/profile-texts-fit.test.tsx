@@ -23,6 +23,7 @@ vi.mock("../../../ui/Screen", () => ({ Screen: () => null }));
 vi.mock("../hooks/use-profile-view", () => ({ useProfileView: () => ({}) }));
 vi.mock("./PlayerCardView", () => ({ PlayerCardView: () => null }));
 vi.mock("./GroupStatsRow", () => ({ GroupStatsRow: () => null }));
+vi.mock("./MyMatchesSection", () => ({ MyMatchesSection: () => null }));
 vi.mock("../model/player-card", () => ({
   playerCardOf: () => ({ nickname: "Org" }),
   positionLineOf: () => null,

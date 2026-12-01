@@ -3,9 +3,9 @@ import { describe, expect, test } from "vitest";
 
 import { createFakeSacouApi } from "../../../adapters/fake-sacou-api";
 import { apiErr, apiOk } from "../../../services/api/api-result";
-import type { MyStats } from "../../../services/api/sacou-api";
+import type { MyMatches, MyStats } from "../../../services/api/sacou-api";
 import { queryKeys } from "../../../services/query/query-keys";
-import { myStatsQuery } from "./stats-queries";
+import { myMatchesQuery, myStatsQuery } from "./stats-queries";
 
 const REPORT: MyStats = {
   year: 2026,
@@ -38,5 +38,17 @@ describe("the numbers query", () => {
     const client = new QueryClient();
     await expect(client.query(myStatsQuery(fake.api, true))).rejects.toBeDefined();
     expect(client.getQueryData(queryKeys.myStats())).toBeUndefined();
+  });
+});
+
+describe("the matches query (R105)", () => {
+  test("sits under the key of the own data and is fetched without a year", async () => {
+    const report: MyMatches = { year: 2026, matches: [] };
+    const fake = createFakeSacouApi();
+    fake.respond("getMyMatches", apiOk(report));
+    const client = new QueryClient();
+    await expect(client.query(myMatchesQuery(fake.api))).resolves.toEqual(report);
+    expect(client.getQueryData(queryKeys.myMatches())).toEqual(report);
+    expect(fake.calls()).toEqual([{ operation: "getMyMatches", args: [] }]);
   });
 });

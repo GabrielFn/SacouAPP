@@ -49,7 +49,7 @@ import { fetchHttpTransport } from "../adapters/fetch-http-transport";
 import { createHttpSacouApi } from "../adapters/http-sacou-api";
 import { createNetInfoNetworkStatus } from "../adapters/netinfo-network-status";
 import { createStoredCourtThemePreference } from "../adapters/stored-court-theme-preference";
-import { createStoredOnboardingSkip } from "../adapters/stored-onboarding-skip";
+import { removeLegacyOnboardingSkip } from "../adapters/legacy-onboarding-skip";
 import { showPushesInForeground } from "../adapters/expo-notifications-channel";
 import { expoNotificationsPermission } from "../adapters/expo-notifications-permission";
 import { expoNotificationsPushTokenSource } from "../adapters/expo-notifications-push-token-source";
@@ -96,8 +96,8 @@ const errorReporter = startErrorReporter(sentryConfig);
 const queryClient = createSacouQueryClient();
 const cacheStore = createExpoCacheStore();
 const cachePersister = createCachePersister(cacheStore);
-// A row of its own in sacou-cache.db, apart from the persisted cache: a flag, never the profile.
-const onboardingSkip = createStoredOnboardingSkip(cacheStore);
+// The old "Pular" flag of screen 27 is gone (R106): delete its row once, no leftover.
+void removeLegacyOnboardingSkip(cacheStore);
 const courtThemePreference = createStoredCourtThemePreference(cacheStore);
 const networkStatus = createNetInfoNetworkStatus();
 const googleWebClientId = buildGoogleWebClientId();
@@ -126,7 +126,7 @@ const pushDevices = createPushDevices({
 const sessionEnder = createSessionEnder({
   authSession,
   queries: queryClient,
-  stores: { cacheSession, inviteLinkStore: secureStoreInviteLinkStore, onboardingSkip },
+  stores: { cacheSession, inviteLinkStore: secureStoreInviteLinkStore },
   pushDevices,
 });
 const sacouApi = createHttpSacouApi({
@@ -184,7 +184,6 @@ const realServices: Services = {
   authSession,
   sessionEnder,
   legalLinks: buildLegalLinks(),
-  onboardingSkip,
   cardCapture: viewShotCardCapture,
   imageShare: expoImageShare,
   gallerySaver: expoMediaLibrarySaver,
@@ -202,7 +201,7 @@ const realServices: Services = {
 /**
  * The gate of ADR 0057 (D3): nothing while the SDK reads the session (the splash stays, the login does
  * not blink), the login alone when signed out, and every other route when signed in. While the profile
- * is missing and was not skipped, screen 27 alone (D6); loading or offline, the app (nobody held there).
+ * is missing, screen 27 alone (D6); loading or offline, the app (nobody held there).
  */
 function SessionStack() {
   const session = useSession();

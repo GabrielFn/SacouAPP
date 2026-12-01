@@ -33,6 +33,16 @@ internal static class Seasons
         : null;
 }
 
+/// <summary>The routes of the person's own season (<c>/v1/me/stats</c>, <c>/v1/me/matches</c>): signed in, <c>court-sync</c>, <c>no-store</c>.</summary>
+internal static class OwnSeasonRoutes
+{
+    public static RouteHandlerBuilder AsOwnSeasonRead(this RouteHandlerBuilder route) =>
+        route.RequireAuthorization().RequireRateLimiting(RateLimitPolicies.CourtSync)
+            .WithNoStore()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+}
+
 /// <summary>The reads of a season: the fresh rounds of a group, then the MVP vote of each (ADR 0072, D11).</summary>
 internal sealed record SeasonReads(StatsProjector Projector, MvpOutcomes Outcomes);
 
@@ -48,10 +58,7 @@ internal static class GetMyStatsEndpoint
 
     public static IEndpointRouteBuilder MapGetMyStats(this IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapGet(Route, HandleAsync).WithName(Name).RequireAuthorization().RequireRateLimiting(RateLimitPolicies.CourtSync)
-            .WithNoStore()
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status403Forbidden);
+        endpoints.MapGet(Route, HandleAsync).WithName(Name).AsOwnSeasonRead();
         return endpoints;
     }
 

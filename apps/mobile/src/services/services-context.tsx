@@ -26,7 +26,6 @@ import type {
   GallerySaver,
   ImageShare,
 } from "../features/profile/ports/card-image";
-import type { OnboardingSkip } from "../features/profile/ports/onboarding-skip";
 import type { NotificationPermission } from "../features/notifications/ports/notification-permission";
 import type { NotificationTaps } from "../features/notifications/ports/notification-taps";
 import type { PushRegistration } from "../features/notifications/registration/push-registration";
@@ -122,8 +121,6 @@ export interface Services {
   readonly sessionEnder: SessionEnder;
   /** Terms and privacy policy, or `null` each until E6.1 publishes them (question 62). */
   readonly legalLinks: LegalLinks;
-  /** "Pular" of screen 27 with nothing to save; forgotten when the session ends (E4.3, D6). */
-  readonly onboardingSkip: OnboardingSkip;
   /** Screen 15: the card turned into a temporary PNG (E4.13, part 2). */
   readonly cardCapture: CardImageCapture;
   /** Screen 15, "WhatsApp": the PNG in the system share sheet. */

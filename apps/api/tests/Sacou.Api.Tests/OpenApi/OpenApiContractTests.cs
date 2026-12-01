@@ -72,6 +72,7 @@ public sealed class OpenApiContractTests
         "get /v1/groups/{groupId}/rounds/{roundId}/mvp-voting/result GetMvpVotingResult",
         "get /v1/groups/{groupId}/rounds/{roundId}/summary GetRoundSummary",
         "get /v1/me/stats GetMyStats",
+        "get /v1/me/matches GetMyMatches",
         "post /v1/groups/{groupId}/series/{seriesId}/stop StopSeries",
     ];
 

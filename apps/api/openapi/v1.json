@@ -1465,6 +1465,115 @@
         }
       }
     },
+    "/v1/me/matches": {
+      "get": {
+        "tags": [
+          "GetMyMatchesEndpoint"
+        ],
+        "operationId": "GetMyMatches",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyMatchesReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the ID token was refused.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this user (code api.rate-limited): try again after Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The ID token cannot be checked now: try again after Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The app's native build is below the minimum (code api.app-outdated, ADR 0084).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me/push-devices": {
       "put": {
         "tags": [
@@ -8989,6 +9098,108 @@
           }
         },
         "additionalProperties": false
+      },
+      "MyMatchesReport": {
+        "required": [
+          "year",
+          "matches"
+        ],
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "matches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyMatchReport"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "MyMatchReport": {
+        "required": [
+          "groupId",
+          "groupName",
+          "roundId",
+          "matchId",
+          "startsAt",
+          "localDate",
+          "side",
+          "pointsFor",
+          "pointsAgainst",
+          "result",
+          "onCourt",
+          "plusMinus",
+          "canOpen"
+        ],
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "groupName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "roundId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "matchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "localDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "side": {
+            "$ref": "#/components/schemas/SummarySide"
+          },
+          "pointsFor": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pointsAgainst": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "result": {
+            "$ref": "#/components/schemas/MyMatchResult"
+          },
+          "onCourt": {
+            "type": "boolean"
+          },
+          "plusMinus": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "canOpen": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MyMatchResult": {
+        "enum": [
+          "win",
+          "loss",
+          "undecided"
+        ],
+        "type": "string"
       },
       "MyMvpVoteResponse": {
         "required": [

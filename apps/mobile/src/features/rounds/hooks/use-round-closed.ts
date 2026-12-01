@@ -20,6 +20,7 @@ export function useRoundClosed(): (round: ClosedRound) => void {
       void client.invalidateQueries({ queryKey: queryKeys.roundSummary(groupId, roundId) });
       void client.invalidateQueries({ queryKey: queryKeys.rounds(groupId) });
       void client.invalidateQueries({ queryKey: queryKeys.myStats() });
+      void client.invalidateQueries({ queryKey: queryKeys.myMatches() });
     },
     [client],
   );

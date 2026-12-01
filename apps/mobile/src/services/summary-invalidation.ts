@@ -8,7 +8,7 @@ export interface AcknowledgedRound {
 }
 
 /**
- * The server confirmed points of a round: its summary and the person's own numbers (screen 14) are read
+ * The server confirmed points of a round: its summary and the person's own numbers and matches (screen 14) are read
  * again (E4.12, R99). Kept apart from the gate so the rule is tested with a client, without the screens.
  */
 export function invalidateSummaryOfRound(
@@ -17,4 +17,5 @@ export function invalidateSummaryOfRound(
 ): void {
   void client.invalidateQueries({ queryKey: queryKeys.roundSummary(groupId, roundId) });
   void client.invalidateQueries({ queryKey: queryKeys.myStats() });
+  void client.invalidateQueries({ queryKey: queryKeys.myMatches() });
 }

@@ -9,6 +9,7 @@ using Sacou.Modules.Stats.AccountData;
 using Sacou.Modules.Stats.CastMvpVote;
 using Sacou.Modules.Stats.GetMvpVoting;
 using Sacou.Modules.Stats.GetMvpVotingResult;
+using Sacou.Modules.Stats.GetMyMatches;
 using Sacou.Modules.Stats.GetMyStats;
 using Sacou.Modules.Stats.GetRoundSummary;
 using Sacou.Modules.Stats.Infrastructure;
@@ -49,13 +50,13 @@ public static class StatsModule
 
     /// <summary>
     /// The summary of a round, the ballot, the vote and the result of the MVP (ADR 0072) behind the Stats' group filter, and the
-    /// person's own season outside it (on the closed list of the route guard). The summary and the season may replay a
+    /// person's own season and matches outside it (on the closed list of the route guard). The summary and those may replay a
     /// stale stream, so both are under <c>court-sync</c>.
     /// </summary>
     public static IEndpointRouteBuilder MapStatsEndpoints(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapStatsRoutes().MapGetRoundSummary().MapGetMvpVoting().MapCastMvpVote().MapGetMvpVotingResult();
-        endpoints.MapGetMyStats();
+        endpoints.MapGetMyStats().MapGetMyMatches();
         return endpoints;
     }
 

@@ -19,3 +19,15 @@ export function myStatsQuery(api: SacouApi, enabled: boolean) {
     enabled,
   });
 }
+
+/**
+ * The person's own finished matches ("Suas partidas", R105), under `["me"]` like the numbers, so
+ * `clearSession` empties them too. No `year`: the same season the server picks for the numbers.
+ */
+export function myMatchesQuery(api: SacouApi) {
+  return queryOptions({
+    queryKey: queryKeys.myMatches(),
+    queryFn: () => unwrap(api.getMyMatches()),
+    staleTime: MY_STATS_STALE_MS,
+  });
+}

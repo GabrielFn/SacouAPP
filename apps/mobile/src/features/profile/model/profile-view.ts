@@ -12,6 +12,8 @@ export interface QuerySnapshot<T> {
 
 export type ProfileView =
   | { readonly kind: "loading" }
+  /** The server confirmed there is no profile (404): never an endless spinner (R106). */
+  | { readonly kind: "no-profile" }
   | { readonly kind: "offline-empty" }
   | { readonly kind: "error"; readonly error: ApiError }
   | {
@@ -42,7 +44,7 @@ export function profileView(
   online: boolean,
 ): ProfileView {
   if (profile.data === undefined) return failureOf(profile) ?? { kind: "loading" };
-  if (profile.data === null) return { kind: "loading" };
+  if (profile.data === null) return { kind: "no-profile" };
   if (stats.data === undefined) {
     const failure = failureOf(stats);
     if (failure !== null) return failure;
