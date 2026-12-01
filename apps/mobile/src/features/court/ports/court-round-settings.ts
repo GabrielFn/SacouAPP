@@ -10,4 +10,10 @@ export interface CourtRoundSettings {
    * not known on the phone or its settings do not parse: screen 31 never opens on a guess.
    */
   individualPoints(origin: CourtSessionOrigin): boolean;
+  /**
+   * "Todo ponto precisa de autor" (R105): only counts with "Ponto individual" on. Read when a match
+   * starts and kept for it by the court, so a change applies from the next match. `null` when the
+   * round is not known on the phone or its settings do not parse: not an answer, so nothing is kept.
+   */
+  individualPointsRequired(origin: CourtSessionOrigin): boolean | null;
 }

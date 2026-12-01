@@ -72,6 +72,7 @@ const fields: Readonly<Record<ShownPath, string>> = {
   "mvp.byStats": "Pelos dados do placar",
   "mvp.voting": "Votação da galera",
   "mvp.individualPoints": "Ponto individual",
+  "mvp.individualPointsRequired": "Todo ponto precisa de autor",
 };
 
 /** The label of each value of a choice leaf, by the value as text. */

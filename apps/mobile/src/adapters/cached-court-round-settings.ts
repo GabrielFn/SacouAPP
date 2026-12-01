@@ -11,12 +11,17 @@ import { queryKeys } from "../services/query/query-keys";
  * them with no network. The value is read on each call: the cache is the one source.
  */
 export function createCachedCourtRoundSettings(client: QueryClient): CourtRoundSettings {
+  const settingsOf = ({ groupId, roundId }: CourtSessionOrigin) => {
+    const round = client.getQueryData<Round>(queryKeys.round(groupId, roundId));
+    return round === undefined ? null : roundSettingsOf(round)?.values.mvp;
+  };
   return {
-    individualPoints: ({ groupId, roundId }: CourtSessionOrigin) => {
-      const round = client.getQueryData<Round>(queryKeys.round(groupId, roundId));
-      return round === undefined
-        ? false
-        : (roundSettingsOf(round)?.values.mvp.individualPoints ?? false);
+    individualPoints: (origin) => settingsOf(origin)?.individualPoints ?? false,
+    individualPointsRequired: (origin) => {
+      const mvp = settingsOf(origin);
+      return mvp === null || mvp === undefined
+        ? null
+        : mvp.individualPoints && mvp.individualPointsRequired;
     },
   };
 }

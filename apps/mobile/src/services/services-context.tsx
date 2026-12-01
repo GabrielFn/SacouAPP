@@ -16,6 +16,7 @@ import type { RoundEndLookup } from "../features/court/ports/round-end-lookup";
 import type { NextMatchDraftStore } from "../features/court/ports/next-match-draft-store";
 import type { CourtRuntimeOpener } from "../features/court/ports/court-runtime";
 import type { ReducedMotion } from "../features/court/ports/reduced-motion";
+import type { ScreenReaderAnnouncer } from "../features/court/ports/screen-reader-announcer";
 import type { ScreenAwake } from "../features/court/ports/screen-awake";
 import type { ScreenOrientation } from "../features/court/ports/screen-orientation";
 import type { InviteLinkStore } from "../features/groups/ports/invite-link-store";
@@ -71,6 +72,8 @@ export interface Services {
   readonly courtThemePreference: CourtThemePreference;
   readonly backGuard: BackGuard;
   readonly reducedMotion: ReducedMotion;
+  /** Reads a warning out again with TalkBack, for one repeated with the same text (R105). */
+  readonly screenReader: ScreenReaderAnnouncer;
   readonly clock: Clock;
   /** The soft keyboard, so a sheet backdrop closes it first (R98 part 3). */
   readonly keyboard: KeyboardVisibility;

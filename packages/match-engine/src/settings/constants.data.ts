@@ -84,7 +84,16 @@ export const SETTINGS_PATHS = [
   "mvp.byStats",
   "mvp.voting",
   "mvp.individualPoints",
+  "mvp.individualPointsRequired",
   "money.enabled",
   "money.dropInFeeCents",
   "money.monthlyFeeCents",
 ] as const satisfies readonly SettingsPath[];
+
+/**
+ * Leaves a document read from a server that predates them may lack (R105): the parser fills the
+ * default instead of refusing the whole document. Never add a leaf without a safe default.
+ */
+export const LEAVES_MISSING_FROM_OLDER_SERVERS: readonly SettingsPath[] = [
+  "mvp.individualPointsRequired",
+];

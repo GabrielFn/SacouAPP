@@ -1,4 +1,4 @@
-import { parseGroupSettings, type GroupSettings } from "@sacou/match-engine";
+import { parseServerGroupSettings, type GroupSettings } from "@sacou/match-engine";
 
 import type { GroupRole, Round } from "../../../services/api/sacou-api";
 import { roundsStrings } from "../../../strings/rounds.pt-BR";
@@ -52,9 +52,9 @@ export interface RoundSettingsView {
   readonly sources: Readonly<Record<string, string>>;
 }
 
-/** `null` when the resolved document does not pass the parser the server uses: nothing is drawn from it. */
+/** `null` when the resolved document does not pass the parser of the server; a newer key is skipped (R105). */
 export function roundSettingsOf(round: Round): RoundSettingsView | null {
-  const parsed = parseGroupSettings(round.settings.resolved);
+  const parsed = parseServerGroupSettings(round.settings.resolved);
   return parsed.ok ? { values: parsed.value, sources: round.settings.sources } : null;
 }
 

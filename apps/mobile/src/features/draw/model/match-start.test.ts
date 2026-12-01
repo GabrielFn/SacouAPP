@@ -1,3 +1,4 @@
+import { createFakeCourtMatchRules } from "../../../adapters/fake-court-match-rules";
 import {
   getServingPlayer,
   INITIAL_COURT_SESSION_STATE,
@@ -133,6 +134,7 @@ describe("startFromDraw: from the 08 to the court (D7, fakes)", () => {
       replayer: createCourtReplayer(),
       ids,
       sync: signedInCourtSyncHooks({ key: "key-a" }),
+      matchRules: createFakeCourtMatchRules(),
     };
   }
 

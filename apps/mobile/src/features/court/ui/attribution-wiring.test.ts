@@ -5,6 +5,7 @@ import { describe, expect, test, vi } from "vitest";
 import { createScaledTokens } from "../../../theme/scale";
 import { attributionReducer, CLOSED_ATTRIBUTION } from "../attribution/attribution.reducer";
 import { AttributionSheet, type AttributionSheetProps } from "./AttributionSheet";
+import { SheetFrame, type SheetFrameProps } from "./AttributionSheetFrame";
 import { SheetSurface } from "./SheetPanel";
 
 vi.mock("react-native", () => ({
@@ -78,7 +79,8 @@ describe("wiring of the outside tap (screens 24 and 25)", () => {
 describe("tight spacing on its side (780 x 360)", () => {
   test("the sheet blocks use spacing.s, never spacing.m", () => {
     const props = { model: {}, onSkip: vi.fn() } as unknown as AttributionSheetProps;
-    const gaps = collect(AttributionSheet(props))
+    const frame = AttributionSheet(props) as ReactElement<SheetFrameProps>;
+    const gaps = collect(SheetFrame(frame.props))
       .map((el) => el.props.style?.gap)
       .filter((gap): gap is number => gap !== undefined && gap !== tokens.spacing.xl);
     expect(gaps.length).toBeGreaterThan(0);

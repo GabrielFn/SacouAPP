@@ -1,3 +1,4 @@
+import { createFakeCourtMatchRules } from "../../../adapters/fake-court-match-rules";
 import {
   getTeamServeAlignment,
   INITIAL_COURT_SESSION_STATE,
@@ -38,6 +39,7 @@ function runtime() {
     replayer: createCourtReplayer(),
     ids,
     sync: signedInCourtSyncHooks({ key: "key-a" }),
+    matchRules: createFakeCourtMatchRules(),
   };
 }
 const MATCH_ID = "b0000000-0000-4000-8000-000000000001";

@@ -3,21 +3,27 @@ import type { BackGuard } from "../features/court/ports/back-guard";
 export interface FakeBackGuard extends BackGuard {
   /** Is the back button blocked right now? */
   isBlocking(): boolean;
+  /** Presses the back button: the attempts of the blockers run, and the press is always handled. */
+  pressBack(): void;
+}
+
+interface Blocker {
+  readonly onAttempt: (() => void) | undefined;
 }
 
 export function createFakeBackGuard(): FakeBackGuard {
-  const blockers = { value: 0 };
+  const blockers = { value: [] as readonly Blocker[] };
   return {
-    block() {
-      blockers.value += 1;
-      const released = { value: false };
+    block(onAttempt) {
+      const blocker: Blocker = { onAttempt };
+      blockers.value = [...blockers.value, blocker];
       return () => {
-        if (!released.value) {
-          released.value = true;
-          blockers.value -= 1;
-        }
+        blockers.value = blockers.value.filter((candidate) => candidate !== blocker);
       };
     },
-    isBlocking: () => blockers.value > 0,
+    isBlocking: () => blockers.value.length > 0,
+    pressBack() {
+      blockers.value.forEach(({ onAttempt }) => onAttempt?.());
+    },
   };
 }

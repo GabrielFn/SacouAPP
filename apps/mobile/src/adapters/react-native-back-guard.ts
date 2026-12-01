@@ -7,8 +7,11 @@ const HANDLED = true;
 
 /** Answering "handled" to the back button of Android keeps the app where it is. */
 export const reactNativeBackGuard: BackGuard = {
-  block() {
-    const subscription = BackHandler.addEventListener(HARDWARE_BACK, () => HANDLED);
+  block(onAttempt) {
+    const subscription = BackHandler.addEventListener(HARDWARE_BACK, () => {
+      onAttempt?.();
+      return HANDLED;
+    });
     return () => {
       subscription.remove();
     };

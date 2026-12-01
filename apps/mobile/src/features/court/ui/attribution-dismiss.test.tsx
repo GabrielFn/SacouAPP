@@ -2,6 +2,12 @@ import type { ReactElement } from "react";
 import { describe, expect, test, vi } from "vitest";
 
 import { AttributionSheet, type AttributionSheetProps } from "./AttributionSheet";
+import { SheetFrame } from "./AttributionSheetFrame";
+import {
+  MandatoryAttributionSheet,
+  type MandatoryAttributionSheetProps,
+  type MandatoryFooterProps,
+} from "./MandatoryAttributionSheet";
 import { SheetSurface } from "./SheetPanel";
 
 vi.mock("react-native", () => ({
@@ -49,7 +55,7 @@ describe("tap outside the point author sheet", () => {
     const onSkip = vi.fn();
     const props = { model: {}, onSkip } as unknown as AttributionSheetProps;
     const root = AttributionSheet(props) as ReactElement<Props>;
-    expect(root.type).toBe(SheetSurface);
+    expect(root.type).toBe(SheetFrame);
     expect(root.props.onDismiss).toBe(onSkip);
   });
 
@@ -60,6 +66,14 @@ describe("tap outside the point author sheet", () => {
     const root = AttributionSheet(props) as ReactElement<Props>;
     expect(root.props.onDismiss).toBe(onClose);
     expect(onSkip).not.toHaveBeenCalled();
+  });
+
+  test("the mandatory sheet sends the tap outside to the warning, never to a skip (R105)", () => {
+    const onCloseAttempt = vi.fn();
+    const props = { model: {}, onCloseAttempt } as unknown as MandatoryAttributionSheetProps;
+    const root = MandatoryAttributionSheet(props) as ReactElement<Props>;
+    expect(root.type).toBe(SheetFrame);
+    expect(root.props.onDismiss).toBe(onCloseAttempt);
   });
 
   test("the sheet is modal for the screen reader", () => {
@@ -73,6 +87,37 @@ describe("tap outside the point author sheet", () => {
     const scrims = find(tree, (el) => el.props.onPress === onDismiss);
     expect(scrims).toHaveLength(1);
     expect(scrims[0]?.props.pointerEvents).not.toBe("none");
+  });
+});
+
+describe("Desfazer ponto on the mandatory sheet (R105)", () => {
+  const footerOf = (canUndoPoint: boolean) => {
+    const props = {
+      model: { refusal: null },
+      warning: null,
+      canUndoPoint,
+      onUndoPoint: vi.fn(),
+      onCloseAttempt: vi.fn(),
+    } as unknown as MandatoryAttributionSheetProps;
+    const root = MandatoryAttributionSheet(props) as ReactElement<
+      Props & { readonly footer: ReactElement<MandatoryFooterProps>; readonly footnote: string }
+    >;
+    const { footer } = root.props;
+    const render = footer.type as (props: MandatoryFooterProps) => ReactElement<Props>;
+    return { root, tree: render(footer.props), onUndoPoint: props.onUndoPoint };
+  };
+
+  test("shows the button when the point asked about is the last action", () => {
+    const { tree, onUndoPoint } = footerOf(true);
+    expect(find(tree, (el) => el.props.onPress === onUndoPoint)).toHaveLength(1);
+  });
+
+  test("hides it, and its mention in the footnote, when a newer point would be the one undone", async () => {
+    const { courtPlayersStrings } = await import("../../../strings/court-players.pt-BR");
+    const { root, tree, onUndoPoint } = footerOf(false);
+    expect(find(tree, (el) => el.props.onPress === onUndoPoint)).toHaveLength(0);
+    expect(root.props.footnote).toBe(courtPlayersStrings.attribution.mandatory.footnoteOlderPoint);
+    expect(root.props.footnote).not.toMatch(/Desfazer/u);
   });
 });
 

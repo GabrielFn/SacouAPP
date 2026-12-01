@@ -45,6 +45,9 @@ export const queryKeys = {
   courtUnsent: (roundId: string) => ["court-unsent", roundId] as const,
   /** Where a court session came from, read from the court log: outside the persisted allow list. */
   courtSessionOrigin: (courtSessionId: string) => ["court-session-origin", courtSessionId] as const,
+  /** The rule a match started with (R105 S6), read from the court database: outside the persisted allow list. */
+  courtMatchRule: (courtSessionId: string, matchId: string) =>
+    ["court-match-rule", courtSessionId, matchId] as const,
 };
 
 export type SacouQueryKey = readonly unknown[];

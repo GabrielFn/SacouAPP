@@ -44,7 +44,7 @@ describe("whether screen 31 opens in a session (D10)", () => {
 });
 
 describe("an unknown origin is off even when the settings say yes to everything (D10)", () => {
-  const everyRound = { individualPoints: () => true };
+  const everyRound = { individualPoints: () => true, individualPointsRequired: () => false };
 
   test("null and undefined origins never open screen 31", () => {
     expect(isIndividualPoints(null, everyRound)).toBe(false);
@@ -56,6 +56,7 @@ describe("an unknown origin is off even when the settings say yes to everything 
     const rounds = ["r1"];
     const live = {
       individualPoints: ({ roundId }: { roundId: string }) => rounds.includes(roundId),
+      individualPointsRequired: () => false,
     };
     const origin = { groupId: "g1", roundId: "r1" };
     expect(isIndividualPoints(origin, live)).toBe(true);

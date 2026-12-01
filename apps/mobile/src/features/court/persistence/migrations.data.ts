@@ -52,6 +52,14 @@ export const MIGRATION_STEPS: readonly string[] = [
   // The instant a court session was opened (R97, D4, ADR 0074): the silence of a list of rounds is
   // trusted only when the list was read after it. Null in the sessions opened before.
   `ALTER TABLE court_sessions ADD COLUMN opened_at INTEGER CHECK (opened_at >= 0);`,
+  // The rule a match started with (R105 S6): whether every point needs an author. Outside the stream,
+  // read once when the match is first on screen; only ids and a flag.
+  `CREATE TABLE court_match_rules (
+     court_session_id TEXT NOT NULL REFERENCES court_sessions (court_session_id),
+     match_id TEXT NOT NULL,
+     author_required INTEGER NOT NULL CHECK (author_required IN (0, 1)),
+     PRIMARY KEY (court_session_id, match_id)
+   ) STRICT;`,
 ];
 
 export const USER_VERSION_PRAGMA = "user_version";

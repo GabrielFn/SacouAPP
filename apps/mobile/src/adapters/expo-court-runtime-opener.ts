@@ -1,6 +1,7 @@
 import { err, ok } from "@sacou/volley-rules";
 
 import { createCourtEventRepository } from "../features/court/persistence/court-event-repository";
+import { createCourtMatchRulesRepository } from "../features/court/persistence/court-match-rules-repository";
 import { migrateDatabase } from "../features/court/persistence/migrations";
 import type { CourtRuntimeOpener } from "../features/court/ports/court-runtime";
 import { createCourtReplayer } from "../features/court/session/court-replay";
@@ -25,6 +26,7 @@ function createExpoCourtRuntimeOpener(file: string): CourtRuntimeOpener {
           log: createCourtEventRepository(database, ids),
           replayer: createCourtReplayer(),
           ids,
+          matchRules: createCourtMatchRulesRepository(database),
         });
       } catch {
         // The reason may carry a path or a message of the database: only the code is passed on.

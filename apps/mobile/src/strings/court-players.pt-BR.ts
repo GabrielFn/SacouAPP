@@ -39,6 +39,17 @@ export const courtPlayersStrings = {
     notPlausible: "não combina com o tipo",
     opponentError: (team: string) => `Erro do ${team}`,
     skip: "Pular",
+    // R105: the group asks for an author on every point; there is no "Pular".
+    mandatory: {
+      undoPoint: "Desfazer ponto",
+      warningChooseKindAndAuthor:
+        "Escolha o tipo do ponto e quem fez. Neste grupo, todo ponto precisa ser marcado.",
+      warningChooseAuthor: "Falta escolher quem fez o ponto.",
+      footnote: "Neste grupo, todo ponto precisa de autor. Marcou sem querer? Use Desfazer ponto.",
+      // Without "Desfazer ponto": the point asked about is not the last one (left over by Corrigir).
+      footnoteOlderPoint:
+        "Neste grupo, todo ponto precisa de autor. Os pontos sem autor vêm um de cada vez, do mais antigo.",
+    },
     footnote:
       "Toque fora da folha para fechar. Sem resposta, o ponto fica sem autor e dá pra preencher depois no Corrigir ou no fim do set.",
     // Screen 24: who scored each line, and the button to answer or change it.

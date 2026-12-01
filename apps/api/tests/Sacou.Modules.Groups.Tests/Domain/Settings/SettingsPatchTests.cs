@@ -20,6 +20,17 @@ public sealed class SettingsPatchTests
         Assert.Equal(["money.monthlyFeeCents", "scoring.bestOf"], patch.Value.Values.Keys.Order(StringComparer.Ordinal));
     }
 
+    [Fact]
+    public void ParsePatch_FromAnAppThatPredatesTheMandatoryAuthor_KeepsTheStoredValue()
+    {
+        var stored = SettingsResolver.ApplyPatch(Racha, ParsePatch("""{"schemaVersion":1,"mvp":{"individualPointsRequired":true}}""").Value);
+        var oldApp = ParsePatch("""{"schemaVersion":1,"mvp":{"enabled":true,"byStats":true,"voting":false,"individualPoints":true}}""");
+
+        Assert.True(oldApp.IsSuccess);
+        Assert.DoesNotContain("mvp.individualPointsRequired", oldApp.Value.Values.Keys);
+        Assert.Equal(SettingsValue.Of(true), SettingsResolver.ApplyPatch(stored, oldApp.Value).ValueOf("mvp.individualPointsRequired"));
+    }
+
     [Theory]
     [InlineData("""{"schemaVersion":1,"scoring":{"bestOf":null}}""", SettingsErrors.WrongType)]
     [InlineData("""{"schemaVersion":1,"scoring":null}""", SettingsErrors.WrongType)]

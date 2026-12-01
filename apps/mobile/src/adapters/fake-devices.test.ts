@@ -26,6 +26,21 @@ describe("the fakes keep the contract of the ports", () => {
     expect(guard.isBlocking()).toBe(false);
   });
 
+  test("the back button runs the attempt of the blocker and stays blocked (R105)", () => {
+    const guard = createFakeBackGuard();
+    const attempts = { count: 0 };
+    const release = guard.block(() => {
+      attempts.count += 1;
+    });
+    guard.pressBack();
+    guard.pressBack();
+    expect(attempts.count).toBe(2);
+    expect(guard.isBlocking()).toBe(true);
+    release();
+    guard.pressBack();
+    expect(attempts.count).toBe(2);
+  });
+
   test("the feedback is recorded in order", () => {
     const feedback = createFakeCourtFeedback();
     feedback.play("point");

@@ -28,7 +28,7 @@ import { deriveMatchRules } from "./derive-match-rules.js";
 import { checkDisplayText } from "./display-text.js";
 import { parseSettingsCatalog } from "./parse-catalog.js";
 import { parseLayer } from "./parse-layer.js";
-import { parseGroupSettings } from "./parse-settings.js";
+import { parseGroupSettings, parseServerGroupSettings } from "./parse-settings.js";
 import { resolveSettings } from "./resolve-settings.js";
 import { getSettingsTemplate, SETTINGS_CATALOG } from "./settings-catalog.js";
 import rawCatalog from "./settings-catalog.json" with { type: "json" };
@@ -206,6 +206,65 @@ describe("purity", () => {
     expect(Object.isFrozen(resolved.values.scoring)).toBe(true);
     expect(Object.isFrozen(resolved.sources)).toBe(true);
     expect(Object.isFrozen(round)).toBe(true);
+  });
+});
+
+describe("document from a server that predates a leaf (R105, criterion 49)", () => {
+  const withoutLeaf = (leaf: string) => {
+    const document = JSON.parse(JSON.stringify(defaultGroupSettings())) as {
+      mvp: Record<string, unknown>;
+    };
+    return {
+      ...document,
+      mvp: Object.fromEntries(Object.entries(document.mvp).filter(([key]) => key !== leaf)),
+    };
+  };
+
+  test("a missing individualPointsRequired reads as off", () => {
+    const parsed = parseGroupSettings(withoutLeaf("individualPointsRequired"));
+    expect(parsed.ok && parsed.value.mvp.individualPointsRequired).toBe(false);
+  });
+
+  test("any other missing leaf is still refused", () => {
+    expect(parseGroupSettings(withoutLeaf("individualPoints")).ok).toBe(false);
+  });
+
+  test("the server reader also fills the default of a missing known leaf", () => {
+    const parsed = parseServerGroupSettings(withoutLeaf("individualPointsRequired"));
+    expect(parsed.ok && parsed.value.mvp.individualPointsRequired).toBe(false);
+  });
+});
+
+describe("document from a server newer than the app (R105, forward compatibility)", () => {
+  const withExtras = () => {
+    const document = JSON.parse(JSON.stringify(defaultGroupSettings())) as {
+      mvp: Record<string, unknown>;
+    };
+    return {
+      ...document,
+      futureBlock: { anything: 1 },
+      mvp: { ...document.mvp, futureLeaf: true },
+    };
+  };
+
+  test("the server reader skips an unknown leaf and an unknown block", () => {
+    const parsed = parseServerGroupSettings(withExtras());
+    expect(parsed.ok).toBe(true);
+    expect(parsed.ok && Object.keys(parsed.value)).not.toContain("futureBlock");
+    expect(parsed.ok && Object.keys(parsed.value.mvp)).not.toContain("futureLeaf");
+  });
+
+  test("what the app sends is still refused with an unknown key", () => {
+    const parsed = parseGroupSettings(withExtras());
+    expect(!parsed.ok && parsed.error.code).toBe("settings.unknown-field");
+  });
+
+  test("the server reader keeps every other check", () => {
+    const document = withExtras();
+    expect(parseServerGroupSettings({ ...document, mvp: { ...document.mvp, enabled: 1 } }).ok).toBe(
+      false,
+    );
+    expect(parseServerGroupSettings({ ...document, schemaVersion: 2 }).ok).toBe(false);
   });
 });
 
