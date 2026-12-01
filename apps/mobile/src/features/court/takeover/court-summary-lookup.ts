@@ -2,7 +2,7 @@ import type { CourtSessionSummary } from "../../../services/api/sacou-api";
 import type { CourtAccountRef } from "../ports/court-account";
 import type { CourtSessionOrigin } from "../ports/court-event-log";
 import type { Scheduler } from "../../../services/scheduler/scheduler";
-import type { RoundCourt } from "../session/round-court";
+import { heldByAnotherAccount, type RoundCourt } from "../session/round-court";
 import { takeoverFailureOf } from "./api-calls";
 import { readCourtSummary, type CourtSummaryDeps } from "./read-court-summary";
 import type { TakeoverFailure } from "./takeover.reducer";
@@ -80,6 +80,8 @@ export async function lookUpCourtSummary(
  * stream, and this phone does not write it (no session with that ID, or another batch writes it now).
  * A session taken over whose refused points were not seen opens the court: the 09c comes first (D6),
  * even when its ID is not the stream's (opened offline, case B6); after "Entendi" the 09a follows.
+ * A session another account opened on this phone is never written by the account signed in, even
+ * with the same batch (the same phone, D8): the 09a comes first too (R104).
  * Without an answer (offline, still reading) or with no stream, the court opens as before.
  */
 export function opensTakeover(
@@ -87,6 +89,7 @@ export function opensTakeover(
   local: RoundCourt | null,
 ): boolean {
   if (lookup?.status !== "found") return false;
+  if (heldByAnotherAccount(local)) return true;
   if (local?.takenOver === true && local.refusedUnseen) return false;
   if (local?.courtSessionId !== lookup.summary.courtSessionId) return true;
   if (local.takenOver) return true;

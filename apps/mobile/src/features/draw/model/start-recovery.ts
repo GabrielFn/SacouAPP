@@ -17,6 +17,7 @@ const RECOVERY: Readonly<Record<StartFromDrawError, StartRecovery>> = {
   "no-permission": "none",
   "other-round-match-open": "none",
   "other-account": "none",
+  "other-account-unsent": "none",
   "match-open": "none",
   "close-other-failed": "none",
   failed: "none",

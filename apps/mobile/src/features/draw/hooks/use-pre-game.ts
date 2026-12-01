@@ -24,6 +24,7 @@ import {
   closeFirstOf,
   otherCourtView,
   stillToClose,
+  unsentForeignCourt,
   type CloseFirst,
   type OtherCourtView,
 } from "../model/other-court-view";
@@ -111,6 +112,7 @@ export function usePreGame(deps: PreGameDeps): PreGameModel {
     profilePositionsOf: profilePositionsOf(deps.members),
     preGame: deps.state.preGame,
   };
+  const local = court.status === "read" ? court.court : null;
   const start = useMutation({
     mutationFn: ({
       input: variables,
@@ -120,14 +122,19 @@ export function usePreGame(deps: PreGameDeps): PreGameModel {
       startOrTakeOver({
         check,
         lookUp: () => (online ? summary.refresh() : Promise.resolve(undefined)),
-        local: court.status === "read" ? court.court : null,
+        local,
+        confirmedClose: closeFirst?.courtSessionId ?? null,
         start: () => startFromDraw(runtime, origin, variables, closeFirst),
       }),
     networkMode: "always",
     gcTime: 0,
     scope: { id: `court-start:${deps.roundId}` },
     onSuccess: (result) => {
-      if (!result.ok) return;
+      if (!result.ok) {
+        // Nothing of that court is on the server to take over: its sheet asks to close it here.
+        if (result.error === "other-account-unsent") deps.dispatch({ type: "close-other-asked" });
+        return;
+      }
       if (result.value.kind === "court") {
         router.replace(courtHref("court", { courtSessionId: result.value.courtSessionId }));
       } else {
@@ -137,13 +144,13 @@ export function usePreGame(deps: PreGameDeps): PreGameModel {
   });
   // Read again once each start settles: a start may close the old match and then fail (R97, D5).
   const otherRead = useOtherRoundCourt(deps.roundId, start.isPending ? 0 : start.submittedAt);
-  const otherCourt = otherOf(otherRead, roundEnds);
   const answer = start.data;
   const run = (closeFirst: CloseFirst | null, check: SummaryCheck = "read") => {
     if (!start.isPending) start.mutate({ input, closeFirst, check });
   };
   const startError: StartFromDrawError | null =
     answer?.ok === false ? answer.error : start.error === null ? null : "failed";
+  const otherCourt = unsentForeignCourt(local, startError) ?? otherOf(otherRead, roundEnds);
   const attempt = start.variables;
   const startRecovery = startRecoveryOf(startError, attempt?.check ?? "read");
   return {

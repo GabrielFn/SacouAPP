@@ -43,6 +43,7 @@ function local(overrides: Partial<RoundCourt> = {}): RoundCourt {
     takenOver: false,
     refusedUnseen: false,
     unsentPoints: 0,
+    ownership: "own",
     ...overrides,
   };
 }

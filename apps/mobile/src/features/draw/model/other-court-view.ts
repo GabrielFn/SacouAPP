@@ -1,5 +1,6 @@
 import type { RoundEnd } from "../../court/ports/round-end-lookup";
 import type { OtherRoundCourt } from "../../court/session/other-round-court";
+import { heldByAnotherAccount, type RoundCourt } from "../../court/session/round-court";
 import { hasRoundEnded } from "../../court/session/round-end";
 
 /** What the 08 does about a match open in another round on this device (R97, D2 and D5; R104). */
@@ -50,6 +51,19 @@ export function otherCourtView(
     courtSessionId: other.courtSessionId,
     localDate: end.kind === "listed" ? end.localDate : null,
   };
+}
+
+/**
+ * The court of this round, opened here by another account, that the last start found with nothing on
+ * the server (`other-account-unsent`): the same sheet closes it (R104). `null` otherwise.
+ */
+export function unsentForeignCourt(
+  court: RoundCourt | null,
+  startError: string | null,
+): OtherCourtView | null {
+  return startError === "other-account-unsent" && heldByAnotherAccount(court)
+    ? { kind: "other-account", courtSessionId: court.courtSessionId }
+    : null;
 }
 
 /** The match "Começar partida" asks about before starting, or `null` when it starts at once. */

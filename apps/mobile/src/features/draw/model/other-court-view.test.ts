@@ -3,11 +3,18 @@ import { describe, expect, test } from "vitest";
 import type { RoundEnd } from "../../court/ports/round-end-lookup";
 import type { OtherRoundCourt } from "../../court/session/other-round-court";
 import { closeOtherBody } from "./close-other-text";
-import { closeFirstOf, closeSheetOf, otherCourtView, stillToClose } from "./other-court-view";
+import type { RoundCourt } from "../../court/session/round-court";
+import {
+  closeFirstOf,
+  closeSheetOf,
+  otherCourtView,
+  stillToClose,
+  unsentForeignCourt,
+} from "./other-court-view";
 import { initialDrawFlowState } from "./draw-flow.reducer";
 import { preGameReducer } from "./pre-game.reducer";
 import { canStart, startBlocker } from "./pre-game-selectors";
-import { startBlockerText } from "./pre-game-texts";
+import { startBlockerText, startErrorText } from "./pre-game-texts";
 
 const ENDS_AT = Date.parse("2026-11-19T23:00:00Z");
 const LISTED: RoundEnd = {
@@ -177,5 +184,45 @@ describe("the sheet 'Encerrar a partida antiga?' in the flow (R97, D5)", () => {
     expect(preGameReducer(initialDrawFlowState, { type: "close-other-asked" })).toBe(
       initialDrawFlowState,
     );
+  });
+});
+
+describe("the court of this round, opened here by another account (R104)", () => {
+  const COURT: RoundCourt = {
+    courtSessionId: "same-round",
+    startedMatches: 1,
+    openMatch: true,
+    batch: 1,
+    takenOver: false,
+    refusedUnseen: false,
+    unsentPoints: 0,
+    ownership: "other-account",
+  };
+  const OWN: RoundCourt = { ...COURT, ownership: "own" };
+
+  test("its open match does not turn the start off; this account's own still does", () => {
+    expect(startBlocker(0, COURT)).toBeNull();
+    expect(startBlocker(0, { ...COURT, ownership: "unowned" })).toBeNull();
+    expect(startBlocker(0, OWN)).toBe("open-match");
+    // The account not read yet: whose it is is not known, so it stays as this account's.
+    expect(startBlocker(0, { ...COURT, ownership: "account-pending" })).toBe("open-match");
+  });
+
+  test("with nothing of it on the server, its sheet is the one of another account", () => {
+    const view = unsentForeignCourt(COURT, "other-account-unsent");
+    expect(view).toEqual({ kind: "other-account", courtSessionId: "same-round" });
+    expect(closeSheetOf(true, view ?? { kind: "none" })).toBe("other-account");
+  });
+
+  test("any other answer of the start, or a court of this account, asks nothing", () => {
+    expect(unsentForeignCourt(COURT, null)).toBeNull();
+    expect(unsentForeignCourt(COURT, "other-account")).toBeNull();
+    expect(unsentForeignCourt(OWN, "other-account-unsent")).toBeNull();
+    expect(unsentForeignCourt(null, "other-account-unsent")).toBeNull();
+  });
+
+  test("each reason has its own words", () => {
+    expect(startErrorText("other-account")).toContain("assumir a quadra");
+    expect(startErrorText("other-account-unsent")).toContain("feche-a aqui");
   });
 });

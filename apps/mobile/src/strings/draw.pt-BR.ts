@@ -195,8 +195,12 @@ export const drawStrings = {
       // The summary of the court failed with a network (R103, S4): no new court beside another phone's.
       courtUnread:
         "Não deu para conferir se outro celular já marca esta rodada. Tente de novo ou comece mesmo assim: se outro celular já estiver marcando, os pontos daqui podem ser recusados.",
+      // Offline or with the summary unread: with a network the same tap leads to the 09a (R104).
       otherAccount:
-        "A quadra desta rodada foi aberta por outra conta. Entre com a conta que abriu a quadra.",
+        "A quadra desta rodada foi aberta por outra conta neste celular. Conecte-se à internet e tente de novo para assumir a quadra.",
+      // The server has nothing of that court: the sheet asks to close it here (R104).
+      otherAccountUnsent:
+        "A quadra desta rodada foi aberta por outra conta neste celular e não chegou ao servidor. Para começar, feche-a aqui.",
       noAccount: "Entre na sua conta para começar a partida.",
       // The server refused the summary of the court to this account (403, R103).
       noPermission: "Sua conta não marca pontos neste grupo. Peça ao admin para conferir.",

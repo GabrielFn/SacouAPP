@@ -30,6 +30,7 @@ const LOCAL: RoundCourt = {
   takenOver: false,
   refusedUnseen: false,
   unsentPoints: 0,
+  ownership: "own",
 };
 
 /** A summary that answers only when the test says so, as a slow network does. */

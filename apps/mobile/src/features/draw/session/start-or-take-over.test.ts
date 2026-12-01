@@ -27,6 +27,7 @@ const LOCAL: RoundCourt = {
   takenOver: false,
   refusedUnseen: false,
   unsentPoints: 0,
+  ownership: "own",
 };
 
 describe("Começar partida while the summary fails with a network (R103, criterion 9)", () => {

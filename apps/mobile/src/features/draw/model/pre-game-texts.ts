@@ -15,6 +15,7 @@ const START_ERROR_TEXT: Readonly<Record<StartFromDrawError, string>> = {
   "match-open": blocked.openMatch,
   failed: blocked.failed,
   "other-account": blocked.otherAccount,
+  "other-account-unsent": blocked.otherAccountUnsent,
   "no-account": blocked.noAccount,
   "close-other-failed": blocked.closeOtherFailed,
   "court-unread": blocked.courtUnread,
