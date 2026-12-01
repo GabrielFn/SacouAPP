@@ -16,7 +16,11 @@ Complemento do Gabriel, 01/12/2026, 01:32:
 2. **Escalação (tela 22): o aviso "fora de ordem" com "Corrigir" mostra o motivo.** Por exemplo: "Ana é central, mas está no lugar de ponteiro".
 3. **Configurações da partida (com "Começar partida"): o botão "Escalação" fica mais visível.** Hoje ele passa despercebido.
 4. **Configurações do grupo (com "Nova rodada" e "Convidar para o grupo"): o nome do grupo vai para baixo dos botões Voltar e Nova rodada**, como na tela da rodada. Hoje um nome grande fica embaixo do botão "Nova rodada".
-5. **Quadra vazia: a linha de 3 m (que o Gabriel chamou de "linha de três pontos") fica curta** e não chega de um lado ao outro. Com jogadores, ela aparece certa.
+5. **Placar (quadra em paisagem): a linha de 3 m (que o Gabriel chamou de "linha de três pontos") fica curta** e não chega de um lado ao outro. Prints do Gabriel: `quadra-vazia.jpg` (0 × 0) e `quadra-com-jogadores.jpg` (6 × 8). Na quadra vazia, a linha tracejada para a cerca de 85% da altura do quadrado. Com jogadores ela vai mais longe, mas também não encosta na linha de fundo. Valem os dois times, e a linha precisa ir de uma lateral à outra nos dois casos.
+
+### Achado no print, não pedido (confirmar com o Gabriel)
+
+6. Em `quadra-com-jogadores.jpg`, do lado do time que saca, a legenda "5x1 · rotação 3" fica por cima do nome do sacador ("Bjk…"), e o marcador do sacador (1, amarelo) fica em cima da borda da quadra.
 
 ## Onde está no código (levantamento de 01/12/2026)
 
@@ -24,7 +28,7 @@ Complemento do Gabriel, 01/12/2026, 01:32:
 - Texto do aviso: `warningText` em `apps/mobile/src/features/lineup/model/lineup-selectors.ts`; strings em `apps/mobile/src/strings/lineup.pt-BR.ts` (`misplacedOne/Two/Many`). Faixa amarela: `apps/mobile/src/features/lineup/ui/RoleWarningBanner.tsx`.
 - Chips da quadra: `apps/mobile/src/features/lineup/model/lineup-court.ts`.
 - Botão "Escalação" das configurações da partida: `apps/mobile/src/features/draw/ui/PreGameSheet.tsx` (`texts.lineup`, por volta da linha 194).
-- Linha de 3 m da quadra: `AttackLine` e `attackLinePlace` em `apps/mobile/src/features/court/ui/HalfCourt.tsx` (`Svg` com `width="100%"` dentro de um `View` absoluto). Hipótese a conferir no emulador: sem marcadores, o contêiner não tem a largura do quadrado. Também desenham a linha `apps/mobile/src/features/lineup/ui/LineupCourt.tsx` e `apps/mobile/src/features/auth/ui/CourtBackdrop.tsx`. Confirmar com o Gabriel em qual tela isso acontece se não der para reproduzir.
+- Linha de 3 m da quadra: `AttackLine` e `attackLinePlace` em `apps/mobile/src/features/court/ui/HalfCourt.tsx` (`Svg` com `width="100%"` dentro de um `View` absoluto). Hipótese a conferir no emulador: o contêiner da linha não tem a altura toda do quadrado, e menos ainda sem marcadores. Também desenham a linha `apps/mobile/src/features/lineup/ui/LineupCourt.tsx` e `apps/mobile/src/features/auth/ui/CourtBackdrop.tsx`. Confirmar com o Gabriel em qual tela isso acontece se não der para reproduzir.
 - Configurações do grupo: `apps/mobile/src/features/rounds/ui/GroupRoundsScreen.tsx`. A referência de cabeçalho é `RoundScreen.tsx` / `AdminRoundScreen.tsx`.
 
 ## Observação
