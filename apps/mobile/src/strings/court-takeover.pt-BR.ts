@@ -76,9 +76,9 @@ export const courtTakeoverStrings = {
       count === 1 ? "1 ponto não entrou" : `${String(count)} pontos não entraram`,
     undoTitle: "Um “Desfazer” não entrou",
     bodyNamed: (name: string, time: string) =>
-      `${name} assumiu o placar às ${time}. Estes pontos foram marcados neste celular depois disso, sem internet, e ficaram de fora.`,
+      `${name} assumiu o placar às ${time}. Estes pontos foram marcados neste celular depois disso e ficaram de fora.`,
     bodyUnnamed:
-      "Outro celular assumiu o placar. Estes pontos foram marcados neste celular depois disso, sem internet, e ficaram de fora.",
+      "Outro celular assumiu o placar. Estes pontos foram marcados neste celular depois disso e ficaram de fora.",
     bodyOtherFirst:
       "Outro celular já marcava esta quadra. Estes pontos foram marcados neste celular e ficaram de fora.",
     point: (team: string) => `Ponto do ${team}`,
