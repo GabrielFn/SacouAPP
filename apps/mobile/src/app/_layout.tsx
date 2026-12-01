@@ -15,6 +15,7 @@ import { expoScreenOrientation } from "../adapters/expo-screen-orientation";
 import { performanceClock } from "../adapters/performance-clock";
 import { reactNativeBackGuard } from "../adapters/react-native-back-guard";
 import { createReactNativeReducedMotion } from "../adapters/react-native-reduced-motion";
+import { createReactNativeScreenReaderAnnouncer } from "../adapters/react-native-screen-reader-announcer";
 import { reactNativeShareSheet } from "../adapters/react-native-share-sheet";
 import { expoFileShare } from "../adapters/expo-file-share";
 import { expoImageShare } from "../adapters/expo-image-share";
@@ -157,6 +158,7 @@ const realServices: Services = {
   courtThemePreference,
   backGuard: reactNativeBackGuard,
   reducedMotion: createReactNativeReducedMotion(),
+  screenReader: createReactNativeScreenReaderAnnouncer(),
   clock: performanceClock,
   keyboard: createReactNativeKeyboardVisibility(),
   benchmarkRuntimeOpener: expoBenchmarkRuntimeOpener,

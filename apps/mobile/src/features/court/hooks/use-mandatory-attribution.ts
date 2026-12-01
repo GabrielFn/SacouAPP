@@ -13,8 +13,10 @@ import {
   acceptsSheetTouch,
   attributionSheetReducer,
   INITIAL_ATTRIBUTION_SHEET,
+  type AttributionSheetState,
   type SheetWarning,
 } from "../attribution/attribution-sheet.reducer";
+import type { ScreenReaderAnnouncer } from "../ports/screen-reader-announcer";
 import { DEFAULT_POINT_KIND, type AuthoredPointKind } from "../attribution/attribution.reducer";
 import { canUndoAskedPoint } from "../attribution/mandatory-undo";
 import { refusalText } from "../model/refusal-text";
@@ -47,6 +49,20 @@ function warningText(warning: SheetWarning | null): string | null {
 }
 
 /**
+ * Each attempt to close reads the warning out: the live region of the notice does not read again a
+ * text that did not change, and the second attempt shows the same warning (R105).
+ */
+export function announceCloseWarning(
+  screenReader: ScreenReaderAnnouncer,
+  state: AttributionSheetState,
+): void {
+  const text = warningText(attributionSheetReducer(state, { type: "close-attempted" }).warning);
+  if (text !== null) {
+    screenReader.announce(text);
+  }
+}
+
+/**
  * "De quem foi?" when the group asks for an author on every point (R105). Which point it asks about
  * is read from the log, never kept: the oldest one without an answer. So "Desfazer" of the answer
  * brings the sheet back for the same point, and the leftovers of "Corrigir" are asked one by one.
@@ -58,7 +74,7 @@ export function useMandatoryAttribution(
   dispatch: (command: PlayCommand) => Promise<CommandResult>,
   enabled: boolean,
 ): MandatoryAttributionHandle {
-  const { courtRoster, clock } = useServices();
+  const { courtRoster, clock, screenReader } = useServices();
   const [state, send] = useReducer(attributionSheetReducer, INITIAL_ATTRIBUTION_SHEET);
   const pointEventId =
     enabled && timeline !== null ? (getUnattributedPoints(timeline)[0]?.eventId ?? null) : null;
@@ -150,6 +166,7 @@ export function useMandatoryAttribution(
     ),
     onCloseAttempt: useCallback(() => {
       send({ type: "close-attempted" });
-    }, []),
+      announceCloseWarning(screenReader, state);
+    }, [screenReader, state]),
   };
 }
