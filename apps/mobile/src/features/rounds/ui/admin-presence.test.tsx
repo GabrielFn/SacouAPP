@@ -22,7 +22,12 @@ vi.mock("react-native", () => ({ View: "View", Pressable: "Pressable", Text: "Te
 vi.mock("expo-router", () => ({ useRouter: () => ({ push: () => undefined }) }));
 vi.mock("../../../theme/theme-context", () => ({ useTheme: () => ({ tokens: { spacing: {} } }) }));
 vi.mock("../../court/hooks/use-round-court-entry", () => ({
-  useRoundCourtEntry: () => ({ available: true, open: () => undefined }),
+  useRoundCourtEntry: () => ({
+    available: true,
+    label: "Abrir quadra",
+    notice: null,
+    open: () => undefined,
+  }),
 }));
 vi.mock("../../../ui/BackBar", () => ({ BackBar: () => null }));
 vi.mock("../../../ui/Button", () => ({ Button: () => null }));

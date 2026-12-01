@@ -35,6 +35,12 @@ export const courtTakeoverStrings = {
       failed: "Não deu para assumir a quadra. Tente de novo.",
     },
   },
+  // "Abrir quadra" of the round (screens 06 and 26) when the tap opened nothing (R103, S4).
+  entry: {
+    retry: "Tentar de novo",
+    failed: "Não deu para ler a quadra desta rodada. Tente de novo.",
+    offline: "Sem internet. Conecte para abrir a quadra desta rodada.",
+  },
   // A round court opened without an account (ADR 0067, D8): its points are never sent.
   unowned: {
     title: "Esta quadra foi aberta sem conta",

@@ -7,6 +7,7 @@ import type { PendingRoundScreen } from "../navigation";
 import { dateSubtitle } from "./round-dates";
 import { hasEnded } from "./round-cards";
 import { dropInOpensPhrase } from "./round-clock";
+import type { RoundCourtPhase } from "../../court/takeover/round-court-entry";
 
 const { detail } = roundsStrings;
 const MANAGER_ROLES: ReadonlySet<GroupRole> = new Set(["admin", "coAdmin"]);
@@ -110,7 +111,6 @@ export function isEnded(round: Round, now: number): boolean {
 export interface AdminRoundOffers {
   readonly canAdd: boolean;
   readonly canRemove: boolean;
-  readonly courtEntryEnabled: boolean;
 }
 
 export function adminRoundOffers(
@@ -119,7 +119,13 @@ export function adminRoundOffers(
   attendanceEnabled: boolean,
 ): AdminRoundOffers {
   const open = !isCanceled(round) && !isEnded(round, now);
-  return { canAdd: attendanceEnabled && open, canRemove: open, courtEntryEnabled: open };
+  return { canAdd: attendanceEnabled && open, canRemove: open };
+}
+
+/** Where the round stands for "Abrir quadra" (screens 06 and 26): the court rules decide from it (R103). */
+export function roundCourtPhase(round: Round, now: number): RoundCourtPhase {
+  if (isCanceled(round)) return "canceled";
+  return isEnded(round, now) ? "ended" : "open";
 }
 
 /** The line of screen 06 about the window of the drop-ins, or `null` when there is none to tell. */
