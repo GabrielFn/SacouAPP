@@ -75,4 +75,25 @@ describe("the sheet of the mandatory author (R105, criteria 39 and 45)", () => {
   test("before the sheet is shown nothing is accepted", () => {
     expect(acceptsSheetTouch(INITIAL_ATTRIBUTION_SHEET, SHOWN_AT)).toBe(false);
   });
+
+  test("'Outro' is a type like the others: picked, a close asks only for the player", () => {
+    const state = run(shown, { type: "kind-chosen", kind: "other" }, { type: "close-attempted" });
+    expect(state.warning).toBe("choose-author");
+  });
+
+  test("a close attempt never forgets the type nor the point", () => {
+    const state = run(shown, { type: "kind-chosen", kind: "ace" }, { type: "close-attempted" });
+    expect(state).toMatchObject({ pointEventId: "p1", kind: "ace", shownAt: SHOWN_AT });
+  });
+
+  test("the cooldown is measured from the first showing, not from a redraw", () => {
+    const state = run(shown, { type: "point-shown", pointEventId: "p1", at: SHOWN_AT + 600 });
+    expect(acceptsSheetTouch(state, SHOWN_AT + POINT_COOLDOWN_MS - 1)).toBe(false);
+    expect(acceptsSheetTouch(state, SHOWN_AT + POINT_COOLDOWN_MS)).toBe(true);
+  });
+
+  test("another point restarts the cooldown", () => {
+    const state = run(shown, { type: "point-shown", pointEventId: "p2", at: SHOWN_AT + 5_000 });
+    expect(acceptsSheetTouch(state, SHOWN_AT + 5_000 + POINT_COOLDOWN_MS - 1)).toBe(false);
+  });
 });

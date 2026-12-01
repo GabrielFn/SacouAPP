@@ -102,6 +102,19 @@ describe("'Desfazer ponto' on the mandatory sheet (R105)", () => {
     expect(canUndoAskedPoint(scenario.timeline(), newest ?? null)).toBe(true);
   });
 
+  test("'Outro' with an author is an answer (criterion 40)", async () => {
+    const scenario = await startScenario();
+    await score(scenario, "a");
+    const [first] = pointIds(scenario);
+    const result = await scenario.controller.dispatch({
+      type: "attribute-point",
+      pointEventId: first ?? "",
+      authorship: { kind: "other", author: PEDRO },
+    });
+    expect(result.ok).toBe(true);
+    expect(pendingIds(scenario)).toEqual([]);
+  });
+
   test("not offered with no point asked about", async () => {
     const scenario = await startScenario();
     expect(canUndoAskedPoint(scenario.timeline(), null)).toBe(false);
