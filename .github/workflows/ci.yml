@@ -192,7 +192,7 @@ jobs:
   # always lands somewhere; a class in a named namespace stays in its shard.
   verify-api-integration:
     needs: changes
-    if: needs.changes.outputs.api != false
+    if: needs.changes.outputs.api != 'false'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     strategy:
@@ -221,7 +221,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles(Directory.Packages.props, global.json, **/*.csproj) }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', 'global.json', '**/*.csproj') }}
 
       # Outside Sacou.slnx, so `dotnet test` of verify-api skips it. Needs Docker (the runner has it). Zero tests
       # fail the step on purpose: no exit code is ignored. Decisions: docs/arquitetura/adr/0020-postgres-local-e-testes-de-integracao.md
@@ -231,7 +231,7 @@ jobs:
       # The 20,000th event of a full stream under 500 ms, and the lock of a cold one too (ADR 0081). Release, as the
       # budget is; the times go to the output of the step. Runs with the shard that holds the Matches namespace.
       - name: Measure the court stream at its ceiling
-        if: matrix.shard == matches-backup
+        if: matrix.shard == 'matches-backup'
         env:
           SACOU_PERF_GATE: "1"
         run: dotnet test --project apps/api/tests/Sacou.Integration.Tests -c Release --filter-class "*CourtVolumeTests" --output Detailed
@@ -240,7 +240,9 @@ jobs:
       # the package or the configuration changed it. Raising the package is a deliberate review.
       - name: Check Ryuk image digest
         run: |
-          docker image ls --digests --no-trunc             | grep --fixed-strings testcontainers/ryuk             | grep --fixed-strings sha256:7c1a8a9a47c780ed0f983770a662f80deb115d95cce3e2daa3d12115b8cd28f0
+          docker image ls --digests --no-trunc \
+            | grep --fixed-strings 'testcontainers/ryuk' \
+            | grep --fixed-strings 'sha256:7c1a8a9a47c780ed0f983770a662f80deb115d95cce3e2daa3d12115b8cd28f0'
 
   # Runs unless only apps/api/ changed (the contract in apps/api/openapi/ counts for the app). Lint,
   # lint:regression and the tests need the package build; lint:regression also probes dotnet (CA1502).
