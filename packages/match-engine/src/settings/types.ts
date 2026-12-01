@@ -82,6 +82,7 @@ export type MvpSettings = {
   readonly byStats: boolean;
   readonly voting: boolean;
   readonly individualPoints: boolean;
+  readonly individualPointsRequired: boolean;
 };
 
 export type MoneySettings = {

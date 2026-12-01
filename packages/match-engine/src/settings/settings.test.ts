@@ -209,6 +209,25 @@ describe("purity", () => {
   });
 });
 
+describe("document from a server that predates a leaf (R105, criterion 49)", () => {
+  const withoutLeaf = (leaf: string) => {
+    const document = JSON.parse(JSON.stringify(defaultGroupSettings())) as {
+      mvp: Record<string, unknown>;
+    };
+    delete document.mvp[leaf];
+    return document;
+  };
+
+  test("a missing individualPointsRequired reads as off", () => {
+    const parsed = parseGroupSettings(withoutLeaf("individualPointsRequired"));
+    expect(parsed.ok && parsed.value.mvp.individualPointsRequired).toBe(false);
+  });
+
+  test("any other missing leaf is still refused", () => {
+    expect(parseGroupSettings(withoutLeaf("individualPoints")).ok).toBe(false);
+  });
+});
+
 describe("display text", () => {
   test("refuses a lone surrogate, which the C# reader refuses as malformed JSON", () => {
     expect(checkDisplayText(`Quadra ${LONE_SURROGATE}`, VENUE_MAX_LENGTH)).toBe(

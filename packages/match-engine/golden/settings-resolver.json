@@ -162,7 +162,8 @@
         "enabled": null,
         "byStats": null,
         "voting": null,
-        "individualPoints": null
+        "individualPoints": null,
+        "individualPointsRequired": null
       },
       "money": {
         "enabled": null,
@@ -216,7 +217,8 @@
         "enabled": null,
         "byStats": null,
         "voting": null,
-        "individualPoints": null
+        "individualPoints": null,
+        "individualPointsRequired": null
       },
       "money": {
         "enabled": null,
@@ -1180,6 +1182,26 @@
     },
     "expectedSources": {
       "mvp.individualPoints": "round"
+    }
+  },
+  {
+    "id": "S10-round-mvp.individualPointsRequired",
+    "kind": "resolve",
+    "description": "Every leaf overridden once at each level that takes it",
+    "group": {
+      "template": "do-zero"
+    },
+    "round": {
+      "schemaVersion": 1,
+      "mvp": {
+        "individualPointsRequired": true
+      }
+    },
+    "expectedChanges": {
+      "mvp.individualPointsRequired": true
+    },
+    "expectedSources": {
+      "mvp.individualPointsRequired": "round"
     }
   },
   {
@@ -3649,6 +3671,7 @@
       "mvp.byStats": true,
       "mvp.voting": false,
       "mvp.individualPoints": false,
+      "mvp.individualPointsRequired": false,
       "money.enabled": false,
       "money.dropInFeeCents": 0,
       "money.monthlyFeeCents": 0
@@ -3697,6 +3720,7 @@
       "mvp.byStats": true,
       "mvp.voting": false,
       "mvp.individualPoints": false,
+      "mvp.individualPointsRequired": false,
       "money.enabled": true,
       "money.dropInFeeCents": 0,
       "money.monthlyFeeCents": 0
@@ -3745,6 +3769,7 @@
       "mvp.byStats": true,
       "mvp.voting": false,
       "mvp.individualPoints": false,
+      "mvp.individualPointsRequired": false,
       "money.enabled": false,
       "money.dropInFeeCents": 0,
       "money.monthlyFeeCents": 0
@@ -3793,6 +3818,7 @@
       "mvp.byStats": true,
       "mvp.voting": false,
       "mvp.individualPoints": false,
+      "mvp.individualPointsRequired": false,
       "money.enabled": false,
       "money.dropInFeeCents": 0,
       "money.monthlyFeeCents": 0
@@ -3841,6 +3867,7 @@
       "mvp.byStats": true,
       "mvp.voting": false,
       "mvp.individualPoints": false,
+      "mvp.individualPointsRequired": false,
       "money.enabled": false,
       "money.dropInFeeCents": 0,
       "money.monthlyFeeCents": 0
@@ -3898,6 +3925,7 @@
       "mvp.byStats": true,
       "mvp.voting": false,
       "mvp.individualPoints": false,
+      "mvp.individualPointsRequired": false,
       "money.enabled": false,
       "money.dropInFeeCents": 1500,
       "money.monthlyFeeCents": 5000

@@ -297,6 +297,14 @@
       "pro": true
     },
     {
+      "path": "mvp.individualPointsRequired",
+      "type": "boolean",
+      "default": false,
+      "levels": ["group", "round"],
+      "groupFact": false,
+      "pro": true
+    },
+    {
       "path": "money.enabled",
       "type": "boolean",
       "default": false,

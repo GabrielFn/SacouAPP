@@ -122,6 +122,10 @@ export const SETTINGS_SCREEN: readonly BlockSpec[] = [
       { row: { kind: "switch", path: "mvp.byStats" } },
       { row: { kind: "switch", path: "mvp.voting" } },
       { row: { kind: "switch", path: "mvp.individualPoints" } },
+      {
+        row: { kind: "switch", path: "mvp.individualPointsRequired" },
+        visibleWhen: (s) => s.mvp.individualPoints,
+      },
     ],
   },
 ];

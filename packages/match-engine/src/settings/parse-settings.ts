@@ -1,5 +1,6 @@
 import { deepFreeze, err, ok, type Result } from "@sacou/volley-rules";
 
+import { LEAVES_MISSING_FROM_OLDER_SERVERS } from "./constants.data.js";
 import { readSettingsTree, type LeafReading } from "./parse-tree.js";
 import { toGroupSettings } from "./settings-tree.js";
 import type { GroupSettings, SettingsError, SettingsField } from "./types.js";
@@ -7,6 +8,9 @@ import { checkValue } from "./value-rules.js";
 
 /** In a document, `null` is not "inherit": there is nothing above the group. */
 function readDocumentLeaf(field: SettingsField, raw: unknown, present: boolean): LeafReading {
+  if (!present && LEAVES_MISSING_FROM_OLDER_SERVERS.includes(field.path)) {
+    return { kind: "value", value: field.defaultValue };
+  }
   if (!present) {
     return { kind: "error", code: "settings.missing-field" };
   }
