@@ -281,7 +281,7 @@ Detalhes em `.specs/features/E6.2/plan.md`. **Resposta do Gabriel (25/11): "Apro
 224. Esconder os apelidos da página `/r` 7 dias depois da rodada? **Recomendação: sim.**
 225. Apagar do aparelho os pontos pendentes de quem exclui a conta? **Recomendação: sim.**
 226. Conta de teste e grupo de demonstração para o revisor da Play? **Recomendação: sim.**
-227. Começar pelo teste fechado da Play (12 testadores por 14 dias)? **Recomendação: sim**, se houver 12 ou mais pessoas com Android.
+227. Começar pelo teste fechado da Play (12 testadores por 14 dias)? **Recomendação: sim**, se houver 12 ou mais pessoas com Android. **Resposta do Gabriel (01/12): não, vai direto para a produção.**
 ## 25/11/2026: E6.3 (reexclusão depois de restaurar o backup), perguntas 228 a 231 (respondidas e aprovadas em 25/11)
 Detalhes em `.specs/features/E6.3/plan.md`. Nenhuma trava a S1.
 228. Forma do comando: (1) modo de comando no executável da API (`OperationCommands`), rodado no Cloud Shell pela imagem do ensaio; (2) rota no painel do operador; (3) script SQL. **Recomendação: 1.** **Resposta do Gabriel (25/11): 1.**
