@@ -36,24 +36,17 @@ export interface MyMatchesBodyProps {
 }
 
 export function MyMatchesBody({ view, onRetry }: MyMatchesBodyProps) {
-  const retry = { label: texts.retry, variant: "secondary" as const, onPress: onRetry };
-  switch (view.kind) {
-    case "loading":
-      return <LoadingState accessibilityLabel={texts.loading} />;
-    case "offline-empty":
-      return <EmptyState title={texts.offlineTitle} body={texts.offlineBody} actions={[retry]} />;
-    case "error":
-      return (
-        <EmptyState
-          alert
-          title={texts.loadFailed}
-          body={apiErrorText(view.error)}
-          actions={[retry]}
-        />
-      );
-    case "ready":
-      return <MatchRounds rounds={matchRoundsOf(view.report)} stale={view.stale} />;
+  if (view.kind === "ready") {
+    return <MatchRounds rounds={matchRoundsOf(view.report)} stale={view.stale} />;
   }
+  if (view.kind === "loading") return <LoadingState accessibilityLabel={texts.loading} />;
+  const actions = [{ label: texts.retry, variant: "secondary" as const, onPress: onRetry }];
+  if (view.kind === "offline-empty") {
+    return <EmptyState title={texts.offlineTitle} body={texts.offlineBody} actions={actions} />;
+  }
+  return (
+    <EmptyState alert title={texts.loadFailed} body={apiErrorText(view.error)} actions={actions} />
+  );
 }
 
 export interface MatchRoundsProps {

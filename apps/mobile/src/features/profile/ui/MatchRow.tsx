@@ -5,6 +5,7 @@ import { useTheme } from "../../../theme/theme-context";
 import { LockIcon } from "../../../ui/Icons";
 import { Text } from "../../../ui/Text";
 import type { MatchLineModel } from "../model/match-history";
+import { listRowStyle } from "./list-row-style";
 
 export interface MatchRowProps {
   readonly line: MatchLineModel;
@@ -26,16 +27,7 @@ function MatchRowFrame({ line, last, children, trailing }: MatchRowFrameProps) {
     <View
       accessible
       accessibilityLabel={line.accessibilityLabel}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: tokens.spacing.s10,
-        minHeight: tokens.sizes.settingRowMin,
-        paddingVertical: tokens.spacing.s10,
-        paddingHorizontal: tokens.spacing.m,
-        borderBottomWidth: last ? undefined : tokens.borderWidths.thin,
-        borderBottomColor: colors.borderDivider,
-      }}
+      style={{ ...listRowStyle(colors, tokens, last), minHeight: tokens.sizes.settingRowMin }}
     >
       <View style={{ flex: 1, gap: tokens.spacing.xs }}>
         <Text variant="bodyStrong" numberOfLines={1}>

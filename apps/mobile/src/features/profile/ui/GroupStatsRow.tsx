@@ -4,6 +4,7 @@ import { fontFamilies } from "../../../theme/tokens.data";
 import { useTheme } from "../../../theme/theme-context";
 import { Text } from "../../../ui/Text";
 import type { GroupStatsRowModel } from "../model/group-stats";
+import { listRowStyle } from "./list-row-style";
 
 export interface GroupStatsRowProps {
   readonly row: GroupStatsRowModel;
@@ -18,15 +19,7 @@ export function GroupStatsRow({ row, last }: GroupStatsRowProps) {
     <View
       accessible
       accessibilityLabel={[row.name, row.summary, row.modalityLabel].filter(Boolean).join(", ")}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: tokens.spacing.s10,
-        paddingVertical: tokens.spacing.s10,
-        paddingHorizontal: tokens.spacing.m,
-        borderBottomWidth: last ? undefined : tokens.borderWidths.thin,
-        borderBottomColor: colors.borderDivider,
-      }}
+      style={listRowStyle(colors, tokens, last)}
     >
       <View style={{ flex: 1, gap: tokens.spacing.xs }}>
         <Text variant="bodyStrong" numberOfLines={1}>

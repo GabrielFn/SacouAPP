@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 using Sacou.Http;
-using Sacou.Http.RateLimiting;
 using Sacou.Modules.Groups.Contracts;
 using Sacou.Modules.Identity.Contracts;
 using Sacou.Modules.Stats.GetMyStats;
@@ -25,10 +24,7 @@ internal static class GetMyMatchesEndpoint
 
     public static IEndpointRouteBuilder MapGetMyMatches(this IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapGet(Route, HandleAsync).WithName(Name).RequireAuthorization().RequireRateLimiting(RateLimitPolicies.CourtSync)
-            .WithNoStore()
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status403Forbidden);
+        endpoints.MapGet(Route, HandleAsync).WithName(Name).AsOwnSeasonRead();
         return endpoints;
     }
 
