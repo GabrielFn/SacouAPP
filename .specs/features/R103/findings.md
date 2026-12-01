@@ -22,6 +22,12 @@ Capturas no scratchpad da sessão (não versionadas): início, grupo, quadra blo
   **A conferir no aparelho do Gabriel** (build de desenvolvimento): se o NetInfo dá `isInternetReachable: false` na rede dele; se der, as outras consultas do app (padrão `online`) também pausam e mostram só o cache.
 - **F2 (item 2).** A quadra bloqueada (outra conta, sem conta, 09b) lê o papel da conta no grupo da sessão (`useGroup`) e só oferece "Assumir a quadra"/"Assumir de volta" a Admin, Co-admin e Placar (`takeOverOfferOf`). Jogador vê só "Sair da quadra" com texto próprio; papel ainda não lido: sem botão.
 
+## Correções da Parte 2 (01/12/2026)
+
+- **Item 5 (ninguém tinha por onde assumir).** "Abrir quadra" aparece na 06 e na 26 para Admin, Co-admin e Placar; com a rodada encerrada, enquanto o servidor tem partida aberta. No caso real: o Admin (ou Placar) em outro celular abre a rodada encerrada, toca "Abrir quadra", assume na 09a e encerra a partida pelo menu.
+- **Item 1 (barra "EM QUADRA" de outra conta).** "Sair da quadra" só voltava ao Início e a barra continuava: ela agora só mostra a quadra da conta logada. Se a quadra de outra conta nunca chegou ao servidor, ela fica guardada no aparelho até a conta dona entrar (os pontos só saem com ela, ADR 0067, D8).
+- **H2, H3, H5** corrigidas (S3 e S4); **H6** na Parte 1. **H7, H8, H9, H10** ficam para o roteiro de dois aparelhos (S1), sem mudança de código.
+
 ## Revisão da Parte 1 (01/12/2026): a conferir no aparelho e fora de escopo
 
 - **A conferir no aparelho:** o papel em `BlockedCourtScreen` vem da consulta do grupo (`useGroup`), que usa o `networkMode` padrão (`online`). Com o mesmo falso offline do F3 (NetInfo dizendo "offline" com internet) e sem o grupo no cache, a consulta pausa: o papel fica como "ainda não lido" e a tela mostra só "Sair da quadra", sem "Assumir". Com a consulta em erro (ex-membro/404, sem rede e sem cache) a tela já mostra o texto próprio (`bodyRoleUnread`).

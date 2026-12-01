@@ -28,6 +28,12 @@ export interface CourtSync extends CourtSyncHooks {
   readonly getSnapshot: () => CourtSyncSnapshot;
   /** Told when the loop wrote a halt or a take-over in a session, so its court reads the file again. */
   onSessionChanged(listener: (courtSessionId: string) => void): () => void;
+  /**
+   * Asks the server who writes this session when this phone has nothing left to send (R103, S3): when
+   * another phone took it over, the session is marked as the 409 of an upload would, and the listeners
+   * of `onSessionChanged` are told. It never rejects; a read that fails changes nothing.
+   */
+  checkWriter(courtSessionId: string): Promise<void>;
   /** Told when another account signs in or out, so an open court asks again whose it is. */
   onAccountChanged(listener: () => void): () => void;
   countUnsent(): Promise<UnsentSummary>;

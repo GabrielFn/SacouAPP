@@ -10,6 +10,7 @@ import { useBackGuard } from "../../../features/court/hooks/use-back-guard";
 import { useAttributionSheet } from "../../../features/court/hooks/use-attribution-sheet";
 import { useCourtGuard } from "../../../features/court/hooks/use-court-guard";
 import { useCourtSession } from "../../../features/court/hooks/use-court-session";
+import { useWriterWatch } from "../../../features/court/hooks/use-writer-watch";
 import { useCourtRoute } from "../../../features/court/hooks/use-court-route";
 import { useCourtScreenModel } from "../../../features/court/hooks/use-court-screen-model";
 import { useIndividualPoints } from "../../../features/court/hooks/use-individual-points";
@@ -75,6 +76,8 @@ export default function CourtRoute() {
   useEffect(() => {
     if (focused && blocked) reload();
   }, [focused, blocked, reload]);
+  // The court that marks asks who writes it: another phone that took it over stops this one (R103).
+  useWriterWatch(courtSessionId, { focused, blocked, ready: view.status === "ready" });
 
   if (block !== null) {
     return (

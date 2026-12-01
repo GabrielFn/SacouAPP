@@ -1,7 +1,7 @@
 # R103 · Testar e corrigir "assumir a quadra"
 
 **Approved**: 2026-12-01 - user: "pode seguir, aprovo com as recomendações" (Q1/301: em parte respondida pela análise no celular, ver `findings.md`)
-**Settled mid-build:** none
+**Settled mid-build:** 2026-12-01 - pergunta 305 (08 com o resumo do servidor falhando e sem quadra local) - user: "opção 2" (mostrar o motivo e oferecer "Começar mesmo assim", exceto no 403; ver critério 9)
 **Review:** <a escrever>
 **Fix pass:** <a escrever>
 
@@ -97,7 +97,7 @@ stateDiagram-v2
 
 | Front | What changes |
 | --- | --- |
-| domain | Nada no `CourtTakeover`. No app, o papel `scorekeeper` passa a abrir a quadra da rodada (Q2) - quem ramifica hoje: `managesRounds`, `RoundScreen`, `canDraw` |
+| domain | Nada no `CourtTakeover`. No app, o papel `scorekeeper` passa a abrir a quadra da rodada (Q2): `offersRoundCourt` e `writesCourt` decidem por papel e fase da rodada, nas telas 06 e 26 (AD-012). `CourtSync` ganha `checkWriter` (Q3) |
 | stored data | nada a migrar (SQLite e Postgres sem coluna nova) |
 | readers | tela 26 (entrada do Placar, se Q2), 06 depois do `endsAt` (Q4), quadra do celular A (descoberta, Q3), 09c (texto, H3) |
 
@@ -112,6 +112,7 @@ None - nenhuma rota nova nem assinatura mudada. Se Q3 escolher a descoberta pelo
 None - toda correção prevista é de app (entrada, leitura periódica, textos) ou teste; nenhum esquema, contrato ou dependência nova. Se a fase 1 achar defeito na API que pede mudança de contrato, ele volta a este plano como porta antes de construir.
 
 - Nothing else in this change is hard to reverse
+- Built (01/12): Parte 1 = F3 + F2 (PR #305); Parte 2 = S2, S4 (critérios 9 a 11), S3 (critérios 7 e 8) e a barra "EM QUADRA" só da conta logada. Critério 11 foi além do texto: vale também para a rodada encerrada antes da hora (o caso real do `findings.md`; o app não distingue as duas, e a API aceita). Detalhe na emenda R103 do ADR 0067. S1 (dois aparelhos) e S5 (só conferência, sem código novo) ficam com o roteiro do orquestrador
 
 ## Criteria
 
@@ -138,7 +139,7 @@ A lista do que falha, com captura, conferida com o Gabriel.
 
 ### S4: entradas que falham sem aviso (P2)
 
-9. IF o resumo falha com internet (429 esgotado, 5xx, 401) THEN "Abrir quadra" (06) e "Começar partida" (08) SHALL mostrar o texto da falha com "Tentar de novo" e não abrir quadra nova
+9. IF o resumo falha com internet (429 esgotado, 5xx, 401) THEN "Abrir quadra" (06) e "Começar partida" (08) SHALL mostrar o texto da falha com "Tentar de novo" e não abrir quadra nova. Decisão da pergunta 305 (01/12/2026, "opção 2"), só no 08 e só sem quadra da rodada no aparelho: 429 esgotado, 5xx ou prazo de 20 s SHALL mostrar o motivo com "Tentar de novo" e "Começar mesmo assim"; 401 SHALL mostrar "Entre na sua conta para começar a partida." com "Começar mesmo assim"; 403 SHALL mostrar só o motivo. "Começar mesmo assim" SHALL começar a partida sem ler o resumo (quadra local, como offline), que pode ser recusada depois com o aviso da 09c
    - `failed` + sem quadra no aparelho → texto, nada aberto; `none` (404) → abre como hoje; offline → abre como hoje
 10. IF a 09a abre sem internet THEN ela SHALL mostrar "Sem internet. Conecte para assumir a quadra." em até 1 s, e "Tentar de novo" quando a rede voltar
 11. WHERE Q4 aprovar, WHILE a rodada passou do `endsAt` sem ter sido encerrada nem cancelada e o servidor tem stream com partida aberta, the 06 SHALL mostrar "Abrir quadra"
@@ -177,7 +178,8 @@ A lista do que falha, com captura, conferida com o Gabriel.
 
 | Source shows | Product shows | Confirmed |
 | --- | --- | --- |
-| `RodadaJogador.dc.html` (26) sem entrada para a quadra | "Abrir quadra" para o Placar (se Q2 = 1) | n - aguarda Q2 (vira AD-NNN) |
+| `RodadaJogador.dc.html` (26) sem entrada para a quadra | "Abrir quadra" para o Placar, acima do rodapé da tela | y - Q2 = 1 na aprovação de 01/12 (AD-012) |
+| `Rodada.dc.html` (06) encerrada só com "Ver resumo" | "Abrir quadra" acima de "Ver resumo" enquanto o servidor tem partida aberta | y - Q4 = 1 na aprovação de 01/12 |
 | `AssumirQuadra.dc.html` com "Só olhar" | Sem "Só olhar", "Voltar" fecha | y - respostas 75 e 82 (ADR 0067) |
 
 ## Sources

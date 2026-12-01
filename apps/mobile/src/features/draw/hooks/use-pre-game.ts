@@ -21,11 +21,13 @@ import type { DrawFlowAction, DrawFlowState } from "../model/draw-flow.reducer";
 import { positionsOf } from "../model/default-lineup";
 import type { MatchStartInput } from "../model/match-start";
 import { otherCourtView, type OtherCourtView } from "../model/other-court-view";
+import { startRecoveryOf, type StartRecovery } from "../model/start-recovery";
 import {
   startFromDraw,
   startOrTakeOver,
   type CourtOpening,
   type StartFromDrawError,
+  type SummaryCheck,
 } from "../session/start-from-draw";
 
 export interface PreGameDeps {
@@ -49,10 +51,14 @@ export interface PreGameModel {
   readonly starting: boolean;
   /** Why the last "Começar partida" did not start, `null` otherwise. */
   readonly startError: StartFromDrawError | null;
+  /** What the sheet offers after that failure (question 305): derived, never stored. */
+  readonly startRecovery: StartRecovery;
   /** "Sortear": the coin decides who serves first (D10). */
   readonly flip: () => void;
   /** "Começar partida": with a forgotten match it opens the sheet "Encerrar a partida antiga?" first. */
   readonly start: () => void;
+  /** "Começar mesmo assim": the start without the summary of the server (question 305). */
+  readonly startAnyway: () => void;
   /** "Abrir a partida aberta" (R97, D2). */
   readonly openOther: () => void;
   /** "Encerrar e começar" of the sheet (R97, D5). */
@@ -64,6 +70,7 @@ interface StartVariables {
   readonly input: MatchStartInput;
   /** The forgotten match to end before starting, confirmed on the sheet, or `null`. */
   readonly closeFirst: string | null;
+  readonly check: SummaryCheck;
 }
 
 function otherOf(read: OtherRoundCourtRead, rounds: RoundEndLookup): OtherCourtView {
@@ -101,8 +108,10 @@ export function usePreGame(deps: PreGameDeps): PreGameModel {
     mutationFn: ({
       input: variables,
       closeFirst,
+      check,
     }: StartVariables): Promise<Result<CourtOpening, StartFromDrawError>> =>
       startOrTakeOver({
+        check,
         lookUp: () => (online ? summary.refresh() : Promise.resolve(undefined)),
         local: court.status === "read" ? court.court : null,
         start: () => startFromDraw(runtime, origin, variables, closeFirst),
@@ -123,23 +132,35 @@ export function usePreGame(deps: PreGameDeps): PreGameModel {
   const otherRead = useOtherRoundCourt(deps.roundId, start.isPending ? 0 : start.submittedAt);
   const otherCourt = otherOf(otherRead, roundEnds);
   const answer = start.data;
-  const run = (closeFirst: string | null) => {
-    if (!start.isPending) start.mutate({ input, closeFirst });
+  const run = (closeFirst: string | null, check: SummaryCheck = "read") => {
+    if (!start.isPending) start.mutate({ input, closeFirst, check });
   };
+  const startError: StartFromDrawError | null =
+    answer?.ok === false ? answer.error : start.error === null ? null : "failed";
+  const attempt = start.variables;
+  const startRecovery = startRecoveryOf(startError, attempt?.check ?? "read");
   return {
     input,
     court,
     otherCourt,
     readingOther: otherRead.status === "reading",
     starting: start.isPending,
-    startError:
-      answer?.ok === false ? answer.error : start.error === null ? null : ("failed" as const),
+    startError,
+    startRecovery,
     flip: () => {
       deps.dispatch({ type: "first-server-chosen", side: coinFlip.flip() });
     },
     start: () => {
       if (otherCourt.kind === "forgotten") deps.dispatch({ type: "close-other-asked" });
       else run(null);
+    },
+    startAnyway: () => {
+      if (startRecovery === "none") return;
+      // The old match confirmed on the sheet for the attempt that failed is still the one to end.
+      const confirmed = attempt?.closeFirst ?? null;
+      const stillForgotten =
+        otherCourt.kind === "forgotten" && otherCourt.courtSessionId === confirmed;
+      run(stillForgotten ? confirmed : null, "skipped");
     },
     openOther: () => {
       if (otherCourt.kind === "open") {

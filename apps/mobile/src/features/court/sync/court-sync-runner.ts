@@ -1,4 +1,5 @@
 import type { NetworkStatus } from "../../../services/api/network-status";
+import type { SacouApi } from "../../../services/api/sacou-api";
 import type { RandomSource } from "../../../services/random/random-source";
 import type { AppForeground } from "../ports/app-foreground";
 import type { Clock } from "../ports/clock";
@@ -13,9 +14,11 @@ import {
   INITIAL_COURT_SYNC_STATE,
   type CourtSyncAction,
 } from "./court-sync.reducer";
+import { detectTakeover } from "./detect-takeover";
 import { uploadSession, type UploadDeps, type UploadOutcome } from "./upload-session";
 
-export interface CourtSyncRunnerDeps extends Omit<UploadDeps, "onSessionChanged"> {
+export interface CourtSyncRunnerDeps extends Omit<UploadDeps, "onSessionChanged" | "api"> {
+  readonly api: UploadDeps["api"] & Pick<SacouApi, "getCourtSession">;
   readonly account: CourtAccount;
   readonly network: NetworkStatus;
   readonly foreground: AppForeground;
@@ -130,6 +133,14 @@ export function createCourtSyncRunner(deps: CourtSyncRunnerDeps): CourtSync {
     dispatch({ type: "poked" });
   };
 
+  async function checkWriter(courtSessionId: string): Promise<void> {
+    const account = await deps.account.current();
+    const device = await deps.log.getDeviceId();
+    if (account === null || !device.ok) return;
+    const check = { courtSessionId, account, deviceId: device.value };
+    if (await detectTakeover(deps, check)) notifySession(courtSessionId);
+  }
+
   return {
     start() {
       if (unsubscribes.value.length > 0) return;
@@ -150,6 +161,7 @@ export function createCourtSyncRunner(deps: CourtSyncRunnerDeps): CourtSync {
       dispatch({ type: "stopped" });
     },
     notifyAppended: poke,
+    checkWriter: (courtSessionId) => checkWriter(courtSessionId).catch(() => undefined),
     async ownerKey() {
       return (await deps.account.current())?.key ?? null;
     },

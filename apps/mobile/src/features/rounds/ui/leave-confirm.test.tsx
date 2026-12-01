@@ -14,6 +14,9 @@ vi.mock("expo-router", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("../../../theme/theme-context", () => ({
   useTheme: () => ({ tokens: { spacing: { s: 8 } } }),
 }));
+vi.mock("../../court/hooks/use-round-court-entry", () => ({
+  useRoundCourtEntry: () => ({ available: false, label: "", notice: null, open: () => undefined }),
+}));
 vi.mock("../../../ui/BackBar", () => ({ BackBar: () => null }));
 vi.mock("../../../ui/Button", () => ({ Button: function Button() {} }));
 vi.mock("../../../ui/ConfirmSheet", () => ({ ConfirmSheet: function ConfirmSheet() {} }));
