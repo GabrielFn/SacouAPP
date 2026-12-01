@@ -9,6 +9,9 @@ import { accountRef, createSyncHarness, settled } from "./court-sync.test.fixtur
 import { detectTakeover, watchWriter, WRITER_CHECK_INTERVAL_MS } from "./detect-takeover";
 
 const SENT = 3;
+const SECOND_READ = 2;
+/** The batch the server gives the phone that takes the court back from batch 2. */
+const TAKEN_BACK_BATCH = 3;
 
 async function sentAndTakenOver() {
   const harness = await createSyncHarness();
@@ -91,6 +94,29 @@ describe("the phone that marks finds out it was taken over (R103, S3, criterion 
     await settled(harness.sync());
     const loaded = await harness.log.load(SESSION_A);
     expect(loaded.ok && loaded.value.refused).toHaveLength(1);
+  });
+
+  test("the batch of this phone changed while the summary was read: nothing is marked", async () => {
+    const { harness } = await sentAndTakenOver();
+    const reads = { count: 0 };
+    const log: typeof harness.log = {
+      ...harness.log,
+      // The second read finds the batch the server gave: this phone took the court back meanwhile.
+      load: async (courtSessionId) => {
+        const loaded = await harness.log.load(courtSessionId);
+        reads.count += 1;
+        if (!loaded.ok || reads.count < SECOND_READ) return loaded;
+        return { ...loaded, value: { ...loaded.value, batch: TAKEN_BACK_BATCH } };
+      },
+    };
+    const marked = await detectTakeover(
+      { log, api: harness.server.api },
+      { courtSessionId: SESSION_A, account: harness.owner, deviceId: harness.deviceId },
+    );
+    expect(marked).toBe(false);
+    expect(reads.count).toBe(SECOND_READ);
+    const loaded = await harness.log.load(SESSION_A);
+    expect(loaded.ok && loaded.value.takenOverBatch).toBeNull();
   });
 
   test("another account signed in, or a summary that fails: nothing changes", async () => {

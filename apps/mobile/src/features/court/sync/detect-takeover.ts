@@ -45,7 +45,8 @@ async function idleWriterOf(
  * only hears it on the next point (ADR 0067, D3), and until then the court took taps for a score nobody
  * else saw. With nothing pending, the summary is read once; a batch above the one this phone writes
  * marks the take-over as the 409 would, with nothing refused. The file is read again after the answer:
- * a point marked meanwhile is pending, so its upload settles it (and shows it on the 09c).
+ * a point marked meanwhile is pending, so its upload settles it (and shows it on the 09c), and a batch
+ * that is no longer the one compared (this phone took the court back meanwhile) marks nothing.
  * Resolves `true` when it marked the session.
  */
 export async function detectTakeover(
@@ -64,7 +65,7 @@ export async function detectTakeover(
   const { currentBatch } = summary.value;
   if (currentBatch <= before.batch) return false;
   const now = await idleWriterOf(log, check);
-  if (now === null) return false;
+  if (now === null || now.batch !== before.batch) return false;
   const marked = await log.markTakenOver(courtSessionId, deviceId, {
     currentBatch,
     lastStoredSequence: now.ackedSequence,
