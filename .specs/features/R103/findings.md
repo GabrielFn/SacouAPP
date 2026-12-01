@@ -11,3 +11,13 @@ Conta logada: **Jogador** no grupo Voleibolers. Nada foi marcado nem confirmado.
 5. Pela leitura do código, Admin e Co-admin não veem "Abrir quadra" na 06 depois do fim da rodada (H4) e o Placar não tem entrada (H1). Com a rodada encerrada cedo, **ninguém tem por onde assumir**, embora a API aceite assumir em rodada encerrada (`TakeOverCourtHandler.cs` só confere se a rodada existe).
 
 Capturas no scratchpad da sessão (não versionadas): início, grupo, quadra bloqueada e 09a presa.
+
+## Correções da Parte 1 (01/12/2026)
+
+- **F3 (item 3, "Lendo a quadra..." sem fim).** A causa não foi provada no aparelho; a leitura do código deixa três caminhos em que o resumo nunca responde, e a correção fecha os três:
+  1. *Mais provável:* a consulta do resumo usava o `networkMode` padrão (`online`) do TanStack. O `onlineManager` segue o NetInfo (`isConnected && isInternetReachable !== false`); quando a sondagem de alcance do NetInfo falha (DNS privado, bloqueador, portal), ele diz "offline" com a internet funcionando, a consulta **pausa** e nunca chama a API. Bate com o caso: um Jogador receberia 403 na hora (`WriteCourt`) e veria "Você não tem permissão", não a leitura sem fim; logo a chamada nem saiu. Agora `networkMode: "always"`: sem rede, o cliente HTTP devolve `offline` e a 09a mostra "Sem internet. Conecte para assumir a quadra." (critério 10).
+  2. `getIdToken` do Firebase e `accountKeyOf` não têm limite de tempo (só o `fetch` tem 15 s): um token que não renova deixava a leitura pendurada.
+  3. Três esperas de `Retry-After` (429/503) somam mais de 1 minuto.
+  Para 2 e 3, a leitura desiste em 20 s (`COURT_SUMMARY_DEADLINE_MS`) e vira falha com "Tentar de novo".
+  **A conferir no aparelho do Gabriel** (build de desenvolvimento): se o NetInfo dá `isInternetReachable: false` na rede dele; se der, as outras consultas do app (padrão `online`) também pausam e mostram só o cache.
+- **F2 (item 2).** A quadra bloqueada (outra conta, sem conta, 09b) lê o papel da conta no grupo da sessão (`useGroup`) e só oferece "Assumir a quadra"/"Assumir de volta" a Admin, Co-admin e Placar (`takeOverOfferOf`). Jogador vê só "Sair da quadra" com texto próprio; papel ainda não lido: sem botão.
