@@ -21,3 +21,8 @@ Capturas no scratchpad da sessão (não versionadas): início, grupo, quadra blo
   Para 2 e 3, a leitura desiste em 20 s (`COURT_SUMMARY_DEADLINE_MS`) e vira falha com "Tentar de novo".
   **A conferir no aparelho do Gabriel** (build de desenvolvimento): se o NetInfo dá `isInternetReachable: false` na rede dele; se der, as outras consultas do app (padrão `online`) também pausam e mostram só o cache.
 - **F2 (item 2).** A quadra bloqueada (outra conta, sem conta, 09b) lê o papel da conta no grupo da sessão (`useGroup`) e só oferece "Assumir a quadra"/"Assumir de volta" a Admin, Co-admin e Placar (`takeOverOfferOf`). Jogador vê só "Sair da quadra" com texto próprio; papel ainda não lido: sem botão.
+
+## Revisão da Parte 1 (01/12/2026): a conferir no aparelho e fora de escopo
+
+- **A conferir no aparelho:** o papel em `BlockedCourtScreen` vem da consulta do grupo (`useGroup`), que usa o `networkMode` padrão (`online`). Com o mesmo falso offline do F3 (NetInfo dizendo "offline" com internet) e sem o grupo no cache, a consulta pausa: o papel fica como "ainda não lido" e a tela mostra só "Sair da quadra", sem "Assumir". Com a consulta em erro (ex-membro/404, sem rede e sem cache) a tela já mostra o texto próprio (`bodyRoleUnread`).
+- **Fora de escopo (registrar para depois):** a 09b para Jogador não tem texto explicando por que não há "Assumir de volta"; mostra só "Sair da quadra". O mesmo vale para o papel que não pôde ser lido.
