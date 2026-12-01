@@ -91,6 +91,7 @@
 | E5.2b | Feita | PR #274, ADR 0080 D16 (falhas inesperadas de login no Sentry: etapa, código e tipo por listas fechadas, pilha sem mensagem; perguntas 255 a 257). Revisor e segurança Opus, correção por desenvolvedor Opus novo, verificador Opus, testador Sonnet 9 de 10. Chega ao celular por EAS Update no `production`, que o Gabriel publica. |
 
 ## Em andamento
+- 01/12/2026, manhã: planos da R102 e da R103 aprovados ("pode seguir, aprovo com as recomendações"). Em andamento: **R103** com desenvolvedor **Fable** (pedido do Gabriel), branch `task/R103-court-takeover` (F3 `2bc897c0` feito pelo Opus parado; F2 em `wip` `d3ab3f5d`); **R102 PR A** (S1–S4) com desenvolvedor Sonnet, branch `task/R102-a-groups-rounds`. Depois: R102 PR B (S5–S8) e a reprodução com dois aparelhos (S1 da R103, orquestrador). Merge do #303 bloqueado no modo automático: fica com o Gabriel.
 - 01/12/2026, madrugada: **E6.9 e E6.13 feitas**, API em produção (`69172d0f`) e EAS Update `production` (`f1bc86f9`). CI da API em 4 partes paralelas (#301, ~8 min). Próximo passo no [diário de 01/12](sessoes/2026-12-01.md).
 - 30/11/2026, noite: **E6.12 feita** (#286 e #288 na `main`). Deploy da API `46478418717` (#286) esperando aprovação; o do #288 o substitui. Próximo passo no [diário de 30/11](sessoes/2026-11-30.md).
 - 29/11/2026: **login com Google no app da Play corrigido** (certificado original da linhagem da Play no Firebase) e **#276** (apelido na página da rodada). Próximo passo no [diário de 29/11](sessoes/2026-11-29.md).
