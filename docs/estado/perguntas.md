@@ -360,3 +360,23 @@ R103:
 303. O aparelho A descobre a troca sozinho, lendo o resumo a cada 15 s com a quadra aberta (recomendação: sim).
 304. Entrada pela 06 depois do horário de fim enquanto houver partida aberta (recomendação: sim).
 305. (R103) Pré-jogo com o resumo do servidor falhando e sem quadra local: **opção 2**, mostrar o motivo e oferecer "Começar mesmo assim" (exceto 403). Resposta do Gabriel em 01/12/2026: "opção 2".
+
+
+## 01/12/2026: R105 (estatísticas do jogador), perguntas 306 a 319 (respondidas: "Aprovo com as recomendações")
+
+Plano em `.specs/features/R105/plan.md` (recomendação do analista entre parênteses). Nenhuma trava a S1; 306, 308 e 309 travam a S5; 314 a 317 travam a S6.
+
+306. (bloqueia S5) Cobertura mínima do "De quem foi?" para afirmar um ponto forte por tipo: 70%, 50% ou 90% dos pontos do time com o jogador em quadra marcados, no jogador e no grupo (recomendação: 70%, sempre mostrando a cobertura na tela da partida).
+307. Estatísticas novas grátis ou Pro: tudo grátis no piloto; histórico grátis e pontos fortes no Pro; tudo Pro (recomendação: tudo grátis no piloto).
+308. (bloqueia S5) Amostra mínima: a do critério 30 (10 partidas, 30 saques, 6 partidas com o parceiro, 10 em quadra, 5 rodadas, 5 pontos do tipo), metade ou o dobro (recomendação: a do critério 30).
+309. (bloqueia S5) Referência do ponto forte: tipos, saque e saldo contra a média agregada do grupo e parceria contra o próprio aproveitamento; tudo contra o próprio; tudo contra o grupo (recomendação: a primeira).
+310. Na tela "Partida", números por pessoa: só times e "Você nesta partida"; saldo e tipos de cada um; tudo de todos (recomendação: só times e "Você").
+311. Partidas de grupo que a pessoa saiu: aparecem como "Grupo que você saiu", sem abrir; não aparecem (recomendação: aparecem).
+312. Partidas na aba Eu antes do "Ver todas": 10, 5 ou só da última rodada (recomendação: 10).
+313. Mostrar "pontos a melhorar": não; sim (recomendação: não).
+314. (bloqueia S6; diferença da tela 18) Ajuste "Todo ponto precisa de autor" abaixo de "Pontos individuais", padrão desligado, só visível com ele ligado, Pro como ele; ou padrão ligado; ou seletor único desligado / opcional / obrigatório (recomendação: o primeiro).
+315. (bloqueia S6) "Outro" conta como resposta no modo obrigatório: sim, com autor; não (recomendação: sim).
+316. (bloqueia S6; diferença da tela 31) Folha obrigatória sem "Pular", com "Desfazer ponto" e os avisos "Escolha o tipo do ponto e quem fez. Neste grupo, todo ponto precisa ser marcado." e "Falta escolher quem fez o ponto."; ou sem "Desfazer ponto"; ou outro texto (recomendação: o primeiro).
+317. (bloqueia S6) Mudar o ajuste no meio de uma partida vale da próxima partida ou do próximo ponto (recomendação: da próxima partida).
+318. Pendentes do fim do set (25) também obrigatórios: não; sim (recomendação: não).
+319. Subir a versão mínima do app junto da S6: não; sim (recomendação: não, o EAS Update já atualiza).
