@@ -247,3 +247,8 @@
 - **R104, verificador (baixo):** `other-court-view.ts:80`: com partida `forgotten` da própria conta e quadra de outra conta não enviada na mesma rodada, o `unsentForeignCourt` vem antes: a sessão da outra conta é fechada e a `forgotten` só aparece no toque seguinte (só local, reversível pela 09a). Documentar a ordem no ADR 0067, item 6, ou inverter.
 - **R104, emulador:** no Início da conta Admin depois de assumir de volta não apareceu a barra "EM QUADRA" (entrada pela tela da rodada funcionou); conferir se a barra deveria aparecer. Barra, tela da rodada e pré-jogo da conta Placar não foram percorridos (ela entrou pela tela de bloqueio aberta sozinha).
 - **Visual (01/12, capturas da Play):** no sorteio com 3 times, o nome "Paulinho" quebra em duas linhas ("Paulinh / o") no cartão do jogador. Baixo.
+- **R105 S6, emulador (baixo):** numa partida nova, a folha "De quem foi?" abriu com "Ataque" já marcado sem escolha; conferir se é o último tipo lembrado (comportamento antigo) ou defeito.
+- **R105 S6, testador (baixo):** nenhum teste cobre a ligação do voltar do Android à folha obrigatória (`useBackGuard` até `onBackAttempt`); só o emulador.
+- **R105 S1 (baixo):** com erro e sem cache, a seção "Suas partidas" some em silêncio na aba Eu; `weekdays`/`months` em `profile.pt-BR.ts` usam `as` (trocar por `satisfies`).
+- **R106 (baixo):** o estado "Complete seu perfil" da aba Eu não é alcançável pela interface (o portão manda à tela 27 antes); coberto só por teste. `me.tsx` repete a navegação de `onEditProfile` em `onCompleteProfile`.
+- **Processo (01/12):** teste com `node:` dentro de `apps/mobile/src/app` quebra o bundle do expo-router e a CI não pega; criar regra de lint ou de estrutura que proíba `*.test.*` em `src/app`.
