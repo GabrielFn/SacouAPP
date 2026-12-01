@@ -44,6 +44,10 @@ function parseDocument(
   raw: unknown,
   unknownKeys: UnknownKeyPolicy,
 ): Result<GroupSettings, SettingsError> {
-  const flat = readSettingsTree(raw, { requiresBlocks: true, unknownKeys, readLeaf: readDocumentLeaf });
+  const flat = readSettingsTree(raw, {
+    requiresBlocks: true,
+    unknownKeys,
+    readLeaf: readDocumentLeaf,
+  });
   return flat.ok ? ok(deepFreeze(toGroupSettings(flat.value))) : err(flat.error);
 }

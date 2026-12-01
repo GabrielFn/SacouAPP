@@ -2,15 +2,15 @@ import type { ScreenReaderAnnouncer } from "../features/court/ports/screen-reade
 
 export interface FakeScreenReaderAnnouncer extends ScreenReaderAnnouncer {
   /** Everything read out, in order. */
-  readonly announced: readonly string[];
+  readonly announced: () => readonly string[];
 }
 
 export function createFakeScreenReaderAnnouncer(): FakeScreenReaderAnnouncer {
-  const announced: string[] = [];
+  const state: { value: readonly string[] } = { value: [] };
   return {
-    announced,
+    announced: () => state.value,
     announce: (text) => {
-      announced.push(text);
+      state.value = [...state.value, text];
     },
   };
 }

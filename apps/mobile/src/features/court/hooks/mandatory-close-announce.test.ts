@@ -21,7 +21,7 @@ describe("each attempt to close the mandatory sheet is read out (R105)", () => {
     announceCloseWarning(screenReader, shown);
     const warned = attributionSheetReducer(shown, { type: "close-attempted" });
     announceCloseWarning(screenReader, warned);
-    expect(screenReader.announced).toEqual([
+    expect(screenReader.announced()).toEqual([
       mandatory.warningChooseKindAndAuthor,
       mandatory.warningChooseKindAndAuthor,
     ]);
@@ -38,6 +38,6 @@ describe("each attempt to close the mandatory sheet is read out (R105)", () => {
       screenReader,
       attributionSheetReducer(shown, { type: "kind-chosen", kind: "attack" }),
     );
-    expect(screenReader.announced).toEqual([mandatory.warningChooseAuthor]);
+    expect(screenReader.announced()).toEqual([mandatory.warningChooseAuthor]);
   });
 });
