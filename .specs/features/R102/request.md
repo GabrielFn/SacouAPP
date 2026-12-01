@@ -6,12 +6,17 @@ Gabriel, 01/12/2026 (pedido feito no Claude, no celular, para fazer no dia segui
 >
 > Na tela de configurações do grupo onde tem os botões de nova rodada e convidar para o grupo onde título quando e muito grande fica embaixo do botão de nova rodada, o ideal é o nome ficar abaixo dos botões de voltar e nova rodada igual e na tela da rodada
 
-## Os 4 ajustes
+Complemento do Gabriel, 01/12/2026, 01:32:
+
+> Mais um coisa, na quadra quando a quadra está vazia a linha de três pontos não está com o tamanho certo está pequena nao chegando do outro lado
+
+## Os 5 ajustes
 
 1. **Escalação (tela 22): tocar no jogador mostra as posições que ele joga.** Hoje o toque só seleciona o chip.
 2. **Escalação (tela 22): o aviso "fora de ordem" com "Corrigir" mostra o motivo.** Por exemplo: "Ana é central, mas está no lugar de ponteiro".
 3. **Configurações da partida (com "Começar partida"): o botão "Escalação" fica mais visível.** Hoje ele passa despercebido.
 4. **Configurações do grupo (com "Nova rodada" e "Convidar para o grupo"): o nome do grupo vai para baixo dos botões Voltar e Nova rodada**, como na tela da rodada. Hoje um nome grande fica embaixo do botão "Nova rodada".
+5. **Quadra vazia: a linha de 3 m (que o Gabriel chamou de "linha de três pontos") fica curta** e não chega de um lado ao outro. Com jogadores, ela aparece certa.
 
 ## Onde está no código (levantamento de 01/12/2026)
 
@@ -19,6 +24,7 @@ Gabriel, 01/12/2026 (pedido feito no Claude, no celular, para fazer no dia segui
 - Texto do aviso: `warningText` em `apps/mobile/src/features/lineup/model/lineup-selectors.ts`; strings em `apps/mobile/src/strings/lineup.pt-BR.ts` (`misplacedOne/Two/Many`). Faixa amarela: `apps/mobile/src/features/lineup/ui/RoleWarningBanner.tsx`.
 - Chips da quadra: `apps/mobile/src/features/lineup/model/lineup-court.ts`.
 - Botão "Escalação" das configurações da partida: `apps/mobile/src/features/draw/ui/PreGameSheet.tsx` (`texts.lineup`, por volta da linha 194).
+- Linha de 3 m da quadra: `AttackLine` e `attackLinePlace` em `apps/mobile/src/features/court/ui/HalfCourt.tsx` (`Svg` com `width="100%"` dentro de um `View` absoluto). Hipótese a conferir no emulador: sem marcadores, o contêiner não tem a largura do quadrado. Também desenham a linha `apps/mobile/src/features/lineup/ui/LineupCourt.tsx` e `apps/mobile/src/features/auth/ui/CourtBackdrop.tsx`. Confirmar com o Gabriel em qual tela isso acontece se não der para reproduzir.
 - Configurações do grupo: `apps/mobile/src/features/rounds/ui/GroupRoundsScreen.tsx`. A referência de cabeçalho é `RoundScreen.tsx` / `AdminRoundScreen.tsx`.
 
 ## Observação
