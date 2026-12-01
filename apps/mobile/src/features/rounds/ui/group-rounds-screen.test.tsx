@@ -58,6 +58,9 @@ vi.mock("../../../theme/theme-context", () => ({
 vi.mock("../hooks/use-group-rounds", () => ({ useGroupRounds: () => screen.model }));
 vi.mock("../../groups/hooks/use-notes-entry", () => ({ useNotesEntry: () => screen.notes }));
 vi.mock("../hooks/use-group-header", () => ({ useGroupHeader: () => screen.header }));
+vi.mock("../../tour/ui/TourTarget", () => ({
+  TourTarget: ({ children }: { readonly children: ReactNode }) => children,
+}));
 vi.mock("../../../services/services-context", () => ({
   useServices: () => ({ inviteBaseUrl: screen.inviteBaseUrl }),
 }));

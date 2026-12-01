@@ -13,6 +13,7 @@ import { OfflineBanner } from "../../../ui/OfflineBanner";
 import { PillButton } from "../../../ui/PillButton";
 import { Screen } from "../../../ui/Screen";
 import { Text } from "../../../ui/Text";
+import { TourTarget } from "../../tour/ui/TourTarget";
 import { useNotesEntry } from "../../groups/hooks/use-notes-entry";
 import { GroupEndActions } from "../../groups/ui/GroupEndActions";
 import { groupScreenButtons, roleLine } from "../../groups/model/group-home";
@@ -148,11 +149,13 @@ function GroupTitle({ header, showNewRound, onNewRound }: GroupTitleProps) {
           />
         </View>
         {showNewRound ? (
-          <PillButton
-            label={groupRounds.newRound}
-            onPress={onNewRound}
-            renderIcon={(color) => <PlusIcon color={color} />}
-          />
+          <TourTarget step="newRound" eligible>
+            <PillButton
+              label={groupRounds.newRound}
+              onPress={onNewRound}
+              renderIcon={(color) => <PlusIcon color={color} />}
+            />
+          </TourTarget>
         ) : null}
       </View>
       {header.role === undefined ? null : <Text variant="muted">{roleLine(header.role)}</Text>}
@@ -212,12 +215,14 @@ export function GroupRoundsScreen({ groupId }: GroupRoundsScreenProps) {
         onSettings={rules}
       />
       {buttons.inviteButton ? (
-        <Button
-          label={strings.members.inviteToGroup}
-          variant="outline"
-          onPress={invite}
-          renderIcon={(color) => <LinkIcon color={color} />}
-        />
+        <TourTarget step="invite" eligible>
+          <Button
+            label={strings.members.inviteToGroup}
+            variant="outline"
+            onPress={invite}
+            renderIcon={(color) => <LinkIcon color={color} />}
+          />
+        </TourTarget>
       ) : null}
       {notes === null ? null : (
         <NotesEntryRow

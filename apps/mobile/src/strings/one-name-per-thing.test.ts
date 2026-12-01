@@ -68,6 +68,9 @@ const GROUP_INVITE_KEYS: readonly RegExp[] = [
   /^apiErrors\.groups\.invite-/,
   // The deletion warns that the invites of the group stop working: it names the invite of the group itself.
   /^deleteGroup\.body$/,
+  // The tour explains the invite of the group (E6.13): step 1 mentions the one that arrives, step 2 is its button.
+  /^tour\.steps\.createGroup\.body$/,
+  /^tour\.steps\.invite\./,
 ];
 
 const INVITE_WORD = /convid|convit/i;

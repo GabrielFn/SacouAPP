@@ -57,6 +57,10 @@ import { secureStoreInstallationIdStore } from "../adapters/secure-store-install
 import { createDevPushOutcomeLog } from "../adapters/dev-push-outcome-log";
 import { quietKnownDevWarnings } from "../adapters/react-native-dev-warnings";
 import { createStoredPushPromptMemory } from "../adapters/stored-push-prompt-memory";
+import { createStoredTourMemory } from "../adapters/stored-tour-memory";
+import { reactNativeBackPress } from "../adapters/react-native-back-press";
+import { reactNativeScreenReaderFocus } from "../adapters/react-native-screen-reader-focus";
+import { TourProvider } from "../features/tour/ui/TourProvider";
 import { usePushSession } from "../features/notifications/hooks/use-push-session";
 import { PushPromptHost } from "../features/notifications/ui/PushPromptHost";
 import { createPushDevices } from "../features/notifications/registration/push-registration";
@@ -187,6 +191,9 @@ const realServices: Services = {
   pushDevices,
   pushOutcomeLog: createDevPushOutcomeLog(__DEV__),
   pushPromptMemory: createStoredPushPromptMemory(cacheStore),
+  tourMemory: createStoredTourMemory(cacheStore),
+  backPress: reactNativeBackPress,
+  screenReaderFocus: reactNativeScreenReaderFocus,
   errorReporter,
 };
 
@@ -204,23 +211,25 @@ function SessionStack() {
   if (session.status === "unknown") return null;
   return (
     <PushPromptHost signedIn={signedIn}>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Protected guard={signedIn && !onboarding}>
-          {SIGNED_IN_ROUTES.map((name) => (
-            <Stack.Screen key={name} name={name} />
-          ))}
-        </Stack.Protected>
-        <Stack.Protected guard={onboarding}>
-          {ONBOARDING_ROUTES.map((name) => (
-            <Stack.Screen key={name} name={name} />
-          ))}
-        </Stack.Protected>
-        <Stack.Protected guard={!signedIn}>
-          {SIGNED_OUT_ROUTES.map((name) => (
-            <Stack.Screen key={name} name={name} />
-          ))}
-        </Stack.Protected>
-      </Stack>
+      <TourProvider>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Protected guard={signedIn && !onboarding}>
+            {SIGNED_IN_ROUTES.map((name) => (
+              <Stack.Screen key={name} name={name} />
+            ))}
+          </Stack.Protected>
+          <Stack.Protected guard={onboarding}>
+            {ONBOARDING_ROUTES.map((name) => (
+              <Stack.Screen key={name} name={name} />
+            ))}
+          </Stack.Protected>
+          <Stack.Protected guard={!signedIn}>
+            {SIGNED_OUT_ROUTES.map((name) => (
+              <Stack.Screen key={name} name={name} />
+            ))}
+          </Stack.Protected>
+        </Stack>
+      </TourProvider>
     </PushPromptHost>
   );
 }

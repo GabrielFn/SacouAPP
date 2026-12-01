@@ -44,20 +44,23 @@ function AdjustmentLine({ label, value, accessibilityLabel, onPress }: Adjustmen
         borderTopColor: colors.borderDivider,
       }}
     >
-      <Text variant="bodyStrong" style={{ flexShrink: 1 }}>
+      <Text variant="bodyStrong" style={{ flexShrink: 0 }}>
         {label}
       </Text>
-      <Text
-        numberOfLines={1}
-        style={{
-          flex: 1,
-          textAlign: "right",
-          color: colors.textMuted,
-          fontFamily: fontFamilies.body600,
-        }}
-      >
-        {value ?? ""}
-      </Text>
+      {/* The value gives way to the label: it is cut in its own box, at the end, never over the label. */}
+      <View style={{ flex: 1, overflow: "hidden" }}>
+        <Text
+          numberOfLines={1}
+          ellipsizeMode="tail"
+          style={{
+            textAlign: "right",
+            color: colors.textMuted,
+            fontFamily: fontFamilies.body600,
+          }}
+        >
+          {value ?? ""}
+        </Text>
+      </View>
       <ChevronRightIcon color={colors.textMuted} />
     </Pressable>
   );

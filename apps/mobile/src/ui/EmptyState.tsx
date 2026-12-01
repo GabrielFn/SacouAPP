@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { View } from "react-native";
 
 import { useTheme } from "../theme/theme-context";
@@ -11,10 +12,18 @@ export interface EmptyStateProps {
   readonly actions?: readonly ScreenAction[];
   /** The screen reader announces the text at once (an error), not only when it is reached. */
   readonly alert?: boolean;
+  /** Anything else under the actions, e.g. a button wrapped by the tour. */
+  readonly children?: ReactNode;
 }
 
 /** A page with nothing to show or something wrong: what it is, what it means, and what to do. */
-export function EmptyState({ title, body, actions = [], alert = false }: EmptyStateProps) {
+export function EmptyState({
+  title,
+  body,
+  actions = [],
+  alert = false,
+  children,
+}: EmptyStateProps) {
   const { tokens } = useTheme();
   return (
     <View style={{ gap: tokens.spacing.l }}>
@@ -23,6 +32,7 @@ export function EmptyState({ title, body, actions = [], alert = false }: EmptySt
         {body === undefined ? null : <Text variant="muted">{body}</Text>}
       </View>
       <ActionButtons actions={actions} />
+      {children}
     </View>
   );
 }
