@@ -10,6 +10,8 @@ export const queryKeys = {
   myProfile: () => ["me", "profile"] as const,
   /** The person's own numbers (screen 14): the server picks the season; persisted, with no rating in it. */
   myStats: () => ["me", "stats"] as const,
+  /** The person's own finished matches (R105): the server picks the season; persisted, ids and integers only. */
+  myMatches: () => ["me", "matches"] as const,
   /** What keeps the account from being deleted (screen 30b): outside the persisted allow list. */
   deletionBlockers: () => ["me", "deletion-blockers"] as const,
   /**

@@ -45,6 +45,52 @@ export const profileStrings = {
       summary: (matches: number, winRate: string, wins: number) =>
         `${String(matches)} partidas · ${winRate} (${String(wins)} ${wins === 1 ? "vitória" : "vitórias"})`,
     },
+    /** "Suas partidas" (R105): the section of the tab and its own screen. */
+    matches: {
+      title: "Suas partidas",
+      seeAll: "Ver todas",
+      results: { win: "Vitória", loss: "Derrota", undecided: "Sem vencedor" },
+      /** The points of the person's team first: "12 × 15". */
+      score: (pointsFor: number, pointsAgainst: number) =>
+        `${String(pointsFor)} × ${String(pointsAgainst)}`,
+      scoreLabel: (pointsFor: number, pointsAgainst: number) =>
+        `${String(pointsFor)} a ${String(pointsAgainst)}`,
+      bench: "No banco",
+      formerGroup: "Grupo que você saiu",
+      separator: " · ",
+      /** "ter., 24 de nov." (ISO weekday 1 = Monday; month 1 = January). */
+      day: (weekday: string, day: number, month: string) =>
+        `${weekday}, ${String(day)} de ${month}`,
+      weekdays: {
+        1: "seg.",
+        2: "ter.",
+        3: "qua.",
+        4: "qui.",
+        5: "sex.",
+        6: "sáb.",
+        7: "dom.",
+      } as Readonly<Record<number, string>>,
+      months: [
+        "jan.",
+        "fev.",
+        "mar.",
+        "abr.",
+        "maio",
+        "jun.",
+        "jul.",
+        "ago.",
+        "set.",
+        "out.",
+        "nov.",
+        "dez.",
+      ] as readonly string[],
+      loading: "Carregando suas partidas",
+      loadFailed: "Não deu para abrir suas partidas",
+      offlineTitle: "Sem conexão.",
+      offlineBody: "Suas partidas aparecem quando a internet voltar.",
+      empty: "Suas partidas aparecem depois da primeira partida.",
+      retry: "Tentar de novo",
+    },
   },
   /** Screen 15, share the card (Cartinha.dc.html). */
   cardShare: {

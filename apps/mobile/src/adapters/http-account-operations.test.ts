@@ -96,4 +96,15 @@ describe("the person's own numbers (E4.13)", () => {
     expect(request.url).toBe(`${BASE}/v1/me/stats`);
     expect(request.headers.get("authorization")).toBe(`Bearer ${FAKE_ID_TOKEN}`);
   });
+
+  test("a GET of /v1/me/matches without a year (R105); the answer is the report", async () => {
+    const { api, http } = setup();
+    const report = { year: 2026, matches: [] };
+    http.enqueue(jsonAnswer(200, report));
+    expect(await api.getMyMatches()).toEqual({ ok: true, value: report });
+    const request = only(http);
+    expect(request.method).toBe("GET");
+    expect(request.url).toBe(`${BASE}/v1/me/matches`);
+    expect(request.headers.get("authorization")).toBe(`Bearer ${FAKE_ID_TOKEN}`);
+  });
 });
