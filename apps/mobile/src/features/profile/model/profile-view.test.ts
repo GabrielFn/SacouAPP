@@ -84,6 +84,18 @@ describe("the state of the Eu tab", () => {
     expect(profileView(ok(null), PENDING, true).kind).toBe("no-profile");
   });
 
+  test("a cached null profile offline is no-profile, and the stats never matter (R106)", () => {
+    expect(profileView(ok(null), PENDING, false).kind).toBe("no-profile");
+    expect(profileView(ok(null), failed({ kind: "offline" }), false).kind).toBe("no-profile");
+  });
+
+  test("no profile answer yet is loading, and a failed profile is never no-profile (R106)", () => {
+    expect(profileView(PENDING, PENDING, true).kind).toBe("loading");
+    expect(profileView(failed({ kind: "unavailable", retryAfterMs: 0 }), PENDING, true).kind).toBe(
+      "error",
+    );
+  });
+
   test("a session that ended is an error page, never numbers", () => {
     const view = profileView(ok(PROFILE), failed({ kind: "session-expired" }), true);
     expect(view.kind).toBe("error");
