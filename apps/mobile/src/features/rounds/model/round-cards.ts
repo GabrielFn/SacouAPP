@@ -129,7 +129,7 @@ export function orderByNextRound<T extends GroupWithNextRound>(
 }
 
 /** The pill styles of `ui/StatusPill` a card uses. */
-export type CardPillKind = "confirmed" | "waiting" | "going";
+export type CardPillKind = "confirmed" | "waiting" | "going" | "ended";
 
 export interface CardPill {
   readonly kind: CardPillKind;

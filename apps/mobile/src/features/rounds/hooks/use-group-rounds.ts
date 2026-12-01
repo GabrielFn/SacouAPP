@@ -1,9 +1,13 @@
+import { useIsFocused } from "expo-router";
+
 import { useOnline } from "../../../services/api/use-online";
 import { wallClockNow } from "../../../services/api/wall-clock";
+import { useServices } from "../../../services/services-context";
 import { offlineBannerText } from "../../../services/query/staleness";
 import { organizes } from "../../groups/model/groups-list.selectors";
 import { useMyGroups } from "../../groups/queries/use-group-queries";
 import { groupRoundsView, type GroupRoundsView } from "../model/group-rounds";
+import { useMinuteTick } from "../../summary/hooks/use-minute-tick";
 import { useRounds } from "../queries/use-round-queries";
 
 export type GroupRoundsModel =
@@ -29,6 +33,9 @@ export function useGroupRounds(groupId: string): GroupRoundsModel {
   const rounds = useRounds(groupId);
   const groups = useMyGroups();
   const online = useOnline();
+  const { scheduler } = useServices();
+  // The list is drawn again every minute while the screen is in front: a round that ends moves to "Recentes".
+  const now = useMinuteTick(scheduler, useIsFocused());
   if (rounds.data === undefined) {
     if (rounds.isError) {
       return {
@@ -43,7 +50,7 @@ export function useGroupRounds(groupId: string): GroupRoundsModel {
   const group = groups.data?.find((candidate) => candidate.groupId === groupId);
   return {
     kind: "list",
-    view: groupRoundsView(groupId, rounds.data, wallClockNow()),
+    view: groupRoundsView(groupId, rounds.data, now),
     canCreate: group !== undefined && organizes(group.role),
     roundCount: rounds.data.length,
     bannerText: offlineBannerText({

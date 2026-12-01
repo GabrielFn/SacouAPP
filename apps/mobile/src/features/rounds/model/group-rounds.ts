@@ -14,9 +14,9 @@ export type GroupRoundTarget = "round" | "summary";
 export interface GroupRoundItem {
   readonly card: RoundCardModel;
   readonly state: GroupRoundState;
-  /** "Aberta", "Rolando agora", "Encerrada · Ver resumo" or "Cancelada". */
+  /** "Aberta", "Rolando agora", "Encerrada" or "Cancelada". */
   readonly stateText: string;
-  /** "Ter, 3/11 · Aberta": the bold line of the row. */
+  /** "Ter, 3/11 · Aberta" ("Ter, 3/11 · Ver resumo" when over): the bold line of the row. */
   readonly rowTitle: string;
   /** What a screen reader says: "Ter, 3/11, Aberta, Ginásio Sesc". */
   readonly rowLabel: string;
@@ -42,12 +42,17 @@ function itemOf(groupId: string, round: RoundSummary, now: number): GroupRoundIt
   const state = groupRoundState(round, now);
   const stateText = stateTextOf(state);
   const date = dateLabel(round.localDate);
+  const ended = state === "ended";
+  const card = roundCardModel(groupId, round, state === "live" ? "live" : "next");
   return {
-    card: roundCardModel(groupId, round, state === "live" ? "live" : "next"),
+    // A round that is over shows "Encerrada" in place of the presence pill ("Vou").
+    card: ended ? { ...card, pill: { kind: "ended", label: stateText } } : card,
     state,
     stateText,
-    rowTitle: groupRounds.rowTitle(date, stateText),
-    rowLabel: groupRounds.rowLabel(date, stateText, round.venue),
+    rowTitle: ended ? groupRounds.endedRowTitle(date) : groupRounds.rowTitle(date, stateText),
+    rowLabel: ended
+      ? groupRounds.endedRowLabel(date, round.venue)
+      : groupRounds.rowLabel(date, stateText, round.venue),
     target: state === "ended" ? "summary" : "round",
   };
 }

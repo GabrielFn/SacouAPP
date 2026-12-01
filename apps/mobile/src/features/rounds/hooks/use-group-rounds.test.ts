@@ -7,6 +7,9 @@ const cache = vi.hoisted<{ rounds: object; groups: { data: unknown } }>(() => ({
   groups: { data: undefined },
 }));
 
+vi.mock("expo-router", () => ({ useIsFocused: () => true }));
+vi.mock("../../../services/services-context", () => ({ useServices: () => ({ scheduler: {} }) }));
+vi.mock("../../summary/hooks/use-minute-tick", () => ({ useMinuteTick: () => 0 }));
 vi.mock("../../../services/api/use-online", () => ({ useOnline: () => true }));
 vi.mock("../../../services/api/wall-clock", () => ({ wallClockNow: () => 0 }));
 vi.mock("../queries/use-round-queries", () => ({ useRounds: () => cache.rounds }));

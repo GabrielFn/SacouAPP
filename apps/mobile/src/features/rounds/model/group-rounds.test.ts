@@ -130,9 +130,23 @@ describe("groupRoundsView", () => {
     const [item] = groupRoundsView("g", [round()], START - 1).upcoming;
     expect(item?.rowTitle).toBe("Qui, 19/11 · Aberta");
     expect(item?.rowLabel).toBe("Qui, 19/11, Aberta, Ginásio Sesc");
-    expect(groupRoundsView("g", [round()], END).recent[0]?.stateText).toBe(
-      "Encerrada · Ver resumo",
-    );
+  });
+
+  it("an ended round has the pill Encerrada in place of the presence pill, and Ver resumo in the title", () => {
+    const mine = round({ me: { status: "going", position: null } });
+    const [item] = groupRoundsView("g", [mine], END).recent;
+    expect(item?.stateText).toBe("Encerrada");
+    expect(item?.card.pill).toEqual({ kind: "ended", label: "Encerrada" });
+    expect(item?.rowTitle).toBe("Qui, 19/11 · Ver resumo");
+    expect(item?.rowLabel).toBe("Qui, 19/11, Encerrada, Ver resumo, Ginásio Sesc");
+  });
+
+  it("a round passes from upcoming to recent when the minute turns", () => {
+    const before = groupRoundsView("g", [round()], END - 30_000);
+    const after = groupRoundsView("g", [round()], END + 30_000);
+    expect(before.upcoming[0]?.stateText).toBe("Rolando agora");
+    expect(after.upcoming).toHaveLength(0);
+    expect(after.recent[0]?.card.pill?.kind).toBe("ended");
   });
 
   it("an invalid date does not break the text", () => {
