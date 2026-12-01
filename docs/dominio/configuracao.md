@@ -51,6 +51,7 @@ Regras de "Como jogamos" (tela 18), da configuração da rodada (tela 20) e da f
 | `mvp.byStats` | sim/não | sim | sim | sim | | | |
 | `mvp.voting` | sim/não | não | sim | sim | | | |
 | `mvp.individualPoints` | sim/não | não | sim | sim | | | sim |
+| `mvp.individualPointsRequired` | sim/não | não | sim | sim | | | sim |
 | `money.enabled` | sim/não | não | sim | sim | | | |
 | `money.dropInFeeCents` | 0 a 100000 (R$ 1.000) | 0 | sim | sim | | sim | |
 | `money.monthlyFeeCents` | 0 a 100000 | 0 | sim | | | sim | |

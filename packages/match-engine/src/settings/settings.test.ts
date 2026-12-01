@@ -214,8 +214,10 @@ describe("document from a server that predates a leaf (R105, criterion 49)", () 
     const document = JSON.parse(JSON.stringify(defaultGroupSettings())) as {
       mvp: Record<string, unknown>;
     };
-    delete document.mvp[leaf];
-    return document;
+    return {
+      ...document,
+      mvp: Object.fromEntries(Object.entries(document.mvp).filter(([key]) => key !== leaf)),
+    };
   };
 
   test("a missing individualPointsRequired reads as off", () => {
