@@ -79,8 +79,21 @@ describe("the state of the Eu tab", () => {
     expect(view.kind === "ready" && view.stale).toBe(false);
   });
 
-  test("a profile that was never saved (404) draws nothing: the gate opens screen 27", () => {
-    expect(profileView(ok(null), ok(stats(3)), true).kind).toBe("loading");
+  test("a profile that was never saved (404) is no-profile, never an endless spinner (R106)", () => {
+    expect(profileView(ok(null), ok(stats(3)), true).kind).toBe("no-profile");
+    expect(profileView(ok(null), PENDING, true).kind).toBe("no-profile");
+  });
+
+  test("a cached null profile offline is no-profile, and the stats never matter (R106)", () => {
+    expect(profileView(ok(null), PENDING, false).kind).toBe("no-profile");
+    expect(profileView(ok(null), failed({ kind: "offline" }), false).kind).toBe("no-profile");
+  });
+
+  test("no profile answer yet is loading, and a failed profile is never no-profile (R106)", () => {
+    expect(profileView(PENDING, PENDING, true).kind).toBe("loading");
+    expect(profileView(failed({ kind: "unavailable", retryAfterMs: 0 }), PENDING, true).kind).toBe(
+      "error",
+    );
   });
 
   test("a session that ended is an error page, never numbers", () => {

@@ -39,6 +39,8 @@ export interface ProfileScreenProps extends BodyActions {
   readonly onOpenAccount: () => void;
   /** "Ver todas" of "Suas partidas" (R105). */
   readonly onOpenMatches: () => void;
+  /** The profile is missing: opens screen 27 to write the nickname. */
+  readonly onCompleteProfile: () => void;
 }
 
 /** The "Eu" tab (screen 14): the card, the six numbers of the season, the numbers per group and the matches (R105). */
@@ -48,6 +50,7 @@ export function ProfileScreen({
   onOpenMatches,
   onShare,
   onEditProfile,
+  onCompleteProfile,
 }: ProfileScreenProps) {
   const { view, retry } = useProfileView();
   return (
@@ -57,6 +60,7 @@ export function ProfileScreen({
         view={view}
         accountName={accountName}
         onRetry={retry}
+        onCompleteProfile={onCompleteProfile}
         onShare={onShare}
         onEditProfile={onEditProfile}
       >
@@ -99,16 +103,25 @@ export interface ProfileBodyProps extends BodyActions {
   readonly onRetry: () => void;
   /** What comes under "Por grupo" once the numbers are in ("Suas partidas"). */
   readonly children?: ReactNode;
+  readonly onCompleteProfile: () => void;
 }
 
 function retryAction(onPress: () => void) {
   return { label: me.retry, variant: "secondary" as const, onPress };
 }
 
-function ProfileBody({ view, onRetry, ...rest }: ProfileBodyProps) {
+function ProfileBody({ view, onRetry, onCompleteProfile, ...rest }: ProfileBodyProps) {
   switch (view.kind) {
     case "loading":
       return <LoadingState accessibilityLabel={me.loading} />;
+    case "no-profile":
+      return (
+        <EmptyState
+          title={me.completeProfileTitle}
+          body={me.completeProfileBody}
+          actions={[{ label: me.completeProfile, onPress: onCompleteProfile }]}
+        />
+      );
     case "offline-empty":
       return (
         <EmptyState
