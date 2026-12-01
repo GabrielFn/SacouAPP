@@ -11,8 +11,8 @@ interface Write {
 
 const world = vi.hoisted(() => ({
   calls: 0,
-  role: null,
-  type: null,
+  role: null as Write | null,
+  type: null as Write | null,
 }));
 
 vi.mock("react", async (importOriginal) => ({
