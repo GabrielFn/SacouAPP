@@ -48,6 +48,9 @@ export const courtTakeoverStrings = {
     // A role that does not write the court (player, R103 F2): no "Assumir a quadra", only leaving.
     bodyReadOnly:
       "Os pontos dela não vão para o servidor, e a sua conta não marca pontos neste grupo: saia da quadra para seguir usando o app.",
+    // The role could not be read (not a member any more, or no network and no cache): only leaving.
+    bodyRoleUnread:
+      "Os pontos dela não vão para o servidor, e não deu para conferir a sua conta neste grupo: saia da quadra e tente de novo com internet.",
     leave: "Sair da quadra",
     takeOver: "Assumir a quadra",
   },

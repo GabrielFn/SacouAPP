@@ -36,7 +36,10 @@ export const COURT_SUMMARY_DEADLINE_MS = 20_000;
 /** What a read past its deadline answers: the generic failure, which offers "Tentar de novo". */
 export const SUMMARY_TIMED_OUT: CourtSummaryLookup = { status: "failed", reason: "failed" };
 
-/** The first of the work and the deadline, on the injected scheduler; the deadline is dropped after. */
+/**
+ * The first of the work and the deadline, on the injected scheduler; the deadline is dropped after.
+ * Work that rejects (the token could not be read) answers the same failure at once, never 20 s later.
+ */
 export function answerWithin<T>(
   scheduler: Scheduler,
   deadlineMs: number,
@@ -47,10 +50,16 @@ export function answerWithin<T>(
     const cancel = scheduler.after(deadlineMs, () => {
       resolve(timedOut);
     });
-    void work.then((value) => {
-      cancel();
-      resolve(value);
-    });
+    work.then(
+      (value) => {
+        cancel();
+        resolve(value);
+      },
+      () => {
+        cancel();
+        resolve(timedOut);
+      },
+    );
   });
 }
 
