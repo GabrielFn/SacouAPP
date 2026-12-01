@@ -92,4 +92,3 @@ describe("exits of the sheets (R105, criteria 38, 42 and 44)", () => {
     expect(button?.props.onPress).toBe(onSkip);
   });
 });
-
