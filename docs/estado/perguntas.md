@@ -381,3 +381,5 @@ Plano em `.specs/features/R105/plan.md` (recomendação do analista entre parên
 317. (bloqueia S6) Mudar o ajuste no meio de uma partida vale da próxima partida ou do próximo ponto (recomendação: da próxima partida).
 318. Pendentes do fim do set (25) também obrigatórios: não; sim (recomendação: não).
 319. Subir a versão mínima do app junto da S6: não; sim (recomendação: não, o EAS Update já atualiza).
+
+Nota do orquestrador (01/12, S1): a chave do cache do histórico no app ficou `["me","matches"]` sem o ano, como a de `myStats` (o plano aprovado dizia com ano). Só muda o app e volta fácil; registrado no Landing do plano.
