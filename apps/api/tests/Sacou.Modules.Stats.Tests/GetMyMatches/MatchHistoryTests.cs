@@ -133,6 +133,18 @@ public sealed class MatchHistoryTests
         Assert.Equal((null, false), (line.GroupName, line.CanOpen));
     }
 
+    /// <summary>Rounds are compared by the instant, not by the wall clock of the offset they were written in.</summary>
+    [Fact]
+    public void Order_ComparesTheInstant_NotTheOffsetClock()
+    {
+        var newer = Round(new DateTimeOffset(Season, 11, 24, 20, 0, 0, TimeSpan.FromHours(-3)), [Match(teamA: [Ana], teamB: [], CourtSide.A, 1, 0)]);
+        var older = Round(new DateTimeOffset(Season, 11, 24, 21, 0, 0, TimeSpan.Zero), [Match(teamA: [Ana], teamB: [], CourtSide.A, 2, 0)]);
+
+        var lines = MatchHistory.Of([Of(Ana, [older, newer])], Season);
+
+        Assert.Equal([newer.Facts.RoundId, older.Facts.RoundId], lines.Select(line => line.RoundId));
+    }
+
     private static DateTimeOffset At(int month, int day) => new(Season, month, day, 23, 0, 0, TimeSpan.Zero);
 
     private static MembershipHistory Of(Guid memberId, IReadOnlyList<RoundProjection> rounds) =>
