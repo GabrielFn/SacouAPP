@@ -17,28 +17,30 @@ import type { TourMemory } from "../ports/tour-memory";
 import type { TourContextValue } from "./tour-context";
 import { TourProvider } from "./TourProvider";
 
+type Spy = ReturnType<typeof vi.fn>;
+
 interface Harness {
   state: TourState;
-  dispatch: ReturnType<typeof vi.fn>;
+  dispatch: Spy;
   backPress: FakeBackPress;
   memory: TourMemory;
   saved: TourRecord[];
   effects: EffectCallback[];
   written: { current: unknown };
   keyboard: FakeKeyboardVisibility;
-  setScrollSettled: ReturnType<typeof vi.fn>;
+  setScrollSettled: Spy;
 }
 
 const harness = vi.hoisted<Harness>(() => ({
   state: undefined as unknown as TourState,
-  dispatch: undefined as unknown as ReturnType<typeof vi.fn>,
+  dispatch: undefined as unknown as Spy,
   backPress: undefined as unknown as FakeBackPress,
   memory: undefined as unknown as TourMemory,
   saved: [],
   effects: [],
   written: { current: null },
   keyboard: undefined as unknown as FakeKeyboardVisibility,
-  setScrollSettled: undefined as unknown as ReturnType<typeof vi.fn>,
+  setScrollSettled: undefined as unknown as Spy,
 }));
 
 vi.mock("react", async (importOriginal) => ({
