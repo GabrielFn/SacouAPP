@@ -18,6 +18,7 @@ const START_ERROR_TEXT: Readonly<Record<StartFromDrawError, string>> = {
   "other-account": blocked.otherAccount,
   "no-account": blocked.noAccount,
   "close-other-failed": blocked.closeOtherFailed,
+  "court-unread": blocked.courtUnread,
 };
 
 /** Why "Começar partida" is off, as the sheet says it (D6). */

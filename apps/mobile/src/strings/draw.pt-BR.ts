@@ -183,6 +183,9 @@ export const drawStrings = {
         "Há uma partida aberta de outra conta numa rodada que já terminou. Entre com a conta que abriu a quadra para encerrá-la.",
       closeOtherFailed: "Não deu para encerrar a partida antiga. Tente de novo.",
       failed: "Não deu para começar a partida. Tente de novo.",
+      // The summary of the court failed with a network (R103, S4): no new court beside another phone's.
+      courtUnread:
+        "Não deu para conferir se outro celular já marca esta rodada. Tente de novo em instantes.",
       otherAccount:
         "A quadra desta rodada foi aberta por outra conta. Entre com a conta que abriu a quadra.",
       noAccount: "Entre na sua conta para começar a partida.",
