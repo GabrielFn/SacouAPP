@@ -28,12 +28,7 @@ const TEXTS = {
  * "Assumir a quadra", which first says how many points of this phone will be left out. A role that does
  * not write the court sees only "Sair da quadra", with a body that says why (R103, F2).
  */
-export function CourtBlockedView({
-  kind,
-  unsentPoints,
-  onLeave,
-  offer,
-}: CourtBlockedViewProps) {
+export function CourtBlockedView({ kind, unsentPoints, onLeave, offer }: CourtBlockedViewProps) {
   const texts = TEXTS[kind];
   const onTakeOver = takeOverActionOf(offer);
   const { discard } = strings.court;
