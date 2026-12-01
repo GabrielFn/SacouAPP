@@ -54,6 +54,7 @@ export function preGameLineupSource(
     teams: { a: teamSourceOf(input, "a"), b: teamSourceOf(input, "b") },
     nameOf,
     positionOf: input.positionOf,
+    positionsOf: input.profilePositionsOf,
   };
 }
 

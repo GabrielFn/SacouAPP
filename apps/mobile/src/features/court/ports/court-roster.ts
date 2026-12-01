@@ -21,5 +21,7 @@ export interface CourtRoster {
   nameOf(memberId: MemberId): string;
   /** For the "fora de ordem" of screen 22 (E4.8); `null` when unknown, which never warns. */
   positionOf(memberId: MemberId): RosterPosition;
+  /** The other positions a member plays, for the selected member of screen 22; empty when unknown. */
+  otherPositionsOf(memberId: MemberId): readonly Exclude<RosterPosition, "any" | null>[];
   teamAppearance(matchId: string, side: TeamSide): TeamAppearance;
 }

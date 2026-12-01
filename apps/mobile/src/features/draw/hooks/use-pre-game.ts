@@ -18,7 +18,7 @@ import {
 import type { RoundEndLookup } from "../../court/ports/round-end-lookup";
 import type { DrawArrangement } from "../model/draw-arrangement";
 import type { DrawFlowAction, DrawFlowState } from "../model/draw-flow.reducer";
-import { positionsOf } from "../model/default-lineup";
+import { positionsOf, profilePositionsOf } from "../model/default-lineup";
 import type { MatchStartInput } from "../model/match-start";
 import { otherCourtView, type OtherCourtView } from "../model/other-court-view";
 import {
@@ -95,6 +95,7 @@ export function usePreGame(deps: PreGameDeps): PreGameModel {
     arrangement: deps.arrangement,
     settings: deps.settings,
     positionOf: positionsOf(deps.members),
+    profilePositionsOf: profilePositionsOf(deps.members),
     preGame: deps.state.preGame,
   };
   const start = useMutation({

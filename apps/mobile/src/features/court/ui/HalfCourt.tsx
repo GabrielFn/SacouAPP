@@ -5,6 +5,7 @@ import Svg, { Line } from "react-native-svg";
 import { useTheme } from "../../../theme/theme-context";
 import { TEAM_PALETTES } from "../../../theme/team-colors";
 import { ATTACK_LINE_RATIO, FLUSH } from "../court.data";
+import { attackLineLength } from "../model/attack-line";
 import { ratioToPercentText, type CourtEnd } from "../model/court-geometry";
 import type { CourtLayout } from "../model/court-layout";
 import type { TeamPanelModel } from "../model/court-screen.types";
@@ -12,7 +13,6 @@ import { layoutTeamMarkers, squareOrigin } from "../model/team-markers";
 import { PlayerMarker } from "./PlayerMarker";
 
 const DASH_PATTERN = "6 4";
-const FULL = "100%";
 const MIDDLE = "50%";
 
 export interface HalfCourtProps {
@@ -24,18 +24,20 @@ export interface HalfCourtProps {
 export interface AttackLineProps {
   readonly color: string;
   readonly thickness: number;
+  /** Length along the line, in pixels: percentages go stale when the square changes size. */
+  readonly length: number;
   /** In landscape the line runs up and down, parallel to the net. */
   readonly vertical: boolean;
 }
 
-function AttackLine({ color, thickness, vertical }: AttackLineProps) {
+function AttackLine({ color, thickness, length, vertical }: AttackLineProps) {
   return (
-    <Svg width={vertical ? thickness : FULL} height={vertical ? FULL : thickness}>
+    <Svg width={vertical ? thickness : length} height={vertical ? length : thickness}>
       <Line
         x1={vertical ? MIDDLE : "0"}
-        x2={vertical ? MIDDLE : FULL}
+        x2={vertical ? MIDDLE : length}
         y1={vertical ? "0" : MIDDLE}
-        y2={vertical ? FULL : MIDDLE}
+        y2={vertical ? length : MIDDLE}
         stroke={color}
         strokeWidth={thickness}
         strokeDasharray={DASH_PATTERN}
@@ -58,13 +60,13 @@ function frameWidths(end: CourtEnd, frame: number) {
 function attackLinePlace(end: CourtEnd, offset: string) {
   switch (end) {
     case "top":
-      return { left: FLUSH, right: FLUSH, bottom: offset };
+      return { left: FLUSH, bottom: offset };
     case "bottom":
-      return { left: FLUSH, right: FLUSH, top: offset };
+      return { left: FLUSH, top: offset };
     case "left":
-      return { top: FLUSH, bottom: FLUSH, right: offset };
+      return { top: FLUSH, right: offset };
     case "right":
-      return { top: FLUSH, bottom: FLUSH, left: offset };
+      return { top: FLUSH, left: offset };
   }
 }
 
@@ -125,7 +127,12 @@ export function HalfCourt({ panel, end, layout }: HalfCourtProps) {
             ...attackLinePlace(end, ratioToPercentText(ATTACK_LINE_RATIO)),
           }}
         >
-          <AttackLine color={color} thickness={tokens.borderWidths.thick} vertical={vertical} />
+          <AttackLine
+            color={color}
+            thickness={tokens.borderWidths.thick}
+            length={attackLineLength(layout.halfCourtSide, tokens.court.borderWidths.frame)}
+            vertical={vertical}
+          />
         </View>
       </View>
       {drawn.map((item) => (

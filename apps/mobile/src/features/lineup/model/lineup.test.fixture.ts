@@ -1,7 +1,7 @@
 import type { MemberId, TeamSide, TeamState } from "@sacou/match-engine";
 import type { FormationSystem, SetterZone } from "@sacou/volley-rules";
 
-import type { PositionOf, PrimaryPosition } from "../../draw/model/default-lineup";
+import type { OtherPosition, PositionOf, PrimaryPosition } from "../../draw/model/default-lineup";
 import type { LineupBase } from "./lineup-editor.reducer";
 import type { LineupSource, LineupTeamSource } from "./lineup-source";
 
@@ -21,6 +21,14 @@ export const CANVAS_POSITIONS: Readonly<Record<string, string | undefined>> = {
   marcos: "opposite",
   bia: "outsideHitter",
   joao: "middleBlocker",
+};
+
+/** The other positions of the canvas members, by id (R102 S8). */
+export const CANVAS_OTHER_POSITIONS: Readonly<
+  Record<string, readonly OtherPosition[] | undefined>
+> = {
+  ana: ["outsideHitter", "opposite"],
+  lia: [],
 };
 
 export function teamState(
@@ -80,5 +88,9 @@ export function sourceOf(
     teams: { a, b },
     nameOf,
     positionOf: positionsOf(positions),
+    positionsOf: (memberId) => ({
+      primary: positionsOf(positions)(memberId),
+      others: CANVAS_OTHER_POSITIONS[memberId] ?? [],
+    }),
   };
 }

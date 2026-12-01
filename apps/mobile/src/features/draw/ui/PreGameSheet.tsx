@@ -193,7 +193,7 @@ function RotationSection({ pre, model }: SectionProps) {
             <Button
               label={texts.lineup}
               accessibilityLabel={texts.lineupLabel(view.team.name)}
-              variant="link"
+              variant="outline"
               disabled={pre.starting}
               onPress={() => {
                 model.dispatch({ type: "lineup-opened" });

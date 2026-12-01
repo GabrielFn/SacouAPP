@@ -111,6 +111,7 @@ export function g1Input(
     arrangement,
     settings,
     positionOf: g1PositionOf,
+    profilePositionsOf: (memberId) => ({ primary: g1PositionOf(memberId), others: [] }),
     preGame: { ...initialPreGameChoices, ...preGame },
   };
 }

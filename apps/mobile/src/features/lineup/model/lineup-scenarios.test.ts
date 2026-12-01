@@ -61,7 +61,7 @@ describe("screen 22 golden (lineup-scenarios.json, D4)", () => {
           .sort(),
       ).toEqual([...expected.setters].sort());
       expect(misplaced).toEqual(expected.misplaced);
-      expect(view.team?.warning).toBe(expected.warning);
+      expect(view.team?.warning?.title ?? null).toBe(expected.warning);
       const checked = view.team?.rotation?.options.find((option) => option.checked)?.value ?? null;
       expect(checked).toBe(expected.checkedRotation);
       const fixed = fixRoles(draft, positionOf);

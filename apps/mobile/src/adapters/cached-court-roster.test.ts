@@ -64,4 +64,14 @@ describe("the court roster from the members cache (D7)", () => {
     expect(roster.positionOf(PEDRO)).toBe("setter");
     expect(roster.positionOf(STRANGER)).toBeNull();
   });
+
+  test("the other positions come from the members cache, empty when unknown (R102 S8)", () => {
+    const client = new QueryClient();
+    client.setQueryData(queryKeys.members("g1"), [
+      memberOf(PEDRO, "Pedro", { otherPositions: ["opposite", "libero"] }),
+    ]);
+    const roster = createCachedCourtRoster(client, createSampleRoster());
+    expect(roster.otherPositionsOf(PEDRO)).toEqual(["opposite", "libero"]);
+    expect(roster.otherPositionsOf(STRANGER)).toEqual([]);
+  });
 });

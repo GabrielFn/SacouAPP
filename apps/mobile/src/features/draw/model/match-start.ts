@@ -17,7 +17,7 @@ import {
 } from "@sacou/volley-rules";
 
 import type { DrawArrangement } from "./draw-arrangement";
-import { defaultLineup, type PositionOf } from "./default-lineup";
+import { defaultLineup, type PositionOf, type ProfilePositionsOf } from "./default-lineup";
 import { chosenOr, type PreGameChoices } from "./pre-game";
 import { benchesOf, liberosOf, savedRotation } from "./pre-game-lineup";
 
@@ -36,6 +36,7 @@ export interface MatchStartInput {
   readonly preGame: PreGameChoices;
   readonly settings: GroupSettings;
   readonly positionOf: PositionOf;
+  readonly profilePositionsOf: ProfilePositionsOf;
 }
 
 export function teamOfSide(arrangement: DrawArrangement, side: TeamSide): readonly MemberId[] {

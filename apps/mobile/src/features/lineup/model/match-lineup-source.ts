@@ -77,6 +77,10 @@ export function matchLineupSource(
     teams: { a: teamSourceOf(context, "a"), b: teamSourceOf(context, "b") },
     nameOf: (memberId) => roster.nameOf(memberId),
     positionOf: (memberId) => roster.positionOf(memberId),
+    positionsOf: (memberId) => ({
+      primary: roster.positionOf(memberId),
+      others: roster.otherPositionsOf(memberId),
+    }),
   };
 }
 
