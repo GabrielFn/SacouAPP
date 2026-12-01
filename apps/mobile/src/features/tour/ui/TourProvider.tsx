@@ -10,8 +10,7 @@ import {
 import { useWindowDimensions, View } from "react-native";
 
 import { useServices } from "../../../services/services-context";
-import { sameRecord } from "../model/apply-tour-action";
-import { initialTourState, toRecord, tourReducer } from "../model/tour.reducer";
+import { initialTourState, sameRecord, toRecord, tourReducer } from "../model/tour.reducer";
 import { currentStep } from "../model/tour.selectors";
 import {
   TOUR_LENGTH,
