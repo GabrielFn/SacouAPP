@@ -1,7 +1,7 @@
 # R103 · Testar e corrigir "assumir a quadra"
 
 **Approved**: 2026-12-01 - user: "pode seguir, aprovo com as recomendações" (Q1/301: em parte respondida pela análise no celular, ver `findings.md`)
-**Settled mid-build:** none
+**Settled mid-build:** 2026-12-01 - pergunta 305 (08 com o resumo do servidor falhando e sem quadra local) - user: "opção 2" (mostrar o motivo e oferecer "Começar mesmo assim", exceto no 403; ver critério 9)
 **Review:** <a escrever>
 **Fix pass:** <a escrever>
 
@@ -139,7 +139,7 @@ A lista do que falha, com captura, conferida com o Gabriel.
 
 ### S4: entradas que falham sem aviso (P2)
 
-9. IF o resumo falha com internet (429 esgotado, 5xx, 401) THEN "Abrir quadra" (06) e "Começar partida" (08) SHALL mostrar o texto da falha com "Tentar de novo" e não abrir quadra nova
+9. IF o resumo falha com internet (429 esgotado, 5xx, 401) THEN "Abrir quadra" (06) e "Começar partida" (08) SHALL mostrar o texto da falha com "Tentar de novo" e não abrir quadra nova. Decisão da pergunta 305 (01/12/2026, "opção 2"), só no 08 e só sem quadra da rodada no aparelho: 429 esgotado, 5xx ou prazo de 20 s SHALL mostrar o motivo com "Tentar de novo" e "Começar mesmo assim"; 401 SHALL mostrar "Entre na sua conta para começar a partida." com "Começar mesmo assim"; 403 SHALL mostrar só o motivo. "Começar mesmo assim" SHALL começar a partida sem ler o resumo (quadra local, como offline), que pode ser recusada depois com o aviso da 09c
    - `failed` + sem quadra no aparelho → texto, nada aberto; `none` (404) → abre como hoje; offline → abre como hoje
 10. IF a 09a abre sem internet THEN ela SHALL mostrar "Sem internet. Conecte para assumir a quadra." em até 1 s, e "Tentar de novo" quando a rede voltar
 11. WHERE Q4 aprovar, WHILE a rodada passou do `endsAt` sem ter sido encerrada nem cancelada e o servidor tem stream com partida aberta, the 06 SHALL mostrar "Abrir quadra"
