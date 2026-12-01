@@ -359,3 +359,4 @@ R103:
 302. (bloqueia S2) Por onde o Placar entra na quadra (recomendação: "Abrir quadra" na tela 26 quando o servidor tem a quadra da rodada; difere de `RodadaJogador.dc.html`).
 303. O aparelho A descobre a troca sozinho, lendo o resumo a cada 15 s com a quadra aberta (recomendação: sim).
 304. Entrada pela 06 depois do horário de fim enquanto houver partida aberta (recomendação: sim).
+305. (R103) Pré-jogo com o resumo do servidor falhando e sem quadra local: **opção 2**, mostrar o motivo e oferecer "Começar mesmo assim" (exceto 403). Resposta do Gabriel em 01/12/2026: "opção 2".

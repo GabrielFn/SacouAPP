@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 
 import { useCourtSessionOrigin } from "../../../services/query/use-court-session-origin";
-import { useGroupMembers } from "../../groups/queries/use-group-queries";
+import { useGroup, useGroupMembers } from "../../groups/queries/use-group-queries";
 import { useCourtRuntime } from "../hooks/court-runtime-context";
 import { useCourtSummaryLookup } from "../hooks/use-court-summary-lookup";
 import { takeOverHref } from "../navigation";
@@ -9,6 +9,7 @@ import type { CourtSessionOrigin } from "../ports/court-event-log";
 import { findSessionOrigin } from "../session/individual-points";
 import type { BlockedCourt } from "../takeover/blocked-court";
 import type { RefusedPointsModel } from "../takeover/refused-points-model";
+import { roleReadOf, takeOverActionOf, takeOverOfferOf } from "../takeover/take-over-offer";
 import {
   backdropOf,
   refusedTexts,
@@ -78,7 +79,8 @@ function TakenOverScreen({
 /**
  * The court without its gestures: 09c and 09b when another phone took it over, the court of another
  * account or of none, and nothing at all while the account is read. "Assumir" opens the 09a of the
- * round of the session.
+ * round of the session, only for a role that writes the court (R103, F2); a role that could not be read
+ * (not a member any more, no network and no cache) gets its own text, with only "Sair da quadra".
  */
 export function BlockedCourtScreen({
   block,
@@ -91,12 +93,15 @@ export function BlockedCourtScreen({
   const router = useRouter();
   const origin =
     useCourtSessionOrigin(courtSessionId, () => findSessionOrigin(log, courtSessionId)) ?? null;
-  const takeOver =
+  const role = roleReadOf(useGroup(origin?.groupId ?? "", origin !== null));
+  const offer = takeOverOfferOf(
+    role,
     origin === null
       ? null
       : () => {
           router.push(takeOverHref(origin));
-        };
+        },
+  );
   switch (block.kind) {
     case "account-pending":
       return null;
@@ -107,7 +112,7 @@ export function BlockedCourtScreen({
           refused={block.refused}
           localScore={localScore}
           onLeave={onLeave}
-          onTakeBack={takeOver}
+          onTakeBack={takeOverActionOf(offer)}
           onRefusedSeen={onRefusedSeen}
         />
       );
@@ -118,7 +123,7 @@ export function BlockedCourtScreen({
           kind={block.kind}
           unsentPoints={block.unsentPoints}
           onLeave={onLeave}
-          onTakeOver={takeOver}
+          offer={offer}
         />
       );
   }

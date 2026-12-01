@@ -46,7 +46,13 @@ function targetsOf(node: ReactNode): readonly NodeProps[] {
 const NOTHING = (): void => undefined;
 
 function footerWith(drawOff: boolean, actions: readonly ("draw" | "court")[]) {
-  return RoundFooter({ actions, drawOff, onDraw: NOTHING, onCourt: NOTHING });
+  return RoundFooter({
+    actions,
+    drawOff,
+    onDraw: NOTHING,
+    courtLabel: "Abrir quadra",
+    onCourt: NOTHING,
+  });
 }
 
 describe("the draw button of the round explains itself to the tour", () => {

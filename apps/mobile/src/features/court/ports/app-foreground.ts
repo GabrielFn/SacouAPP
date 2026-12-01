@@ -2,4 +2,6 @@
 export interface AppForeground {
   /** Returns the function that stops listening. */
   subscribe(listener: () => void): () => void;
+  /** Whether the app is in front now: what runs on a timer reads nothing in the background (R103). */
+  isInFront(): boolean;
 }

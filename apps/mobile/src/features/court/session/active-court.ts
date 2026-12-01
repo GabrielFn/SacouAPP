@@ -3,6 +3,7 @@ import type { SetScore } from "@sacou/match-engine";
 import { selectCourtPhase, stateOfTimeline } from "../model/court-screen.selectors";
 import type { CourtRuntime } from "../ports/court-runtime";
 import type { CourtSessionOrigin } from "../ports/court-event-log";
+import { sessionOwnership } from "../sync/session-ownership";
 import { loadCourtSession } from "./court-session-loader";
 import { isMatchInPlay } from "./resume-court";
 
@@ -22,13 +23,19 @@ export interface ActiveCourtOptions {
   readonly includeSamples: boolean;
 }
 
-/** The score of the set of a match on in the session, or `null` with none or a log that does not load. */
+type ActiveCourtRuntime = Pick<CourtRuntime, "log" | "replayer" | "sync">;
+
+/**
+ * The score of the set of a match on in the session, or `null` with none, with a log that does not
+ * load, or with a session the account signed in does not mark (another account's, or of none).
+ */
 async function scoreInPlay(
-  { log, replayer }: Pick<CourtRuntime, "log" | "replayer">,
+  { log, replayer, sync }: ActiveCourtRuntime,
   courtSessionId: string,
 ): Promise<SetScore | null> {
   const loaded = await loadCourtSession(log, replayer, courtSessionId);
   if (!loaded.ok) return null;
+  if (sessionOwnership(loaded.value.owner, await sync.ownerKey()) !== "own") return null;
   const replayed = replayer.replay(courtSessionId, loaded.value.events);
   if (!replayed.ok) return null;
   const state = stateOfTimeline(replayed.value);
@@ -38,10 +45,12 @@ async function scoreInPlay(
 
 /**
  * The open session of this device with a match on, read from the log (the one source): `null` with
- * none, with the match ended, or with a log that does not load (the home never breaks on it).
+ * none, with the match ended, or with a log that does not load (the home never breaks on it). Only
+ * the court of the account signed in (R103): the one another account opened on this phone takes no
+ * gesture from this one (ADR 0067, D8), so the bar would lead to a court that only offers to leave.
  */
 export async function readActiveCourt(
-  runtime: Pick<CourtRuntime, "log" | "replayer">,
+  runtime: ActiveCourtRuntime,
   { includeSamples }: ActiveCourtOptions,
 ): Promise<ActiveCourt | null> {
   const active = await runtime.log.findActiveSession();

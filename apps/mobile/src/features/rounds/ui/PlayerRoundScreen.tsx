@@ -3,11 +3,18 @@ import { strings } from "../../../strings/pt-BR";
 import { BackBar } from "../../../ui/BackBar";
 import { ErrorStrip } from "../../../ui/ErrorStrip";
 import { Screen } from "../../../ui/Screen";
+import { useRoundCourtEntry } from "../../court/hooks/use-round-court-entry";
+import { RoundCourtButton, RoundCourtNotice } from "../../court/ui/RoundCourtEntry";
 import { groupsHref } from "../../groups/navigation";
 import type { RoundScreenModel } from "../hooks/use-round-screen";
 import { holdsSpot, presenceCounts, type PresenceCardView } from "../model/presence-card";
 import { roundChips, sourceReader } from "../model/round-chips";
-import { isEnded, roleHeader, type RoundSettingsView } from "../model/round-detail";
+import {
+  isEnded,
+  roleHeader,
+  roundCourtPhase,
+  type RoundSettingsView,
+} from "../model/round-detail";
 import { playerPresence, rosterView, type RosterView } from "../model/round-screen-view";
 import { roundTeamsView, type RoundTeamsView } from "../model/round-teams";
 import { ConfirmedBlock } from "./ConfirmedBlock";
@@ -70,7 +77,11 @@ export interface PlayerRoundScreenProps {
   readonly model: RoundScreenModel;
 }
 
-/** Screen 26, for the player and the scorekeeper: the own answer and who is going (D7). */
+/**
+ * Screen 26, for the player and the scorekeeper: the own answer and who is going (D7). The scorekeeper
+ * also gets "Abrir quadra" when the server has the court of the round (R103, Q2): a difference from
+ * `RodadaJogador.dc.html`, which draws no entry to the court.
+ */
 export function PlayerRoundScreen({
   group,
   round,
@@ -82,23 +93,35 @@ export function PlayerRoundScreen({
   const roster = rosterView(round, settings, members);
   const card = playerPresence(round, settings, members, model.now);
   const ended = isEnded(round, model.now);
+  const court = useRoundCourtEntry(
+    { groupId: group.groupId, roundId: round.roundId },
+    { role: group.role, phase: roundCourtPhase(round, model.now) },
+  );
   const close = () => {
     dispatch({ type: "sheet-closed" });
   };
+  const ownFooter = ended ? (
+    <EndedFooter groupId={group.groupId} roundId={round.roundId} />
+  ) : card === null ? undefined : (
+    <PresenceFooter
+      actions={card.actions}
+      pending={model.responding}
+      onRespond={model.respond}
+      onAskLeave={() => {
+        dispatch({ type: "leave-asked" });
+      }}
+    />
+  );
   return (
     <Screen
       footer={
-        ended ? (
-          <EndedFooter groupId={group.groupId} roundId={round.roundId} />
-        ) : card === null ? undefined : (
-          <PresenceFooter
-            actions={card.actions}
-            pending={model.responding}
-            onRespond={model.respond}
-            onAskLeave={() => {
-              dispatch({ type: "leave-asked" });
-            }}
-          />
+        court.available ? (
+          <>
+            <RoundCourtButton entry={court} />
+            {ownFooter}
+          </>
+        ) : (
+          ownFooter
         )
       }
     >
@@ -117,6 +140,7 @@ export function PlayerRoundScreen({
         }}
       />
       {model.errorText === null ? null : <ErrorStrip text={model.errorText} />}
+      <RoundCourtNotice entry={court} />
       <ConfirmedSheet
         visible={state.sheet.kind === "confirmed"}
         going={roster.going}

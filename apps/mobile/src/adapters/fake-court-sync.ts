@@ -36,6 +36,7 @@ export function createFakeCourtSync(ownerKey: string | null = null): FakeCourtSy
       appended.value += 1;
     },
     ownerKey: () => Promise.resolve(ownerKey),
+    checkWriter: () => Promise.resolve(),
     subscribe: () => () => undefined,
     getSnapshot: () => IDLE,
     onSessionChanged: () => () => undefined,

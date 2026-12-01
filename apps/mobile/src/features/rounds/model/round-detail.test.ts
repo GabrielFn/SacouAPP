@@ -22,6 +22,7 @@ import { createRoundMutation, roundScope } from "../queries/round-mutations";
 import { hasRoundLayer, roundChips, sourceReader } from "./round-chips";
 import {
   adminRoundOffers,
+  roundCourtPhase,
   footerActions,
   roundFooterActions,
   managesRounds,
@@ -366,26 +367,23 @@ describe("adminRoundOffers (R99)", () => {
   const ended = roundOf({ endsAt: new Date(NOW - 1).toISOString() });
   const open = roundOf({ endsAt: new Date(NOW + 1).toISOString() });
 
-  test("an open round offers add, remove and the court", () => {
-    expect(adminRoundOffers(open, NOW, true)).toEqual({
-      canAdd: true,
-      canRemove: true,
-      courtEntryEnabled: true,
-    });
+  test("an open round offers add and remove", () => {
+    expect(adminRoundOffers(open, NOW, true)).toEqual({ canAdd: true, canRemove: true });
   });
 
   test("an ended round offers none of them", () => {
-    expect(adminRoundOffers(ended, NOW, true)).toEqual({
-      canAdd: false,
-      canRemove: false,
-      courtEntryEnabled: false,
-    });
+    expect(adminRoundOffers(ended, NOW, true)).toEqual({ canAdd: false, canRemove: false });
   });
 
   test("a canceled round offers none of them", () => {
     const canceled = { ...open, status: "canceled" as const };
     expect(adminRoundOffers(canceled, NOW, true).canRemove).toBe(false);
-    expect(adminRoundOffers(canceled, NOW, true).courtEntryEnabled).toBe(false);
+  });
+
+  test("the phase the court entry decides from: open, ended, canceled (R103)", () => {
+    expect(roundCourtPhase(open, NOW)).toBe("open");
+    expect(roundCourtPhase(ended, NOW)).toBe("ended");
+    expect(roundCourtPhase({ ...ended, status: "canceled" }, NOW)).toBe("canceled");
   });
 
   test("with attendance off there is no add", () => {

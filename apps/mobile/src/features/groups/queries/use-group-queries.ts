@@ -17,9 +17,10 @@ export function useMyGroups() {
   return useQuery(myGroupsQuery(sacouApi));
 }
 
-export function useGroup(groupId: string) {
+/** Off with `enabled` false: a blocked court reads the role only once it knows the group. */
+export function useGroup(groupId: string, enabled = true) {
   const { sacouApi } = useServices();
-  return useQuery(groupQuery(sacouApi, groupId));
+  return useQuery({ ...groupQuery(sacouApi, groupId), enabled });
 }
 
 /** Off with `enabled` false: the court reads the names only while it shows who took it over. */

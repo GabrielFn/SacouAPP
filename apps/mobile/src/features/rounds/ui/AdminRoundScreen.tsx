@@ -21,6 +21,7 @@ import {
   adminDropInWindow,
   adminRoundOffers,
   roleHeader,
+  roundCourtPhase,
   type RoundSettingsView,
 } from "../model/round-detail";
 import { roundLinkOffer } from "../model/round-link-offer";
@@ -29,7 +30,8 @@ import { adminTeams } from "../model/round-teams";
 import type { CopyNote } from "../model/round-screen.reducer";
 import { TourTarget } from "../../tour/ui/TourTarget";
 import { canDraw } from "../../draw/model/can-draw";
-import { useRoundCourtEntry } from "../../court/hooks/use-round-court-entry";
+import { useRoundCourtEntry, type RoundCourtEntry } from "../../court/hooks/use-round-court-entry";
+import { RoundCourtButton, RoundCourtNotice } from "../../court/ui/RoundCourtEntry";
 import {
   addPlayerHref,
   drawHref,
@@ -51,13 +53,15 @@ export interface RoundFooterProps {
   /** With the draw off the 07 builds the teams by hand: "Montar times" (question 72). */
   readonly drawOff: boolean;
   readonly onDraw: () => void;
+  /** "Abrir quadra", or "Tentar de novo" after a tap that opened nothing (R103, S4). */
+  readonly courtLabel: string;
   readonly onCourt: () => void;
 }
 
-export function RoundFooter({ actions, drawOff, onDraw, onCourt }: RoundFooterProps) {
+export function RoundFooter({ actions, drawOff, onDraw, courtLabel, onCourt }: RoundFooterProps) {
   return (
     <>
-      {actions.includes("court") ? <Button label={detail.openCourt} onPress={onCourt} /> : null}
+      {actions.includes("court") ? <Button label={courtLabel} onPress={onCourt} /> : null}
       {actions.includes("draw") ? (
         <TourTarget step="draw" eligible wording={drawOff ? "manual" : undefined}>
           <Button
@@ -162,15 +166,26 @@ function RemoveSheets({ round, roster, model, canRemove }: RemoveSheetsProps) {
   );
 }
 
-/** The footer of screen 06: the way to the summary when over, the buttons while there are any, else none. */
+/**
+ * The footer of screen 06: the way to the summary when over, with "Abrir quadra" over it while a match
+ * is still open on the server (R103, Q4); the buttons while there are any; else none.
+ */
 function screenFooter(
   ended: boolean,
   hasActions: boolean,
-  groupId: string,
-  roundId: string,
+  summary: ReactNode,
+  court: RoundCourtEntry,
   buttons: ReactNode,
 ): ReactNode {
-  if (ended) return <EndedFooter groupId={groupId} roundId={roundId} />;
+  if (ended && court.available) {
+    return (
+      <>
+        <RoundCourtButton entry={court} />
+        {summary}
+      </>
+    );
+  }
+  if (ended) return summary;
   return hasActions ? buttons : undefined;
 }
 
@@ -188,7 +203,10 @@ export function AdminRoundScreen({
   const canceled = isCanceled(round);
   const ended = isEnded(round, model.now);
   const offers = adminRoundOffers(round, model.now, settings?.values.attendance.enabled ?? false);
-  const court = useRoundCourtEntry({ groupId, roundId: round.roundId }, offers.courtEntryEnabled);
+  const court = useRoundCourtEntry(
+    { groupId, roundId: round.roundId },
+    { role: group.role, phase: roundCourtPhase(round, model.now) },
+  );
   const actions = roundFooterActions(
     footerActions(PENDING_ROUND_SCREENS, canceled || ended),
     canDraw(group.role),
@@ -205,11 +223,13 @@ export function AdminRoundScreen({
       onDraw={() => {
         router.push(drawHref(groupId, round.roundId));
       }}
+      courtLabel={court.label}
       onCourt={court.open}
     />
   );
+  const summary = <EndedFooter groupId={groupId} roundId={round.roundId} />;
   return (
-    <Screen footer={screenFooter(ended, actions.length > 0, groupId, round.roundId, footer)}>
+    <Screen footer={screenFooter(ended, actions.length > 0, summary, court, footer)}>
       <AdminHeader
         role={group.role}
         canCopy={canCopyList(round, settings)}
@@ -256,6 +276,7 @@ export function AdminRoundScreen({
         />
       )}
       {model.errorText === null ? null : <ErrorStrip text={model.errorText} />}
+      <RoundCourtNotice entry={court} />
       <RemoveSheets round={round} roster={roster} model={model} canRemove={offers.canRemove} />
       <AdminLeaveSheet round={round} settings={settings} members={members} model={model} />
     </Screen>
