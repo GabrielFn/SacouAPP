@@ -97,7 +97,7 @@ stateDiagram-v2
 
 | Front | What changes |
 | --- | --- |
-| domain | Nada no `CourtTakeover`. No app, o papel `scorekeeper` passa a abrir a quadra da rodada (Q2): `offersRoundCourt` e `writesCourt` decidem por papel e fase da rodada, nas telas 06 e 26 (AD-011). `CourtSync` ganha `checkWriter` (Q3) |
+| domain | Nada no `CourtTakeover`. No app, o papel `scorekeeper` passa a abrir a quadra da rodada (Q2): `offersRoundCourt` e `writesCourt` decidem por papel e fase da rodada, nas telas 06 e 26 (AD-012). `CourtSync` ganha `checkWriter` (Q3) |
 | stored data | nada a migrar (SQLite e Postgres sem coluna nova) |
 | readers | tela 26 (entrada do Placar, se Q2), 06 depois do `endsAt` (Q4), quadra do celular A (descoberta, Q3), 09c (texto, H3) |
 
