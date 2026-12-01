@@ -1,3 +1,5 @@
+using Sacou.Api.Configuration;
+
 namespace Sacou.Api.Operations;
 
 /// <summary>
@@ -12,15 +14,32 @@ public interface IOperationCommand
 
 /// <summary>
 /// Picks the command from the container's arguments. The Cloud Run service passes none, so it always starts the server;
-/// only someone who runs the image by hand, with both database URLs, reaches a command.
+/// only someone who runs the image by hand, with the database URL, reaches a command.
 /// </summary>
 public static class OperationCommands
 {
+    /// <summary>The usage problem of a command run with no database URL.</summary>
+    internal const string MissingDatabaseUrl = "missing " + DatabaseUrl.EnvironmentVariable;
+
+    /// <summary>Whether the database URL reached the configuration: every command needs it, before any connection.</summary>
+    internal static bool HasDatabaseUrl(IConfiguration configuration) =>
+        !string.IsNullOrWhiteSpace(configuration[DatabaseConnectionSetup.ConnectionStringKey]);
+
+    /// <summary>The command named, with the exact name and case, by the first argument; null starts the server.</summary>
     public static IOperationCommand? TryMatch(IReadOnlyList<string> args)
     {
         ArgumentNullException.ThrowIfNull(args);
-        return args.Count > 0 && string.Equals(args[0], ReapplyDeletionsCommand.Name, StringComparison.Ordinal)
-            ? new ReapplyDeletionsCommand([.. args.Skip(1)])
-            : null;
+        if (args.Count == 0)
+        {
+            return null;
+        }
+
+        IReadOnlyList<string> rest = [.. args.Skip(1)];
+        return args[0] switch
+        {
+            ReapplyDeletionsCommand.Name => new ReapplyDeletionsCommand(rest),
+            DeleteAccountCommand.Name => new DeleteAccountCommand(rest),
+            _ => null,
+        };
     }
 }

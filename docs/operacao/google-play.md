@@ -51,7 +51,7 @@ Regras gerais da resposta:
 | Permissões | `android.permission.VIBRATE` (`app.json`) e `POST_NOTIFICATIONS` (do `expo-notifications`, Android 13 ou mais). As de leitura de mídia e de armazenamento estão em `blockedPermissions` (`apps/mobile/app.json`); a cartinha grava na galeria só com permissão de escrita (ADR 0073) |
 | App de finanças, saúde, notícias ou governo | Não |
 | Política de privacidade (URL) | `https://<domínio da API de produção>/privacidade` (E6.1, ADR 0083), depois da revisão jurídica |
-| Exclusão de conta (URL) | `https://<domínio da API de produção>/excluir-conta` (E6.4). Informar só depois da pergunta 199 (e-mail do encarregado; sem ele a produção não sobe) e da 253 (E6.9, como o operador apaga a conta pedida por e-mail) |
+| Exclusão de conta (URL) | `https://<domínio da API de produção>/excluir-conta` (E6.4). Informar só depois da pergunta 199 (e-mail do encarregado; sem ele a produção não sobe). O pedido por e-mail é atendido pelo roteiro [`exclusao-por-email.md`](exclusao-por-email.md) (E6.9), que vale para a produção depois do ensaio no `test` anotado no diário |
 
 ## Nível de API alvo
 

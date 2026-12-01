@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Sacou.Modules.Identity.Authentication;
 using Sacou.Modules.Identity.Contracts;
 using Sacou.Modules.Identity.CurrentUsers;
+using Sacou.Modules.Identity.DeleteAccountByOperator;
 using Sacou.Modules.Identity.DeleteMyAccount;
 using Sacou.Modules.Identity.ExportMyData;
 using Sacou.Modules.Identity.GetDeletionBlockers;
@@ -60,6 +61,8 @@ public static class IdentityModule
         services.AddSingleton<IDeletionMarkSource, PostgresDeletionMarkSource>();
         services.AddScoped<IRestoredAccounts, PostgresRestoredAccounts>();
         services.AddScoped<ReapplyDeletionsHandler>();
+        // The deletion the operator runs for a request by e-mail, by the same command mode, never by a route (E6.9).
+        services.AddScoped<DeleteAccountByOperatorHandler>();
         // The marks go after 60 days, on the internal pump route's sweep (E6.5, ADR 0086).
         services.AddScoped<IRetentionCleanup, PostgresDeletionMarkPurge>();
         return services;
@@ -72,6 +75,10 @@ public static class IdentityModule
     /// <summary>Applies the Identity migrations. The API calls it when <c>Database:MigrateOnStartup</c> is true.</summary>
     public static Task MigrateAsync(IServiceProvider services, CancellationToken cancellationToken = default) =>
         IdentityDatabase.MigrateAsync(services, cancellationToken);
+
+    /// <summary>Whether the Identity migrations applied are exactly this build's (E6.9): never migrates.</summary>
+    public static Task<bool> MigrationsMatchAsync(IServiceProvider services, CancellationToken cancellationToken = default) =>
+        MigrationHistory.MatchesAsync<IdentityDbContext>(services, cancellationToken);
 
     /// <summary>
     /// Whether the API's database has the Identity schema (E6.3, criterion 16): the reapply runs only on a restored
@@ -102,6 +109,36 @@ public static class IdentityModule
         {
             return await scope.ServiceProvider.GetRequiredService<ReapplyDeletionsHandler>()
                 .HandleAsync(sourceConnectionString, dumpCreatedAt, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// Deletes, as the operator, the account of the Firebase login <paramref name="uid"/> (E6.9), with the steps of
+    /// <c>DELETE /v1/me</c> and the promotion of question 231. Called only by the operation command, never by a route.
+    /// </summary>
+    public static async Task<Result<OperatorAccountDeletion>> DeleteAccountAsync(
+        IServiceProvider services, string uid, CancellationToken cancellationToken = default)
+    {
+        var scope = services.CreateAsyncScope();
+        await using (scope.ConfigureAwait(false))
+        {
+            return await scope.ServiceProvider.GetRequiredService<DeleteAccountByOperatorHandler>()
+                .HandleAsync(uid, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// The <c>--dry-run</c> of <see cref="DeleteAccountAsync"/> (E6.9, criterion 11): finds the account and counts the
+    /// groups that would get a new admin, writing nothing.
+    /// </summary>
+    public static async Task<Result<OperatorAccountDeletion>> PreviewAccountDeletionAsync(
+        IServiceProvider services, string uid, CancellationToken cancellationToken = default)
+    {
+        var scope = services.CreateAsyncScope();
+        await using (scope.ConfigureAwait(false))
+        {
+            return await scope.ServiceProvider.GetRequiredService<DeleteAccountByOperatorHandler>()
+                .PreviewAsync(uid, cancellationToken).ConfigureAwait(false);
         }
     }
 }
