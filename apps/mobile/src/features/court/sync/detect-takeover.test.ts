@@ -153,7 +153,7 @@ describe("watchWriter: one check every 15 s while the court is in front", () => 
     const stop = watchWriter({
       scheduler,
       intervalMs: WRITER_CHECK_INTERVAL_MS,
-      inFront: foreground.isInFront,
+      inFront: () => foreground.isInFront(),
       check,
     });
     foreground.sendToBack();

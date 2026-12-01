@@ -25,7 +25,7 @@ export function useWriterWatch(courtSessionId: string, court: WatchedCourt): voi
     return watchWriter({
       scheduler,
       intervalMs: WRITER_CHECK_INTERVAL_MS,
-      inFront: appForeground.isInFront,
+      inFront: () => appForeground.isInFront(),
       check: () => sync.checkWriter(courtSessionId),
     });
   }, [scheduler, appForeground, sync, courtSessionId, watching]);
