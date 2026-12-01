@@ -39,6 +39,9 @@ export const courtTakeoverStrings = {
   unowned: {
     title: "Esta quadra foi aberta sem conta",
     body: "Os pontos dela não vão para o servidor. Para seguir marcando, assuma a quadra com a sua conta.",
+    // A role that does not write the court (player, R103 F2): no "Assumir a quadra", only leaving.
+    bodyReadOnly:
+      "Os pontos dela não vão para o servidor, e a sua conta não marca pontos neste grupo: saia da quadra para seguir usando o app.",
     leave: "Sair da quadra",
     takeOver: "Assumir a quadra",
   },

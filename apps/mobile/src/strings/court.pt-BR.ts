@@ -62,6 +62,9 @@ export const courtStrings = {
   otherAccount: {
     title: "Entre com a conta que abriu a quadra",
     body: "Os pontos desta quadra só podem ser marcados e enviados pela conta que a abriu.",
+    // A role that does not write the court (player, R103 F2): no "Assumir a quadra", only leaving.
+    bodyReadOnly:
+      "Esta quadra foi aberta neste celular por outra conta. A sua conta não marca pontos neste grupo: saia da quadra para seguir usando o app.",
     leave: "Sair da quadra",
     takeOver: "Assumir a quadra",
   },
