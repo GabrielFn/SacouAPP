@@ -63,7 +63,7 @@ read -rs SACOU_DELETE_UID && export SACOU_DELETE_UID
 docker run --rm -e SACOU_DATABASE_URL -e SACOU_DELETE_UID "$img" delete-account --dry-run | grep '^delete-account:'; echo "exit ${PIPESTATUS[0]}"
 ```
 
-O UID entra no contêiner pela variável `SACOU_DELETE_UID`, nunca como argumento (um argumento aparece em `ps` e em `docker inspect`). A API escreve seus próprios logs no mesmo `stdout`; a linha do comando é a que começa com `delete-account:` (é sempre a última).
+O UID entra no contêiner pela variável `SACOU_DELETE_UID`, nunca como argumento (um argumento aparece no `ps` e no histórico do shell; a variável ainda aparece no `docker inspect` enquanto o contêiner roda, por isso o `--rm`). A API escreve seus próprios logs no mesmo `stdout`; a linha do comando é a que começa com `delete-account:` (é sempre a última).
 
 **Prévia esperada:** `delete-account: dry run, account found, P groups would get a new admin; nothing written` e `exit 0`. Com `exit 3`, o UID está errado: volte ao passo 3. Com a prévia certa, rode sem `--dry-run`:
 
