@@ -342,3 +342,20 @@ Pedido do Gabriel: "seria possível fazer um tutorial interativo no app? não ap
 287. Como aparece: **sozinho na primeira vez que a pessoa chega à tela, com "Pular" sempre visível**; "Ver o tutorial de novo" na aba Eu (recomendação aprovada). Componente próprio (destaque do botão e balão), sem biblioteca, só JS (vai por EAS Update).
 288 a 290 (30/11/2026, E6.13): seguindo as recomendações do plano por autorização prévia do Gabriel ("ok, pode seguir com as recomendações", dita antes de o plano existir); **a confirmar quando ele ler**. 288: quem já tem grupo na primeira abertura depois do update não vê o tutorial sozinho, só por "Ver o tutorial de novo". 289: "Ver o tutorial de novo" na seção "Mais" da tela 30. 290: o passo 5 fica na 07, citando o "Começar partida". Detalhes em `.specs/features/E6.13/plan.md`.
 291 a 293 (30/11/2026, E6.9): seguindo as recomendações do plano por autorização prévia do Gabriel ("ok, pode seguir com as recomendações"); **a confirmar quando ele ler**. 291: domínio sem DMARC aceito com SPF e DKIM `pass` alinhados ao remetente, no pedido e na resposta. 292: lembrete no 7º dia, encerra sem apagar no 14º. 293: frase nova em `/excluir-conta` avisando da confirmação por e-mail. Também a confirmar: "nenhum jogador real antes da E6.9" vale até o ensaio do critério 23 anotado no diário. Detalhes em `.specs/features/E6.9/plan.md`.
+
+## 01/12/2026: R102 (8 ajustes de interface) e R103 (assumir a quadra), perguntas 294 a 304 (respondidas: "pode seguir, aprovo com as recomendações"; 297 = tela do grupo, vista no celular; 301 em parte em `.specs/features/R103/findings.md`; planos em `.specs/features/R102/plan.md` e `.specs/features/R103/plan.md`)
+
+R102 (recomendação do analista entre parênteses):
+294. (bloqueia S8) Posições do jogador selecionado no lugar da dica da escalação (recomendação: "Ana joga de central; também ponteiro e oposto.").
+295. (bloqueia S7) Motivo do "fora de ordem" (recomendação: manter o título e uma linha por jogador, "Ana joga de central, mas está no lugar de ponteiro.", para 1, 2 e 3 ou mais).
+296. Botão "Escalação" do pré-jogo (recomendação: variante `outline`).
+297. (bloqueia S3) Em qual lista apareceu a rodada encerrada sem etiqueta (recomendação: corrigir a tela do grupo; se foi o Início, item à parte).
+298. "Do zero" na criação de grupo (recomendação: (b) só subir o cartão "Do zero" para antes dos modelos).
+299. Aplicar a correção da troca lenta também a Mensalista/Avulso (recomendação: sim).
+300. Cabeçalho do grupo (recomendação: "Você é admin" ao lado do Voltar e o nome embaixo, como na tela da rodada).
+
+R103:
+301. (bloqueia a fase 2) O que o Gabriel viu exatamente: aparelho, papel, mensagem, ambiente e versão.
+302. (bloqueia S2) Por onde o Placar entra na quadra (recomendação: "Abrir quadra" na tela 26 quando o servidor tem a quadra da rodada; difere de `RodadaJogador.dc.html`).
+303. O aparelho A descobre a troca sozinho, lendo o resumo a cada 15 s com a quadra aberta (recomendação: sim).
+304. Entrada pela 06 depois do horário de fim enquanto houver partida aberta (recomendação: sim).
