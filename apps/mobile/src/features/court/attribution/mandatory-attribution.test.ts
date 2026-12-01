@@ -7,6 +7,7 @@ import { describe, expect, test } from "vitest";
 
 import { SAMPLE_ORANGE_LINEUP } from "../dev/sample-match.data";
 import { score, startScenario, type Scenario } from "../model/screen-scenarios.test.fixture";
+import { canUndoAskedPoint } from "./mandatory-undo";
 
 const PEDRO = SAMPLE_ORANGE_LINEUP[0] ?? null;
 
@@ -81,5 +82,29 @@ describe("which point the mandatory sheet asks about, read from the log", () => 
       authorship: { kind: "opponent-error", author: null },
     });
     expect(pendingIds(scenario)[0]).toBe(middle);
+  });
+});
+
+describe("'Desfazer ponto' on the mandatory sheet (R105)", () => {
+  test("offered when the point asked about is the last action", async () => {
+    const scenario = await startScenario();
+    await score(scenario, "a");
+    expect(canUndoAskedPoint(scenario.timeline(), pendingIds(scenario)[0] ?? null)).toBe(true);
+  });
+
+  test("not offered when newer points wait too: DESFAZER would take the newest", async () => {
+    const scenario = await startScenario();
+    await score(scenario, "a");
+    await score(scenario, "b");
+    const [oldest, newest] = pointIds(scenario);
+    expect(pendingIds(scenario)[0]).toBe(oldest);
+    expect(canUndoAskedPoint(scenario.timeline(), oldest ?? null)).toBe(false);
+    expect(canUndoAskedPoint(scenario.timeline(), newest ?? null)).toBe(true);
+  });
+
+  test("not offered with no point asked about", async () => {
+    const scenario = await startScenario();
+    expect(canUndoAskedPoint(scenario.timeline(), null)).toBe(false);
+    expect(canUndoAskedPoint(null, "any")).toBe(false);
   });
 });

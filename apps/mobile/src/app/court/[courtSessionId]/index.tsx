@@ -152,6 +152,7 @@ export default function CourtRoute() {
           onChooseKind={mandatory.onChooseKind}
           onAuthor={mandatory.onAuthor}
           onOpponentError={mandatory.onOpponentError}
+          canUndoPoint={mandatory.canUndoPoint}
           onUndoPoint={() => {
             mandatory.onUndoPoint(undo);
           }}

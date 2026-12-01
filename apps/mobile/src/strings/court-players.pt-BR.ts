@@ -46,6 +46,9 @@ export const courtPlayersStrings = {
         "Escolha o tipo do ponto e quem fez. Neste grupo, todo ponto precisa ser marcado.",
       warningChooseAuthor: "Falta escolher quem fez o ponto.",
       footnote: "Neste grupo, todo ponto precisa de autor. Marcou sem querer? Use Desfazer ponto.",
+      // Without "Desfazer ponto": the point asked about is not the last one (left over by Corrigir).
+      footnoteOlderPoint:
+        "Neste grupo, todo ponto precisa de autor. Os pontos sem autor vêm um de cada vez, do mais antigo.",
     },
     footnote:
       "Toque fora da folha para fechar. Sem resposta, o ponto fica sem autor e dá pra preencher depois no Corrigir ou no fim do set.",

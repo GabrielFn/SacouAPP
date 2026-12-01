@@ -16,6 +16,7 @@ import {
   type SheetWarning,
 } from "../attribution/attribution-sheet.reducer";
 import { DEFAULT_POINT_KIND, type AuthoredPointKind } from "../attribution/attribution.reducer";
+import { canUndoAskedPoint } from "../attribution/mandatory-undo";
 import { refusalText } from "../model/refusal-text";
 import type { PlayCommand } from "../session/command-drafts";
 import type { CommandResult } from "../session/court-session-controller";
@@ -29,6 +30,8 @@ export interface MandatoryAttributionHandle {
   readonly onOpponentError: () => void;
   /** Toque fora, voltar do Android. */
   readonly onCloseAttempt: () => void;
+  /** Whether "Desfazer ponto" shows: only when the point asked about is the last action. */
+  readonly canUndoPoint: boolean;
   /** "Desfazer ponto" is a touch of the sheet too: it waits for the 700 ms like the others. */
   readonly onUndoPoint: (undo: () => void) => void;
 }
@@ -106,9 +109,11 @@ export function useMandatoryAttribution(
     },
     [dispatch, pointEventId],
   );
+  const canUndoPoint = canUndoAskedPoint(timeline, pointEventId);
   return {
     model,
     warning: warningText(state.warning),
+    canUndoPoint,
     onChooseKind: useCallback(
       (kind: AuthoredPointKind) => {
         if (touching()) {
@@ -137,11 +142,11 @@ export function useMandatoryAttribution(
     }, [touching, record]),
     onUndoPoint: useCallback(
       (undo: () => void) => {
-        if (touching()) {
+        if (canUndoPoint && touching()) {
           undo();
         }
       },
-      [touching],
+      [canUndoPoint, touching],
     ),
     onCloseAttempt: useCallback(() => {
       send({ type: "close-attempted" });
