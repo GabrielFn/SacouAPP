@@ -6,9 +6,14 @@ export interface RoundCourtEntryProps {
   readonly entry: RoundCourtEntry;
 }
 
-/** "Abrir quadra" of a round (screens 06 and 26), or "Tentar de novo" after a tap that opened nothing. */
+/**
+ * "Abrir quadra" of a round (screens 06 and 26), or "Tentar de novo" after a tap that opened nothing.
+ * Busy while the summary is read after a tap.
+ */
 export function RoundCourtButton({ entry }: RoundCourtEntryProps) {
-  return entry.available ? <Button label={entry.label} onPress={entry.open} /> : null;
+  return entry.available ? (
+    <Button label={entry.label} busy={entry.busy} onPress={entry.open} />
+  ) : null;
 }
 
 /** Why the last tap on "Abrir quadra" opened nothing (R103, S4); nothing otherwise. */

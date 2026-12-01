@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { useCallback, useReducer } from "react";
+import { useCallback, useReducer, useRef } from "react";
 
 import type { GroupRole } from "../../../services/api/sacou-api";
 import { useOnline } from "../../../services/api/use-online";
@@ -11,9 +11,9 @@ import {
   offersRoundCourt,
   readsRoundCourt,
   roundCourtEntryReducer,
-  roundCourtStep,
   type RoundCourtPhase,
 } from "../takeover/round-court-entry";
+import { tapRoundCourt } from "../takeover/round-court-tap";
 import { roundCourtEntryTexts } from "../takeover/round-court-entry-texts";
 import { useCourtSummaryLookup } from "./use-court-summary-lookup";
 import { useRoundCourt } from "./use-round-court";
@@ -29,6 +29,8 @@ export interface RoundCourtEntry {
   readonly label: string;
   /** Why the last tap opened nothing (R103, S4), or `null`. */
   readonly notice: string | null;
+  /** The summary is being read after a tap: the button waits, and taps do nothing. */
+  readonly busy: boolean;
   /** Reads the summary again and opens the 09a or the court. */
   readonly open: () => void;
 }
@@ -55,25 +57,23 @@ export function useRoundCourtEntry(
   const summary = useCourtSummaryLookup(origin, readsRoundCourt(role, phase));
   const [state, dispatch] = useReducer(roundCourtEntryReducer, INITIAL_ROUND_COURT_ENTRY);
   const { refresh } = summary;
-  const reading = state.status === "reading";
+  // Not state: a second tap before the redraw must already see the first (R103).
+  const inFlight = useRef(false);
   const open = useCallback(() => {
-    if (reading) return;
-    void (async () => {
-      dispatch({ type: "asked" });
-      const lookup = online || court === null ? await refresh() : undefined;
-      const step = roundCourtStep(lookup, court);
-      if (step.kind === "failed") {
-        dispatch({ type: "failed", reason: step.reason });
-        return;
-      }
-      dispatch({ type: "opened" });
-      router.push(
-        step.kind === "take-over"
-          ? takeOverHref(origin)
-          : courtHref("court", { courtSessionId: step.courtSessionId }),
-      );
-    })();
-  }, [reading, online, refresh, court, router, origin]);
+    void tapRoundCourt({
+      inFlight,
+      read: () => (online || court === null ? refresh() : Promise.resolve(undefined)),
+      local: court,
+      dispatch,
+      go: (destination) => {
+        router.push(
+          destination.kind === "take-over"
+            ? takeOverHref(origin)
+            : courtHref("court", { courtSessionId: destination.courtSessionId }),
+        );
+      },
+    });
+  }, [online, refresh, court, router, origin]);
   const offered = offersRoundCourt({
     role,
     phase,
@@ -83,6 +83,7 @@ export function useRoundCourtEntry(
   return {
     available: offered || state.status === "failed",
     ...roundCourtEntryTexts(state, strings.rounds.detail.openCourt),
+    busy: state.status === "reading",
     open,
   };
 }
