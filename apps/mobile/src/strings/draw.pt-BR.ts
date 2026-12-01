@@ -189,6 +189,8 @@ export const drawStrings = {
       otherAccount:
         "A quadra desta rodada foi aberta por outra conta. Entre com a conta que abriu a quadra.",
       noAccount: "Entre na sua conta para começar a partida.",
+      // The server refused the summary of the court to this account (403, R103).
+      noPermission: "Sua conta não marca pontos neste grupo. Peça ao admin para conferir.",
     },
   },
 } as const;

@@ -41,8 +41,19 @@ describe("Começar partida while the summary fails with a network (R103, criteri
     expect(opened).toEqual({ ok: false, error: "court-unread" });
     expect(start).not.toHaveBeenCalled();
     expect(startErrorText("court-unread")).toContain("Tente de novo");
-    expect((await startOrTakeOver({ ...failedWith("no-permission"), start })).ok).toBe(false);
+  });
+
+  test("a 403 and an ended session say their own reason, never to try again in a moment", async () => {
+    const start = vi.fn(() => Promise.resolve(ok(STREAM)));
+    const refused = await startOrTakeOver({ ...failedWith("no-permission"), start });
+    expect(refused).toEqual({ ok: false, error: "no-permission" });
+    const signedOut = await startOrTakeOver({ ...failedWith("no-account"), start });
+    expect(signedOut).toEqual({ ok: false, error: "no-account" });
     expect(start).not.toHaveBeenCalled();
+    const unread = startErrorText("court-unread");
+    expect(startErrorText("no-permission")).not.toBe(unread);
+    expect(startErrorText("no-permission")).not.toContain("Tente de novo");
+    expect(startErrorText("no-account")).toContain("Entre na sua conta");
   });
 
   test("the court of this phone starts its next match all the same", async () => {
@@ -51,10 +62,17 @@ describe("Começar partida while the summary fails with a network (R103, criteri
     expect(opened).toEqual({ ok: true, value: { kind: "court", courtSessionId: STREAM } });
   });
 
-  test("no answer at all (offline) and no account go on to the start, as before", async () => {
+  test("no answer at all (offline) goes on to the start, as before", async () => {
     const start = vi.fn(() => Promise.resolve(ok(STREAM)));
     expect((await startOrTakeOver({ ...failedWith("offline"), start })).ok).toBe(true);
-    expect((await startOrTakeOver({ ...failedWith("no-account"), start })).ok).toBe(true);
+    expect(start).toHaveBeenCalledTimes(1);
+  });
+
+  test("the court of this phone starts whatever the summary failed with", async () => {
+    const start = vi.fn(() => Promise.resolve(ok(STREAM)));
+    const own = { local: LOCAL, start };
+    expect((await startOrTakeOver({ ...failedWith("no-permission"), ...own })).ok).toBe(true);
+    expect((await startOrTakeOver({ ...failedWith("no-account"), ...own })).ok).toBe(true);
     expect(start).toHaveBeenCalledTimes(2);
   });
 });

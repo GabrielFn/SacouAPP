@@ -10,6 +10,7 @@ import { closeStaleCourt } from "../../court/session/close-stale-court";
 import type { RoundCourt } from "../../court/session/round-court";
 import { startCourtMatch } from "../../court/session/start-court-match";
 import { opensTakeover, type CourtSummaryLookup } from "../../court/takeover/court-summary-lookup";
+import type { TakeoverFailure } from "../../court/takeover/takeover.reducer";
 import { buildMatchStart, type MatchStartInput } from "../model/match-start";
 
 /** Why the match did not start; only codes, never a value of the draw. */
@@ -22,6 +23,8 @@ export type StartFromDrawError =
   | "close-other-failed"
   /** The server did not say whether another phone marks this round, and this one has no court (R103). */
   | "court-unread"
+  /** The server refused the summary to this account (403): its role does not write the court (R103). */
+  | "no-permission"
   | "failed";
 
 /** The session errors the pre-game says as they are; a load that failed is the generic line. */
@@ -73,30 +76,47 @@ export interface StartOrTakeOverDeps {
 }
 
 /**
- * Whether the start waits for the summary (R103, S4): the server answered with a failure (a 429 past its
- * waits, a 5xx, a 401) and this phone has no court of the round, so a new court here could run beside
- * the one another phone marks, and its points would be refused later. Offline (no answer at all) and
- * no account are not this: the first starts as before, the second has its own text.
+ * What each failure of the summary does to the start, as a closed table: a session that is over (401,
+ * another account) and a role that does not write the court (403) say so in their own words, never
+ * "try again in a moment"; no answer at all starts as before; the rest waits for the summary.
  */
-export function waitsForSummary(
+const SUMMARY_BLOCKS: Readonly<Record<TakeoverFailure, StartFromDrawError | null>> = {
+  offline: null,
+  "not-found": null,
+  "no-account": "no-account",
+  "no-permission": "no-permission",
+  failed: "court-unread",
+  "import-invalid": "court-unread",
+  "writers-limit": "court-unread",
+};
+
+/**
+ * Why the start does not go on after the summary (R103, S4), or `null`: the server answered with a
+ * failure and this phone has no court of the round, so a new court here could run beside the one
+ * another phone marks, and its points would be refused later. A 429 past its waits and a 5xx are
+ * `court-unread`; a 401 and a 403 are their own reasons. Offline (no answer at all) starts as before.
+ */
+export function summaryBlockOf(
   lookup: CourtSummaryLookup | undefined,
   local: RoundCourt | null,
-): boolean {
-  if (lookup?.status !== "failed" || local !== null) return false;
-  return lookup.reason !== "offline" && lookup.reason !== "no-account";
+): StartFromDrawError | null {
+  if (lookup?.status !== "failed" || local !== null) return null;
+  return SUMMARY_BLOCKS[lookup.reason];
 }
 
 /**
  * "Começar partida" with a network (E4.11, D5, case a): when the server has a stream of the round this
  * phone does not write, the 09a comes first and nothing is started here. Nothing starts either while
- * the summary fails with a network (`court-unread`): the sheet says so, and the tap tries again.
+ * the summary fails with a network (`court-unread`, or the reason of the account): the sheet says so,
+ * and the tap tries again.
  */
 export async function startOrTakeOver(
   deps: StartOrTakeOverDeps,
 ): Promise<Result<CourtOpening, StartFromDrawError>> {
   const lookup = await deps.lookUp();
   if (opensTakeover(lookup, deps.local)) return ok({ kind: "take-over" });
-  if (waitsForSummary(lookup, deps.local)) return err("court-unread");
+  const block = summaryBlockOf(lookup, deps.local);
+  if (block !== null) return err(block);
   const started = await deps.start();
   return started.ok ? ok({ kind: "court", courtSessionId: started.value }) : started;
 }
