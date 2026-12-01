@@ -185,6 +185,8 @@ describe("the allow list of the persisted cache (P6)", () => {
     [queryKeys.myProfile(), true],
     [queryKeys.myStats(), true],
     [["me", "stats", "x"], false],
+    [queryKeys.myMatches(), true],
+    [["me", "matches", "x"], false],
     [queryKeys.deletionBlockers(), false],
     // M8 (E3.11): the list of screen 28 and the count of the bell never reach sacou-cache.db.
     [queryKeys.notifications(), false],

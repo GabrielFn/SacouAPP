@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
 import { apiErrorText } from "../../../services/api/api-error-text";
@@ -17,6 +18,7 @@ import { groupRowsOf } from "../model/group-stats";
 import { playerCardOf, positionLineOf, statTilesOf } from "../model/player-card";
 import type { ProfileView } from "../model/profile-view";
 import { GroupStatsRow } from "./GroupStatsRow";
+import { MyMatchesSection } from "./MyMatchesSection";
 import { PlayerCardView } from "./PlayerCardView";
 import { StatTile } from "./StatTile";
 
@@ -35,14 +37,17 @@ export interface BodyActions {
 
 export interface ProfileScreenProps extends BodyActions {
   readonly onOpenAccount: () => void;
+  /** "Ver todas" of "Suas partidas" (R105). */
+  readonly onOpenMatches: () => void;
   /** The profile is missing: opens screen 27 to write the nickname. */
   readonly onCompleteProfile: () => void;
 }
 
-/** The "Eu" tab (screen 14): the card, the six numbers of the season and the numbers per group. */
+/** The "Eu" tab (screen 14): the card, the six numbers of the season, the numbers per group and the matches (R105). */
 export function ProfileScreen({
   accountName,
   onOpenAccount,
+  onOpenMatches,
   onShare,
   onEditProfile,
   onCompleteProfile,
@@ -58,7 +63,9 @@ export function ProfileScreen({
         onCompleteProfile={onCompleteProfile}
         onShare={onShare}
         onEditProfile={onEditProfile}
-      />
+      >
+        <MyMatchesSection onSeeAll={onOpenMatches} />
+      </ProfileBody>
     </Screen>
   );
 }
@@ -94,6 +101,8 @@ function Header({ onOpenAccount }: HeaderProps) {
 export interface ProfileBodyProps extends BodyActions {
   readonly view: ProfileView;
   readonly onRetry: () => void;
+  /** What comes under "Por grupo" once the numbers are in ("Suas partidas"). */
+  readonly children?: ReactNode;
   readonly onCompleteProfile: () => void;
 }
 
@@ -161,9 +170,17 @@ export function ProfileActions({ onShare, onEditProfile }: ProfileActionsProps) 
 
 export interface LoadedBodyProps extends BodyActions {
   readonly view: LoadedView;
+  /** What comes under "Por grupo" ("Suas partidas", R105). */
+  readonly children?: ReactNode;
 }
 
-export function LoadedBody({ view, accountName, onShare, onEditProfile }: LoadedBodyProps) {
+export function LoadedBody({
+  view,
+  accountName,
+  onShare,
+  onEditProfile,
+  children,
+}: LoadedBodyProps) {
   const { tokens } = useTheme();
   const card = playerCardOf(view.profile, view.stats);
   const positionLine = positionLineOf(view.profile);
@@ -195,6 +212,7 @@ export function LoadedBody({ view, accountName, onShare, onEditProfile }: Loaded
       ) : (
         <Numbers view={view} />
       )}
+      {children}
     </View>
   );
 }

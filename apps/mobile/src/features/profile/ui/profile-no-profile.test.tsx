@@ -54,6 +54,7 @@ function renderBody(view: ProfileView, onCompleteProfile: () => void): ReactElem
   const screen = ProfileScreen({
     accountName: null,
     onOpenAccount: () => undefined,
+    onOpenMatches: () => undefined,
     onShare: () => undefined,
     onEditProfile: () => undefined,
     onCompleteProfile,

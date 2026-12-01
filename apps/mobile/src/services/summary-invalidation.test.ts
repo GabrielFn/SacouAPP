@@ -14,6 +14,7 @@ describe("invalidateSummaryOfRound (E4.12)", () => {
     client.setQueryData(other, { finishedMatches: 1 });
     client.setQueryData(queryKeys.members("g1"), []);
     client.setQueryData(queryKeys.myStats(), { played: 1 });
+    client.setQueryData(queryKeys.myMatches(), { matches: [] });
 
     invalidateSummaryOfRound(client, { groupId: "g1", roundId: "r1" });
     await Promise.resolve();
@@ -21,6 +22,7 @@ describe("invalidateSummaryOfRound (E4.12)", () => {
     expect(stale(summary)).toBe(true);
     expect(stale(other)).toBe(false);
     expect(stale(queryKeys.myStats())).toBe(true);
+    expect(stale(queryKeys.myMatches())).toBe(true);
     expect(stale(queryKeys.members("g1"))).toBe(false);
   });
 });

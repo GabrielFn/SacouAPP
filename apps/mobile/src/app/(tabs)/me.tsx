@@ -15,6 +15,9 @@ export default function MeScreen() {
       onOpenAccount={() => {
         router.push(accountRoutes.account);
       }}
+      onOpenMatches={() => {
+        router.push(meRoutes.matches);
+      }}
       onShare={() => {
         router.push(meRoutes.card);
       }}

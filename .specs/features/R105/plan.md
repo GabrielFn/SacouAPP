@@ -1,7 +1,7 @@
 # R105 · Estatísticas do jogador, dados gerais da partida e "De quem foi?" obrigatório
 
 **Approved**: Gabriel, 01/12/2026: "Aprovo com as recomendações" (perguntas 306 a 319 com a recomendação do analista).
-**Settled mid-build:** none
+**Settled mid-build:** S1: a chave do app é `["me", "matches"]` sem ano, como a dos números (o app nunca manda `year`); a linha da S1 ainda não abre a "Partida" (o toque e a seta entram com a S2b, que cria a tela).
 **Review:** pendente
 **Fix pass:** pendente
 
@@ -108,7 +108,7 @@ New: `MEMBER_MATCH_LINE` no jsonb; 4 colunas em `round_member_stats`; chave de c
 | 1. `ICourtSessionResults.DescribeMatchAsync(CourtStreamHead head, SummaryRules rules, Guid matchId, CancellationToken)` → `MatchStatsResult?`, calculado no `Matches`, nunca gravado (`null` = snapshot ocupado) | só ids e inteiros | Guardar os ralis de cada partida no `Stats`: duplicaria o stream (registro único) |
 | 2. Golden novo `packages/match-engine/golden/match-stats.json` e mudança do `round-summary.json` (TS e C# iguais, ordem das chaves) | `getMatchStats(timeline, matchId, { individualPoints })` em `packages/match-engine/src/stats/match-stats.ts`; `MatchStatsRules.GetMatchStats` | Só no C#: viola "regras do vôlei com golden TS e C#" |
 | 3. `ProjectionVersion` 1 → 2 e colunas `serves`, `serve_points_won`, `team_points_on_court`, `attributed_team_points_on_court` (`int not null default 0`, `CHECK` parte ≤ todo) | migração `AddMemberMatchDetail` | Somar relendo os streams a cada abertura da aba Eu: fora do cache da ADR 0071 |
-| 4. Rota `GET /v1/me/matches` separada | chave `queryKeys.myMatches(year)` embaixo de `["me"]` | Embutir em `/v1/me/stats`: centenas de linhas em toda abertura |
+| 4. Rota `GET /v1/me/matches` separada | chave `queryKeys.myMatches()` (`["me", "matches"]`, sem ano: o servidor escolhe a temporada, como `myStats()`; persistida como ela; S1) | Embutir em `/v1/me/stats`: centenas de linhas em toda abertura |
 | 5. Chave de configuração `mvp.individualPointsRequired` (sim/não, padrão não, grupo e rodada, Pro como a `mvp.individualPoints`), obrigatoriedade **só no app**, sem evento novo nem regra no servidor | linha nova na tabela de `configuracao.md`; nenhum campo no `MatchStarted` | (a) congelar no `MatchStarted`: muda o evento, o golden e o porte C#, e quebra celular de versão antiga que lê o stream; (b) servidor recusar ponto sem atribuição: o ponto chega antes da resposta (ADR 0031) e a quadra offline travaria |
 
 - Nada mais é difícil de reverter: pontos fortes, limites, frases e o comportamento da folha são código do app e do `Stats`.

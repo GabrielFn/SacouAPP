@@ -177,6 +177,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/me/matches": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["GetMyMatches"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/me/push-devices": {
     parameters: {
       query?: never;
@@ -1155,6 +1171,36 @@ export interface components {
       role: components["schemas"]["GroupRole"];
       memberType: components["schemas"]["MemberType"];
     };
+    MyMatchesReport: {
+      /** Format: int32 */
+      year: number;
+      matches: components["schemas"]["MyMatchReport"][];
+    };
+    MyMatchReport: {
+      /** Format: uuid */
+      groupId: string;
+      groupName: null | string;
+      /** Format: uuid */
+      roundId: string;
+      /** Format: uuid */
+      matchId: string;
+      /** Format: date-time */
+      startsAt: string;
+      /** Format: date */
+      localDate: string;
+      side: components["schemas"]["SummarySide"];
+      /** Format: int32 */
+      pointsFor: number;
+      /** Format: int32 */
+      pointsAgainst: number;
+      result: components["schemas"]["MyMatchResult"];
+      onCourt: boolean;
+      /** Format: int32 */
+      plusMinus: null | number;
+      canOpen: boolean;
+    };
+    /** @enum {string} */
+    MyMatchResult: "win" | "loss" | "undecided";
     MyMvpVoteResponse: {
       /** Format: uuid */
       candidateMemberId: string;
@@ -2676,6 +2722,86 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MyStatsReport"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"];
+        };
+      };
+      /** @description Not signed in, or the ID token was refused. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"];
+        };
+      };
+      /** @description The app's native build is below the minimum (code api.app-outdated, ADR 0084). */
+      426: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests from this user (code api.rate-limited): try again after Retry-After seconds. */
+      429: {
+        headers: {
+          /** @description Seconds to wait before trying again. */
+          "Retry-After": number;
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description The ID token cannot be checked now: try again after Retry-After seconds. */
+      503: {
+        headers: {
+          /** @description Seconds to wait before trying again. */
+          "Retry-After": number;
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  GetMyMatches: {
+    parameters: {
+      query?: {
+        year?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyMatchesReport"];
         };
       };
       /** @description Bad Request */
