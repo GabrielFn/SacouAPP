@@ -5,7 +5,7 @@ import {
   LEGACY_ONBOARDING_SKIP_KEY,
   removeLegacyOnboardingSkip,
 } from "../../../adapters/legacy-onboarding-skip";
-import type { MyProfile, SaveMyProfileBody } from "../../../services/api/sacou-api";
+import type { MyProfile } from "../../../services/api/sacou-api";
 import { strings } from "../../../strings/pt-BR";
 import { firstName } from "./first-name";
 import { NICKNAME_FIELD_LIMIT } from "./nickname";
@@ -17,12 +17,7 @@ import {
   type ProfileFormAction,
   type ProfileFormState,
 } from "./profile-form.reducer";
-import {
-  canSubmit,
-  nicknameError,
-  profileRequest,
-  visibleOthers,
-} from "./profile-form.selectors";
+import { canSubmit, nicknameError, profileRequest, visibleOthers } from "./profile-form.selectors";
 import { SELF_LEVEL_OPTIONS } from "./self-levels";
 
 const FAMILY = "👨‍👩‍👧‍👦";

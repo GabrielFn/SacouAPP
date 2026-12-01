@@ -11,8 +11,5 @@ export interface SessionStores {
  * invite link.
  */
 export async function clearSession(stores: SessionStores): Promise<void> {
-  await Promise.all([
-    stores.cacheSession.clearSession(),
-    stores.inviteLinkStore.clearAll(),
-  ]);
+  await Promise.all([stores.cacheSession.clearSession(), stores.inviteLinkStore.clearAll()]);
 }

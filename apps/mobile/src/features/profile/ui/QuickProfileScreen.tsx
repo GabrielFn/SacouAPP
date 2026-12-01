@@ -31,11 +31,7 @@ export interface QuickProfileFooterProps {
 }
 
 /** "Pronto" on the first access (no way to skip, R106); "Salvar" in edit mode. */
-export function QuickProfileFooter({
-  mode,
-  disabled,
-  onSubmit,
-}: QuickProfileFooterProps) {
+export function QuickProfileFooter({ mode, disabled, onSubmit }: QuickProfileFooterProps) {
   const { profile } = strings;
   const label = mode === "edit" ? profile.save : profile.done;
   return <Button label={label} onPress={onSubmit} disabled={disabled} />;
