@@ -6,7 +6,9 @@ import {
   COUNT_SESSIONS_OF_GROUP,
   COUNT_SESSIONS_OF_OWNER,
   DELETE_EVENTS_OF_GROUP,
+  DELETE_RULES_OF_GROUP,
   DELETE_EVENTS_OF_OWNER,
+  DELETE_RULES_OF_OWNER,
   DELETE_REFUSED_OF_GROUP,
   DELETE_REFUSED_OF_OWNER,
   DELETE_SESSIONS_OF_GROUP,
@@ -21,6 +23,7 @@ const COUNT_COLUMN = "value";
 interface ForgetStatements {
   readonly count: string;
   readonly refused: string;
+  readonly rules: string;
   readonly events: string;
   readonly sessions: string;
 }
@@ -28,6 +31,7 @@ interface ForgetStatements {
 const OF_OWNER: ForgetStatements = {
   count: COUNT_SESSIONS_OF_OWNER,
   refused: DELETE_REFUSED_OF_OWNER,
+  rules: DELETE_RULES_OF_OWNER,
   events: DELETE_EVENTS_OF_OWNER,
   sessions: DELETE_SESSIONS_OF_OWNER,
 };
@@ -35,6 +39,7 @@ const OF_OWNER: ForgetStatements = {
 const OF_GROUP: ForgetStatements = {
   count: COUNT_SESSIONS_OF_GROUP,
   refused: DELETE_REFUSED_OF_GROUP,
+  rules: DELETE_RULES_OF_GROUP,
   events: DELETE_EVENTS_OF_GROUP,
   sessions: DELETE_SESSIONS_OF_GROUP,
 };
@@ -49,6 +54,7 @@ async function forget(
   const count = readIntegerColumn(row, COUNT_COLUMN) ?? NOTHING_FORGOTTEN;
   if (count === NOTHING_FORGOTTEN) return ok(NOTHING_FORGOTTEN);
   await transaction.run(statements.refused, [key]);
+  await transaction.run(statements.rules, [key]);
   await transaction.run(statements.events, [key]);
   await transaction.run(statements.sessions, [key]);
   return ok(count);

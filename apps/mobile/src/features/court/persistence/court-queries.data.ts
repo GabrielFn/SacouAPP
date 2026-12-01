@@ -77,6 +77,7 @@ const SESSIONS_OF_OWNER = "SELECT court_session_id FROM court_sessions WHERE own
 export const COUNT_SESSIONS_OF_OWNER =
   "SELECT COUNT(*) AS value FROM court_sessions WHERE owner_key = ?";
 export const DELETE_REFUSED_OF_OWNER = `DELETE FROM court_refused_events WHERE court_session_id IN (${SESSIONS_OF_OWNER})`;
+export const DELETE_RULES_OF_OWNER = `DELETE FROM court_match_rules WHERE court_session_id IN (${SESSIONS_OF_OWNER})`;
 export const DELETE_EVENTS_OF_OWNER = `DELETE FROM court_events WHERE court_session_id IN (${SESSIONS_OF_OWNER})`;
 export const DELETE_SESSIONS_OF_OWNER = "DELETE FROM court_sessions WHERE owner_key = ?";
 
@@ -85,5 +86,12 @@ const SESSIONS_OF_GROUP = "SELECT court_session_id FROM court_sessions WHERE gro
 export const COUNT_SESSIONS_OF_GROUP =
   "SELECT COUNT(*) AS value FROM court_sessions WHERE group_id = ?";
 export const DELETE_REFUSED_OF_GROUP = `DELETE FROM court_refused_events WHERE court_session_id IN (${SESSIONS_OF_GROUP})`;
+export const DELETE_RULES_OF_GROUP = `DELETE FROM court_match_rules WHERE court_session_id IN (${SESSIONS_OF_GROUP})`;
 export const DELETE_EVENTS_OF_GROUP = `DELETE FROM court_events WHERE court_session_id IN (${SESSIONS_OF_GROUP})`;
 export const DELETE_SESSIONS_OF_GROUP = "DELETE FROM court_sessions WHERE group_id = ?";
+
+// The rule a match started with (R105 S6): read once at the start of the match, kept outside the stream.
+export const SELECT_MATCH_RULE =
+  "SELECT author_required FROM court_match_rules WHERE court_session_id = ? AND match_id = ?";
+export const INSERT_MATCH_RULE =
+  "INSERT OR IGNORE INTO court_match_rules (court_session_id, match_id, author_required) VALUES (?, ?, ?)";

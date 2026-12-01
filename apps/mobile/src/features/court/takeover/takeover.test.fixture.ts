@@ -2,6 +2,7 @@ import { expect } from "vitest";
 
 import { createFakeAppForeground } from "../../../adapters/fake-app-foreground";
 import { createFakeClock } from "../../../adapters/fake-clock";
+import { createFakeCourtMatchRules } from "../../../adapters/fake-court-match-rules";
 import {
   createFakeNetworkStatus,
   type FakeNetworkStatus,
@@ -12,6 +13,7 @@ import { SAMPLE_MATCH_ONE_SET } from "../dev/sample-match.data";
 import { createCourtEventRepository } from "../persistence/court-event-repository";
 import { openMigratedDatabase } from "../persistence/log-envelopes.test.fixture";
 import type { CourtAccountRef } from "../ports/court-account";
+import type { CourtMatchRules } from "../ports/court-match-rules";
 import type { CourtEventLog, StoredCourtLog } from "../ports/court-event-log";
 import type { CourtSync } from "../ports/court-sync";
 import { createCourtReplayer, type CourtReplayer } from "../session/court-replay";
@@ -60,6 +62,7 @@ export interface Phone {
   readonly sync: CourtSync;
   readonly replayer: CourtReplayer;
   readonly ids: IdGenerator;
+  readonly matchRules: CourtMatchRules;
   /** Every 429 wait the take-over asked for. */
   readonly waits: readonly number[];
   controller(courtSessionId: string): Promise<CourtSessionController>;
@@ -98,6 +101,7 @@ export async function createPhone(number: number, server: FakeCourtStreamServer)
     sync,
     replayer,
     ids,
+    matchRules: createFakeCourtMatchRules(),
     get waits() {
       return waits.value;
     },

@@ -1,3 +1,4 @@
+import { createFakeCourtMatchRules } from "../../../adapters/fake-court-match-rules";
 import type { MatchStartedPayload } from "@sacou/match-engine";
 import { describe, expect, test } from "vitest";
 
@@ -37,6 +38,7 @@ function runtime(account: SignedIn = { key: ACCOUNT_A }): CourtRuntime {
     replayer: createCourtReplayer(),
     ids,
     sync: signedInCourtSyncHooks(account),
+    matchRules: createFakeCourtMatchRules(),
   };
 }
 
