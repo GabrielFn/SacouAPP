@@ -106,6 +106,17 @@ describe("a match another account left open on this phone (R104)", () => {
     expect(await court.log.findActiveSession()).toEqual({ ok: true, value: OLD_SESSION });
   });
 
+  test("with nobody signed in a session without an owner is not closed either", async () => {
+    const court = testCourt(null);
+    await openWithMatch(court, OLD_ROUND, undefined, null);
+
+    expect(await closeForeignCourt(court, OLD_SESSION)).toEqual({
+      ok: false,
+      error: "no-account",
+    });
+    expect(await court.log.findActiveSession()).toEqual({ ok: true, value: OLD_SESSION });
+  });
+
   test("a start that closed it and then failed works on the next tap", async () => {
     const court = testCourt(ACCOUNT_B);
     await openWithMatch(court, OLD_ROUND, undefined, ACCOUNT_A);

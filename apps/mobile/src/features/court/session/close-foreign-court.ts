@@ -26,9 +26,10 @@ export async function closeForeignCourt(
   const { log, sync } = runtime;
   const stored = await log.load(courtSessionId);
   if (!stored.ok) return err("failed");
-  const ownership = sessionOwnership(stored.value, await sync.ownerKey());
-  if (ownership === "own") return err("own");
-  if (ownership === "account-pending") return err("no-account");
+  const accountKey = await sync.ownerKey();
+  // Asked first: a session without an owner would read as "unowned" whoever is (or is not) signed in.
+  if (accountKey === null) return err("no-account");
+  if (sessionOwnership(stored.value, accountKey) === "own") return err("own");
   const closed = await log.closeSession(courtSessionId);
   return closed.ok ? ok(undefined) : err("failed");
 }
