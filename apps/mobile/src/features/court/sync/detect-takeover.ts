@@ -73,20 +73,25 @@ export async function detectTakeover(
   return marked.ok;
 }
 
+export interface WriterWatch {
+  readonly scheduler: Scheduler;
+  readonly intervalMs: number;
+  /** Whether the app is in front now: in the background nothing is read (as the upload, D3). */
+  readonly inFront: () => boolean;
+  readonly check: () => Promise<void>;
+}
+
 /**
  * Runs `check` every `intervalMs` on the injected scheduler, one at a time (the next wait starts when
- * the check ends), until the returned function is called.
+ * the check ends), until the returned function is called. A turn with the app in the background reads
+ * nothing and only waits again.
  */
-export function watchWriter(
-  scheduler: Scheduler,
-  intervalMs: number,
-  check: () => Promise<void>,
-): () => void {
+export function watchWriter({ scheduler, intervalMs, inFront, check }: WriterWatch): () => void {
   const stopped = { value: false };
   const timer = { current: null as (() => void) | null };
   const wait = (): void => {
     timer.current = scheduler.after(intervalMs, () => {
-      void check()
+      void (inFront() ? check() : Promise.resolve())
         .catch(() => undefined)
         .then(() => {
           if (!stopped.value) wait();

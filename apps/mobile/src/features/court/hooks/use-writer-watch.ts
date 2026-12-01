@@ -13,14 +13,20 @@ export interface WatchedCourt {
 
 /**
  * While the court is in front and marking, asks the server every 15 s who writes it (R103, S3): when
- * another phone took it over, the session is marked and the court turns into the 09b by itself.
+ * another phone took it over, the session is marked and the court turns into the 09b by itself. With
+ * the app in the background nothing is read: the watch asks `AppForeground`, as the upload does.
  */
 export function useWriterWatch(courtSessionId: string, court: WatchedCourt): void {
-  const { scheduler } = useServices();
+  const { scheduler, appForeground } = useServices();
   const sync = useCourtSync();
   const watching = court.focused && court.ready && !court.blocked;
   useEffect(() => {
     if (!watching) return undefined;
-    return watchWriter(scheduler, WRITER_CHECK_INTERVAL_MS, () => sync.checkWriter(courtSessionId));
-  }, [scheduler, sync, courtSessionId, watching]);
+    return watchWriter({
+      scheduler,
+      intervalMs: WRITER_CHECK_INTERVAL_MS,
+      inFront: appForeground.isInFront,
+      check: () => sync.checkWriter(courtSessionId),
+    });
+  }, [scheduler, appForeground, sync, courtSessionId, watching]);
 }

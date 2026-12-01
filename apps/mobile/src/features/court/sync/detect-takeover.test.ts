@@ -1,5 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 
+import { createFakeAppForeground } from "../../../adapters/fake-app-foreground";
 import { createFakeClock } from "../../../adapters/fake-clock";
 import { createFakeScheduler } from "../../../adapters/fake-scheduler";
 import { apiErr } from "../../../services/api/api-result";
@@ -9,6 +10,12 @@ import { accountRef, createSyncHarness, settled } from "./court-sync.test.fixtur
 import { detectTakeover, watchWriter, WRITER_CHECK_INTERVAL_MS } from "./detect-takeover";
 
 const SENT = 3;
+const BACKGROUND_TURNS = 4;
+/** Lets the turn that read nothing schedule the next wait. */
+const settledTurn = async (): Promise<void> => {
+  await Promise.resolve();
+  await Promise.resolve();
+};
 const SECOND_READ = 2;
 /** The batch the server gives the phone that takes the court back from batch 2. */
 const TAKEN_BACK_BATCH = 3;
@@ -136,7 +143,33 @@ describe("the phone that marks finds out it was taken over (R103, S3, criterion 
   });
 });
 
+const IN_FRONT = { intervalMs: WRITER_CHECK_INTERVAL_MS, inFront: () => true };
+
 describe("watchWriter: one check every 15 s while the court is in front", () => {
+  test("with the app in the background nothing is read; back in front, the next turn reads", async () => {
+    const scheduler = createFakeScheduler(createFakeClock());
+    const foreground = createFakeAppForeground();
+    const check = vi.fn(() => Promise.resolve());
+    const stop = watchWriter({
+      scheduler,
+      intervalMs: WRITER_CHECK_INTERVAL_MS,
+      inFront: foreground.isInFront,
+      check,
+    });
+    foreground.sendToBack();
+    for (let turn = 0; turn < BACKGROUND_TURNS; turn += 1) {
+      scheduler.advance(WRITER_CHECK_INTERVAL_MS);
+      await settledTurn();
+    }
+    expect(check).not.toHaveBeenCalled();
+    // The watch still waits: it did not die in the background.
+    expect(scheduler.pendingDelays()).toEqual([WRITER_CHECK_INTERVAL_MS]);
+    foreground.bringToFront();
+    scheduler.advance(WRITER_CHECK_INTERVAL_MS);
+    expect(check).toHaveBeenCalledTimes(1);
+    stop();
+  });
+
   test("4 checks a minute, one at a time, none after it stops", async () => {
     const scheduler = createFakeScheduler(createFakeClock());
     const release = { value: (): void => undefined };
@@ -146,7 +179,7 @@ describe("watchWriter: one check every 15 s while the court is in front", () => 
           release.value = resolve;
         }),
     );
-    const stop = watchWriter(scheduler, WRITER_CHECK_INTERVAL_MS, check);
+    const stop = watchWriter({ ...IN_FRONT, scheduler, check });
     expect(WRITER_CHECK_INTERVAL_MS).toBe(15_000);
     scheduler.advance(WRITER_CHECK_INTERVAL_MS - 1);
     expect(check).not.toHaveBeenCalled();
@@ -170,7 +203,7 @@ describe("watchWriter: one check every 15 s while the court is in front", () => 
   test("a check that rejects does not stop the watch", async () => {
     const scheduler = createFakeScheduler(createFakeClock());
     const check = vi.fn(() => Promise.reject(new Error("read failed")));
-    const stop = watchWriter(scheduler, WRITER_CHECK_INTERVAL_MS, check);
+    const stop = watchWriter({ ...IN_FRONT, scheduler, check });
     scheduler.advance(WRITER_CHECK_INTERVAL_MS);
     await vi.waitFor(() => {
       scheduler.advance(WRITER_CHECK_INTERVAL_MS);
