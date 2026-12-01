@@ -161,6 +161,9 @@ export const drawStrings = {
     noRotation: (team: string, size: number) => `${team} tem ${String(size)}: sem rotação.`,
     start: "Começar partida",
     starting: "Abrindo a quadra…",
+    // After the summary of the court failed with no court on this phone (R103, question 305).
+    retry: "Tentar de novo",
+    startAnyway: "Começar mesmo assim",
     /** R97, D2: the link of the notice of a match open in another round. */
     openOtherMatch: "Abrir a partida aberta",
     /** R97, D5: the sheet over the 08 when the match open is of a round that already ended. */
@@ -185,7 +188,7 @@ export const drawStrings = {
       failed: "Não deu para começar a partida. Tente de novo.",
       // The summary of the court failed with a network (R103, S4): no new court beside another phone's.
       courtUnread:
-        "Não deu para conferir se outro celular já marca esta rodada. Tente de novo em instantes.",
+        "Não deu para conferir se outro celular já marca esta rodada. Tente de novo ou comece mesmo assim: se outro celular já estiver marcando, os pontos daqui podem ser recusados.",
       otherAccount:
         "A quadra desta rodada foi aberta por outra conta. Entre com a conta que abriu a quadra.",
       noAccount: "Entre na sua conta para começar a partida.",

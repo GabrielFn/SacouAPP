@@ -68,7 +68,15 @@ export async function startFromDraw(
 export type CourtOpening =
   { readonly kind: "court"; readonly courtSessionId: string } | { readonly kind: "take-over" };
 
+/**
+ * Whether the start asks the server first (question 305): `read` is every "Começar partida";
+ * `skipped` is "Começar mesmo assim", which starts as offline does, on a court of this phone that the
+ * server may refuse later (09c) when another phone already marks the round.
+ */
+export type SummaryCheck = "read" | "skipped";
+
 export interface StartOrTakeOverDeps {
+  readonly check: SummaryCheck;
   /** The summary read now, or `undefined` offline: offline the match starts as before. */
   readonly lookUp: () => Promise<CourtSummaryLookup | undefined>;
   readonly local: RoundCourt | null;
@@ -108,12 +116,12 @@ export function summaryBlockOf(
  * "Começar partida" with a network (E4.11, D5, case a): when the server has a stream of the round this
  * phone does not write, the 09a comes first and nothing is started here. Nothing starts either while
  * the summary fails with a network (`court-unread`, or the reason of the account): the sheet says so,
- * and the tap tries again.
+ * and offers what `startRecoveryOf` allows. A `skipped` check never asks the server (question 305).
  */
 export async function startOrTakeOver(
   deps: StartOrTakeOverDeps,
 ): Promise<Result<CourtOpening, StartFromDrawError>> {
-  const lookup = await deps.lookUp();
+  const lookup = deps.check === "skipped" ? undefined : await deps.lookUp();
   if (opensTakeover(lookup, deps.local)) return ok({ kind: "take-over" });
   const block = summaryBlockOf(lookup, deps.local);
   if (block !== null) return err(block);

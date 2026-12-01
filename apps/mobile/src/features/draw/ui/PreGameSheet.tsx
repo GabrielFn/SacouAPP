@@ -215,6 +215,8 @@ export interface StartButtonProps {
 function StartButton({ pre, leftSinceDraw }: StartButtonProps) {
   const blocker = startBlocker(leftSinceDraw, courtOf(pre.court), pre.otherCourt);
   const reading = pre.court.status === "reading" || pre.readingOther;
+  const off = blocker !== null || reading || pre.starting;
+  const idleLabel = pre.startRecovery === "retry-or-start-anyway" ? texts.retry : texts.start;
   return (
     <>
       {blocker === null ? null : <ErrorStrip text={startBlockerText(blocker)} />}
@@ -223,10 +225,18 @@ function StartButton({ pre, leftSinceDraw }: StartButtonProps) {
       ) : null}
       {pre.startError === null ? null : <ErrorStrip text={startErrorText(pre.startError)} />}
       <Button
-        label={pre.starting ? texts.starting : texts.start}
-        disabled={blocker !== null || reading || pre.starting}
+        label={pre.starting ? texts.starting : idleLabel}
+        disabled={off}
         onPress={pre.start}
       />
+      {pre.startRecovery === "none" ? null : (
+        <Button
+          label={texts.startAnyway}
+          variant="outline"
+          disabled={off}
+          onPress={pre.startAnyway}
+        />
+      )}
     </>
   );
 }
