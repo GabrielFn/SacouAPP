@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import { createFakeClock } from "../../../adapters/fake-clock";
 import { createFakeScheduler } from "../../../adapters/fake-scheduler";
@@ -8,7 +8,10 @@ import type { CourtSessionSummary } from "../../../services/api/sacou-api";
 import type { RoundCourt } from "../session/round-court";
 import { accountRef, ROUND } from "../sync/court-sync.test.fixture";
 import {
+  answerWithin,
+  COURT_SUMMARY_DEADLINE_MS,
   lookUpCourtSummary,
+  SUMMARY_TIMED_OUT,
   opensTakeover,
   waitOn,
   type CourtSummaryLookup,
@@ -130,5 +133,47 @@ describe("lookUpCourtSummary", () => {
     scheduler.advance(RETRY_AFTER_MS);
     await waiting;
     expect(done.value).toBe(true);
+  });
+});
+
+describe("the read of the 09a has a deadline (R103, F3)", () => {
+  const owner = accountRef("phone-1");
+  const LONG_RETRY_AFTER_MS = 60_000;
+
+  test("a 429 waiting a long Retry-After gives up at the deadline, with Tentar de novo", async () => {
+    const scheduler = createFakeScheduler(createFakeClock());
+    const rateLimited: ApiError = { kind: "rate-limited", retryAfterMs: LONG_RETRY_AFTER_MS };
+    const api = { getCourtSession: () => Promise.resolve(apiErr(rateLimited)) };
+    const deps = { api, wait: waitOn(scheduler), account: () => Promise.resolve(owner) };
+    const answered: CourtSummaryLookup[] = [];
+    const reading = answerWithin(
+      scheduler,
+      COURT_SUMMARY_DEADLINE_MS,
+      lookUpCourtSummary(deps, ROUND),
+      SUMMARY_TIMED_OUT,
+    ).then((lookup) => {
+      answered.push(lookup);
+    });
+    await vi.waitFor(() => {
+      expect(scheduler.pendingDelays()).toContain(LONG_RETRY_AFTER_MS);
+    });
+    scheduler.advance(COURT_SUMMARY_DEADLINE_MS - 1);
+    await Promise.resolve();
+    expect(answered).toEqual([]);
+    scheduler.advance(1);
+    await reading;
+    expect(answered).toEqual([{ status: "failed", reason: "failed" }]);
+  });
+
+  test("an answer before the deadline wins and drops the deadline", async () => {
+    const scheduler = createFakeScheduler(createFakeClock());
+    const answer = await answerWithin(
+      scheduler,
+      COURT_SUMMARY_DEADLINE_MS,
+      Promise.resolve(FOUND),
+      SUMMARY_TIMED_OUT,
+    );
+    expect(answer).toEqual(FOUND);
+    expect(scheduler.pendingDelays()).toEqual([]);
   });
 });

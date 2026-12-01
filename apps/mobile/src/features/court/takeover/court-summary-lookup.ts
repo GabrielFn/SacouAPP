@@ -27,6 +27,33 @@ export function waitOn(scheduler: Scheduler): (ms: number) => Promise<void> {
     });
 }
 
+/**
+ * Past this, a summary still unread is a failure with "Tentar de novo": the 09a never stays on
+ * "Lendo a quadra..." (R103, F3). Above the 15 s of a request, below the waits of three `Retry-After`.
+ */
+export const COURT_SUMMARY_DEADLINE_MS = 20_000;
+
+/** What a read past its deadline answers: the generic failure, which offers "Tentar de novo". */
+export const SUMMARY_TIMED_OUT: CourtSummaryLookup = { status: "failed", reason: "failed" };
+
+/** The first of the work and the deadline, on the injected scheduler; the deadline is dropped after. */
+export function answerWithin<T>(
+  scheduler: Scheduler,
+  deadlineMs: number,
+  work: Promise<T>,
+  timedOut: T,
+): Promise<T> {
+  return new Promise<T>((resolve) => {
+    const cancel = scheduler.after(deadlineMs, () => {
+      resolve(timedOut);
+    });
+    void work.then((value) => {
+      cancel();
+      resolve(value);
+    });
+  });
+}
+
 export async function lookUpCourtSummary(
   deps: CourtSummaryLookupDeps,
   origin: CourtSessionOrigin,

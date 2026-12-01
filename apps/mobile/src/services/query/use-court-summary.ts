@@ -28,11 +28,14 @@ export function courtSummaryQuery<Lookup>(
     staleTime: COURT_SUMMARY_STALE_MS,
     gcTime: COURT_SUMMARY_GC_MS,
     retry: false,
+    // The reader answers "offline" as a value: a query paused by the `onlineManager` (NetInfo saying
+    // offline while requests still go out) left screen 09a on "Lendo a quadra..." for good (R103, F3).
+    networkMode: "always",
   });
 }
 
 export interface CourtSummaryRead<Lookup> {
-  /** `undefined` before the first answer, or while offline (the query waits for the network). */
+  /** `undefined` before the first answer; offline is an answer too (`networkMode: "always"`). */
   readonly lookup: Lookup | undefined;
   readonly fetching: boolean;
   /** Reads it again now, whatever its age; resolves with what it read. */
