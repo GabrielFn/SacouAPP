@@ -2,7 +2,7 @@
 
 **Marco atual:** M6 · Prontidão para o piloto, fechado no código em 26/11/2026 ([relatório](relatorios/M6.md)); falta a E5.4 (conta da Play Console) e os passos do Gabriel. Próximo: M7 · Piloto. M5 fechado em 24/11/2026 ([relatório](relatorios/M5.md)). M4 fechado no código em 19/11/2026 ([relatório](relatorios/M4.md)); produção adiada pelo Gabriel até perto do piloto. M3 fechado em 16/11/2026 ([relatório](relatorios/M3.md)). M2 fechado em 03/11/2026 ([relatório](relatorios/M2.md)). M1 fechado em 01/11/2026 ([relatório](relatorios/M1.md)).
 
-**Pedido novo do Gabriel (01/12/2026): R102**, 7 ajustes de interface (escalação: posições do jogador e motivo do "fora de ordem"; botão "Escalação" mais visível; nome do grupo abaixo dos botões; linha de 3 m curta no placar; "Do zero" primeiro na criação de grupo; rodada encerrada com etiqueta e no fim da lista). Pedido literal e onde está no código em [`.specs/features/R102/request.md`](../../.specs/features/R102/request.md).
+**Pedido novo do Gabriel (01/12/2026): R102**, 7 ajustes de interface (escalação: posições do jogador e motivo do "fora de ordem"; botão "Escalação" mais visível; nome do grupo abaixo dos botões; linha de 3 m curta no placar; "Do zero" primeiro na criação de grupo; rodada encerrada com etiqueta e no fim da lista). Pedido literal e onde está no código em [`.specs/features/R102/request.md`](../../.specs/features/R102/request.md). **R103** (01/12/2026): testar e corrigir "assumir a quadra", que segundo o Gabriel não funciona; tarefa sensível, em [`.specs/features/R103/request.md`](../../.specs/features/R103/request.md).
 
 | Tarefa | Status | Observação |
 |---|---|---|
