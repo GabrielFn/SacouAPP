@@ -8,6 +8,7 @@ import {
 
 import { lineupStrings as texts } from "../../../strings/lineup.pt-BR";
 import type { TeamColorName } from "../../../theme/team-colors";
+import type { ProfilePositions } from "../../draw/model/default-lineup";
 import { misplacedMembers, misplacedReasons } from "./fix-roles";
 import { DIAGRAM_ORDER } from "./lineup.data";
 import { benchPoolOf, benchRow, liberoTaken, type BenchRow } from "./lineup-bench";
@@ -66,6 +67,8 @@ export interface LineupTeamView {
   readonly chips: readonly LineupChip[];
   /** "Tornar levantador": a member is selected who is not the setter yet, out of the free system. */
   readonly canMakeSetter: boolean;
+  /** Under the court: the hint, or the positions of the selected member and what to do next. */
+  readonly hintLines: readonly string[];
   readonly warning: LineupWarning | null;
   readonly stale: boolean;
   readonly order: readonly OrderCell[];
@@ -100,6 +103,31 @@ export function warningText(names: readonly string[]): string | null {
   return names.length === TWO
     ? texts.misplacedTwo(first, second)
     : texts.misplacedMany(names.length);
+}
+
+function joinNames(names: readonly string[]): string {
+  const last = names.at(-1);
+  if (last === undefined || names.length === 1) return last ?? "";
+  return `${names.slice(0, -1).join(texts.nameSeparator)}${texts.lastOtherSeparator}${last}`;
+}
+
+/** "Ana joga de central; também ponteiro e oposto." (R102 S8): the repeated main position is dropped. */
+export function positionsLine(name: string, { primary, others }: ProfilePositions): string {
+  if (primary === null) return texts.noPosition(name);
+  if (primary === "any") return texts.playsAny(name);
+  const main = texts.positionNames[primary];
+  const also = [...new Set(others)]
+    .filter((position) => position !== primary)
+    .map((position) => texts.positionNames[position]);
+  return also.length === 0
+    ? texts.playsOnly(name, main)
+    : texts.playsWith(name, main, joinNames(also));
+}
+
+function hintLines(selection: MemberId | null, source: LineupSource): readonly string[] {
+  return selection === null
+    ? [texts.hint]
+    : [positionsLine(source.nameOf(selection), source.positionsOf(selection)), texts.hintSelected];
 }
 
 function warningOf(
@@ -232,6 +260,7 @@ function teamView(
     }),
     canMakeSetter:
       draft.system !== "livre" && state.selection !== null && state.selection !== draft.lineup[0],
+    hintLines: hintLines(state.selection, source),
     warning: warningOf(draft, inDiagramOrder(draft, misplaced), source),
     stale: isDraftStale(state, base),
     order: officialOrder(draft, team, nameOf),

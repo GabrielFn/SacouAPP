@@ -67,6 +67,8 @@ export function createCachedCourtRoster(
       nicknameOf(members().get(memberId)) ?? fallback?.nameOf(memberId) ?? roster.unknownPlayer,
     positionOf: (memberId) =>
       members().get(memberId)?.primaryPosition ?? fallback?.positionOf(memberId) ?? null,
+    otherPositionsOf: (memberId) =>
+      members().get(memberId)?.otherPositions ?? fallback?.otherPositionsOf(memberId) ?? [],
     teamAppearance: (_matchId, side) => TEAMS[side],
   };
 }

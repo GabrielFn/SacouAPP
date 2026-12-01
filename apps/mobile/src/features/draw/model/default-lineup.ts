@@ -14,6 +14,30 @@ export function positionsOf(members: readonly Member[]): PositionOf {
   return (memberId) => positions.get(memberId) ?? null;
 }
 
+/** What a member said they play besides the main position. */
+export type OtherPosition = Member["otherPositions"][number];
+
+/** Everything a member said about where they play (S8): the main position and the others. */
+export interface ProfilePositions {
+  readonly primary: PrimaryPosition;
+  readonly others: readonly OtherPosition[];
+}
+
+export type ProfilePositionsOf = (memberId: MemberId) => ProfilePositions;
+
+const NO_PROFILE: ProfilePositions = { primary: null, others: [] };
+
+/** The positions of each member, from the members query: joined here, never copied (D2). */
+export function profilePositionsOf(members: readonly Member[]): ProfilePositionsOf {
+  const profiles = new Map<MemberId, ProfilePositions>(
+    members.map((member) => [
+      member.memberId,
+      { primary: member.primaryPosition, others: member.otherPositions },
+    ]),
+  );
+  return (memberId) => profiles.get(memberId) ?? NO_PROFILE;
+}
+
 /** The position each index of `lineup` asks for (ADR 0026): `S, OH1, MB1, OPP, OH2, MB2` in the 5x1. */
 export type SlotPosition = "setter" | "outsideHitter" | "middleBlocker" | "opposite";
 

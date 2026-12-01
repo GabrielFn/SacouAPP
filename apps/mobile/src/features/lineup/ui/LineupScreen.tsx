@@ -114,9 +114,13 @@ function EditBlock({ team, handlers }: TeamPartProps) {
           gap: tokens.spacing.s,
         }}
       >
-        <Text variant="muted" style={{ flexShrink: 1 }}>
-          {texts.hint}
-        </Text>
+        <View style={{ flexShrink: 1 }} accessibilityLiveRegion="polite">
+          {team.hintLines.map((line) => (
+            <Text key={line} variant="muted">
+              {line}
+            </Text>
+          ))}
+        </View>
         {team.canMakeSetter ? (
           <Button label={texts.makeSetter} variant="outline" onPress={handlers.onMakeSetter} />
         ) : null}
@@ -126,7 +130,8 @@ function EditBlock({ team, handlers }: TeamPartProps) {
         <RoleWarningBanner
           text={team.warning.title}
           reasons={team.warning.reasons}
-          onFix={handlers.onFixRoles} />
+          onFix={handlers.onFixRoles}
+        />
       )}
     </View>
   );

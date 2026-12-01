@@ -2,7 +2,7 @@ import type { MemberId, TeamSide } from "@sacou/match-engine";
 import type { FormationPhase } from "@sacou/volley-rules";
 
 import type { TeamColorName } from "../../../theme/team-colors";
-import type { PositionOf } from "../../draw/model/default-lineup";
+import type { PositionOf, ProfilePositionsOf } from "../../draw/model/default-lineup";
 import type { LineupBase } from "./lineup-editor.reducer";
 
 /** One team as its host gives it to screen 22 (D1): the pre-game (08) or the match (menu 23). */
@@ -39,6 +39,8 @@ export interface LineupSource {
   readonly teams: Readonly<Record<TeamSide, LineupTeamSource>>;
   readonly nameOf: (memberId: MemberId) => string;
   readonly positionOf: PositionOf;
+  /** The main and the other positions of a member, for the line of the selected one (R102). */
+  readonly positionsOf: ProfilePositionsOf;
 }
 
 export const LINEUP_SIDES: readonly TeamSide[] = ["a", "b"];

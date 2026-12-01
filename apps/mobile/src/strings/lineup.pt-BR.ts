@@ -17,6 +17,13 @@ export const lineupStrings = {
   attackLine: "linha de 3 m",
   net: "Rede",
   hint: "Toque em dois jogadores para trocar",
+  hintSelected: "Toque em outro jogador para trocar.",
+  playsOnly: (name: string, primary: string) => `${name} joga de ${primary}.`,
+  playsWith: (name: string, primary: string, others: string) =>
+    `${name} joga de ${primary}; também ${others}.`,
+  playsAny: (name: string) => `${name} joga em qualquer posição.`,
+  noPosition: (name: string) => `${name} não informou a posição.`,
+  lastOtherSeparator: " e ",
   makeSetter: "Tornar levantador",
   /** The order of the names is the one of the court diagram: 4, 3, 2, then 5, 6, 1 (D4). */
   misplacedOne: (name: string) => `${name} está fora de ordem`,
