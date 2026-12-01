@@ -8,7 +8,6 @@ const BLOCKER_TEXT: Readonly<Record<StartBlocker, string>> = {
   stale: blocked.stale,
   "open-match": blocked.openMatch,
   "other-round-open": blocked.otherRound,
-  "other-round-other-account": blocked.otherRoundOtherAccount,
 };
 
 const START_ERROR_TEXT: Readonly<Record<StartFromDrawError, string>> = {

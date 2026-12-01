@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import type { RoundEnd } from "../../court/ports/round-end-lookup";
 import type { OtherRoundCourt } from "../../court/session/other-round-court";
 import { closeOtherBody } from "./close-other-text";
-import { otherCourtView } from "./other-court-view";
+import { closeFirstOf, closeSheetOf, otherCourtView, stillToClose } from "./other-court-view";
 import { initialDrawFlowState } from "./draw-flow.reducer";
 import { preGameReducer } from "./pre-game.reducer";
 import { canStart, startBlocker } from "./pre-game-selectors";
@@ -55,16 +55,82 @@ describe("otherCourtView: what the 08 does with a match of another round (R97, D
     });
   });
 
-  test("its round ended, another account's: nothing may end it here", () => {
-    const foreign: OtherRoundCourt = { ...OTHER, ownership: "other-account" };
-    expect(otherCourtView(foreign, LISTED, ENDS_AT)).toEqual({ kind: "other-account" });
-    const unowned: OtherRoundCourt = { ...OTHER, ownership: "unowned" };
-    expect(otherCourtView(unowned, LISTED, ENDS_AT).kind).toBe("other-account");
-  });
-
   test("a sample session is always the link", () => {
     const sample: OtherRoundCourt = { ...OTHER, origin: null };
     expect(otherCourtView(sample, { kind: "gone" }, ENDS_AT).kind).toBe("open");
+  });
+});
+
+describe("otherCourtView: a match of another account never holds this one back (R104)", () => {
+  const FOREIGN: OtherRoundCourt = { ...OTHER, ownership: "other-account" };
+  const CLOSED_HERE = { kind: "other-account", courtSessionId: "old" };
+  const ENDS: readonly (readonly [string, RoundEnd, number])[] = [
+    ["not known (no list in cache)", { kind: "unknown" }, ENDS_AT],
+    ["ended", LISTED, ENDS_AT],
+    ["ended early (gone from the list)", { kind: "gone" }, ENDS_AT - 1],
+    ["canceled", { ...LISTED, canceled: true }, ENDS_AT - 1],
+    ["still on", LISTED, ENDS_AT - 1],
+  ];
+
+  test.each(ENDS)("its round %s: closed here on the sheet, never a block", (_name, end, now) => {
+    const view = otherCourtView(FOREIGN, end, now);
+    expect(view).toEqual(CLOSED_HERE);
+    expect(startBlocker(0, null, view)).toBeNull();
+    expect(canStart(0, null, view)).toBe(true);
+    expect(closeFirstOf(view)).toEqual(CLOSED_HERE);
+  });
+
+  test.each(ENDS)("without an owner, its round %s: the same", (_name, end, now) => {
+    const view = otherCourtView({ ...OTHER, ownership: "unowned" }, end, now);
+    expect(view).toEqual(CLOSED_HERE);
+    expect(canStart(0, null, view)).toBe(true);
+  });
+
+  test("an account not read yet does not block either: the tap reads it again", () => {
+    const view = otherCourtView({ ...OTHER, ownership: "account-pending" }, LISTED, ENDS_AT - 1);
+    expect(view).toEqual(CLOSED_HERE);
+    expect(canStart(0, null, view)).toBe(true);
+  });
+
+  test("a sample session of another round is this account's: still the link", () => {
+    expect(otherCourtView({ ...OTHER, origin: null }, { kind: "unknown" }, ENDS_AT).kind).toBe(
+      "open",
+    );
+  });
+
+  test("each kind of match asks on its own sheet, and only once asked", () => {
+    const foreign = otherCourtView(FOREIGN, LISTED, ENDS_AT - 1);
+    const forgotten = otherCourtView(OTHER, LISTED, ENDS_AT);
+    const open = otherCourtView(OTHER, LISTED, ENDS_AT - 1);
+    expect(closeSheetOf(true, foreign)).toBe("other-account");
+    expect(closeSheetOf(true, forgotten)).toBe("forgotten");
+    expect(closeSheetOf(false, foreign)).toBe("none");
+    expect(closeSheetOf(true, open)).toBe("none");
+    expect(closeFirstOf(open)).toBeNull();
+    expect(closeFirstOf(forgotten)).toEqual({ kind: "forgotten", courtSessionId: "old" });
+  });
+
+  test("a confirmation holds only for the same match of the same kind", () => {
+    const foreign = otherCourtView(FOREIGN, LISTED, ENDS_AT);
+    const confirmed = closeFirstOf(foreign);
+    expect(stillToClose(foreign, confirmed)).toBe(true);
+    expect(stillToClose(foreign, null)).toBe(false);
+    expect(stillToClose({ kind: "none" }, confirmed)).toBe(false);
+    expect(stillToClose(otherCourtView(OTHER, LISTED, ENDS_AT), confirmed)).toBe(false);
+    expect(stillToClose({ kind: "other-account", courtSessionId: "another" }, confirmed)).toBe(
+      false,
+    );
+  });
+});
+
+describe("the same account's match of another round stays as it was (R97)", () => {
+  test("round still on or not known: the block and the link", () => {
+    expect(startBlocker(0, null, otherCourtView(OTHER, LISTED, ENDS_AT - 1))).toBe(
+      "other-round-open",
+    );
+    expect(startBlocker(0, null, otherCourtView(OTHER, { kind: "unknown" }, ENDS_AT))).toBe(
+      "other-round-open",
+    );
   });
 });
 
@@ -80,11 +146,6 @@ describe("the start of the 08 with another round's match (R97, D2, D5)", () => {
 
   test("a forgotten one does not block: the start asks first", () => {
     expect(canStart(0, null, otherCourtView(OTHER, LISTED, ENDS_AT))).toBe(true);
-  });
-
-  test("another account's one blocks", () => {
-    const foreign = otherCourtView({ ...OTHER, ownership: "other-account" }, LISTED, ENDS_AT);
-    expect(startBlocker(0, null, foreign)).toBe("other-round-other-account");
   });
 
   test("the list that changed still comes first", () => {

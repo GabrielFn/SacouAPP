@@ -177,14 +177,20 @@ export const drawStrings = {
       confirm: "Encerrar e começar",
       cancel: "Cancelar",
     },
+    /** R104: the sheet over the 08 when the match open on this phone is of another account. */
+    closeOtherAccount: {
+      title: "Fechar a partida de outra conta?",
+      body: "Há uma partida aberta por outra conta neste celular. Fechar aqui e começar esta?",
+      note: "Os pontos dela ficam guardados neste celular. A conta que abriu envia quando entrar aqui.",
+      confirm: "Fechar e começar",
+      cancel: "Cancelar",
+    },
     blocked: {
       stale: "A lista mudou depois do sorteio. Sorteie de novo.",
       openMatch: "Termine a partida aberta antes.",
       otherRound:
         "Há uma partida aberta em outra rodada. Abra e encerre pelo Menu antes de começar esta.",
-      otherRoundOtherAccount:
-        "Há uma partida aberta de outra conta numa rodada que já terminou. Entre com a conta que abriu a quadra para encerrá-la.",
-      closeOtherFailed: "Não deu para encerrar a partida antiga. Tente de novo.",
+      closeOtherFailed: "Não deu para fechar a partida antiga. Tente de novo.",
       failed: "Não deu para começar a partida. Tente de novo.",
       // The summary of the court failed with a network (R103, S4): no new court beside another phone's.
       courtUnread:

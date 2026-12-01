@@ -6,12 +6,14 @@ import {
   ensureRoundCourtSession,
   type EnsureRoundCourtError,
 } from "../../court/session/ensure-round-court-session";
+import { closeForeignCourt } from "../../court/session/close-foreign-court";
 import { closeStaleCourt } from "../../court/session/close-stale-court";
 import type { RoundCourt } from "../../court/session/round-court";
 import { startCourtMatch } from "../../court/session/start-court-match";
 import { opensTakeover, type CourtSummaryLookup } from "../../court/takeover/court-summary-lookup";
 import type { TakeoverFailure } from "../../court/takeover/takeover.reducer";
 import { buildMatchStart, type MatchStartInput } from "../model/match-start";
+import type { CloseFirst } from "../model/other-court-view";
 
 /** Why the match did not start; only codes, never a value of the draw. */
 export type StartFromDrawError =
@@ -19,7 +21,7 @@ export type StartFromDrawError =
   | "other-account"
   | "no-account"
   | "match-open"
-  /** The forgotten match of another round was not ended (R97, D5): nothing started. */
+  /** The match of another round was not ended (R97, D5) nor closed (R104): nothing started. */
   | "close-other-failed"
   /** The server did not say whether another phone marks this round, and this one has no court (R103). */
   | "court-unread"
@@ -33,22 +35,39 @@ function sessionError(error: EnsureRoundCourtError): StartFromDrawError {
 }
 
 /**
+ * Closes the match confirmed on its sheet: one of this account gets its end and closes (R97, D5);
+ * one of another account only closes on this phone, with nothing written to it (R104).
+ */
+async function closeConfirmed(
+  runtime: CourtRuntime,
+  closeFirst: CloseFirst,
+): Promise<StartFromDrawError | null> {
+  if (closeFirst.kind === "forgotten") {
+    const ended = await closeStaleCourt(runtime, closeFirst.courtSessionId);
+    return ended.ok ? null : "close-other-failed";
+  }
+  const closed = await closeForeignCourt(runtime, closeFirst.courtSessionId);
+  if (closed.ok) return null;
+  return closed.error === "no-account" ? "no-account" : "close-other-failed";
+}
+
+/**
  * "Começar partida" (D7): the session of the round on this device, then the `MatchStarted` of the draw
  * through the one public door of the court. The session comes back, for `router.replace` to the court.
- * `closeFirst` is the forgotten match of a round that ended, confirmed on the sheet (R97, D5): it is
- * ended and closed first, and nothing starts when that fails.
+ * `closeFirst` is the match of another round confirmed on its sheet (R97, D5; R104): it is closed
+ * first, and nothing starts when that fails.
  */
 export async function startFromDraw(
   runtime: CourtRuntime,
   origin: CourtSessionOrigin,
   input: MatchStartInput,
-  closeFirst: string | null = null,
+  closeFirst: CloseFirst | null = null,
 ): Promise<Result<string, StartFromDrawError>> {
   const payload = buildMatchStart(input, runtime.ids.newId());
   if (!payload.ok) return err("failed");
   if (closeFirst !== null) {
-    const closed = await closeStaleCourt(runtime, closeFirst);
-    if (!closed.ok) return err("close-other-failed");
+    const failure = await closeConfirmed(runtime, closeFirst);
+    if (failure !== null) return err(failure);
   }
   const session = await ensureRoundCourtSession(runtime, origin);
   if (!session.ok) {
