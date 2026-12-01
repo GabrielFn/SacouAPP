@@ -177,20 +177,31 @@ export const drawStrings = {
       confirm: "Encerrar e começar",
       cancel: "Cancelar",
     },
+    /** R104: the sheet over the 08 when the match open on this phone is of another account. */
+    closeOtherAccount: {
+      title: "Fechar a partida de outra conta?",
+      body: "Há uma partida aberta por outra conta neste celular. Fechar aqui e começar esta?",
+      // True also for a session opened without an account, which nothing ever sends.
+      note: "Os pontos dela ficam guardados neste celular. Esta conta não envia nem apaga esses pontos.",
+      confirm: "Fechar e começar",
+      cancel: "Cancelar",
+    },
     blocked: {
       stale: "A lista mudou depois do sorteio. Sorteie de novo.",
       openMatch: "Termine a partida aberta antes.",
       otherRound:
         "Há uma partida aberta em outra rodada. Abra e encerre pelo Menu antes de começar esta.",
-      otherRoundOtherAccount:
-        "Há uma partida aberta de outra conta numa rodada que já terminou. Entre com a conta que abriu a quadra para encerrá-la.",
-      closeOtherFailed: "Não deu para encerrar a partida antiga. Tente de novo.",
+      closeOtherFailed: "Não deu para fechar a partida antiga. Tente de novo.",
       failed: "Não deu para começar a partida. Tente de novo.",
       // The summary of the court failed with a network (R103, S4): no new court beside another phone's.
       courtUnread:
         "Não deu para conferir se outro celular já marca esta rodada. Tente de novo ou comece mesmo assim: se outro celular já estiver marcando, os pontos daqui podem ser recusados.",
+      // Offline or with the summary unread: with a network the same tap leads to the 09a (R104).
       otherAccount:
-        "A quadra desta rodada foi aberta por outra conta. Entre com a conta que abriu a quadra.",
+        "A quadra desta rodada foi aberta por outra conta neste celular. Conecte-se à internet e tente de novo para assumir a quadra.",
+      // The server has nothing of that court: the sheet asks to close it here (R104).
+      otherAccountUnsent:
+        "A quadra desta rodada foi aberta por outra conta neste celular e não chegou ao servidor. Para começar, feche-a aqui.",
       noAccount: "Entre na sua conta para começar a partida.",
       // The server refused the summary of the court to this account (403, R103).
       noPermission: "Sua conta não marca pontos neste grupo. Peça ao admin para conferir.",

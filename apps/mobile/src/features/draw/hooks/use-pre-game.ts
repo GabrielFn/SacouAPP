@@ -20,7 +20,15 @@ import type { DrawArrangement } from "../model/draw-arrangement";
 import type { DrawFlowAction, DrawFlowState } from "../model/draw-flow.reducer";
 import { positionsOf, profilePositionsOf } from "../model/default-lineup";
 import type { MatchStartInput } from "../model/match-start";
-import { otherCourtView, type OtherCourtView } from "../model/other-court-view";
+import {
+  closeFirstOf,
+  otherCourtView,
+  stillToClose,
+  courtToSettle,
+  unsentForeignCourt,
+  type CloseFirst,
+  type OtherCourtView,
+} from "../model/other-court-view";
 import { startRecoveryOf, type StartRecovery } from "../model/start-recovery";
 import {
   startFromDraw,
@@ -55,21 +63,21 @@ export interface PreGameModel {
   readonly startRecovery: StartRecovery;
   /** "Sortear": the coin decides who serves first (D10). */
   readonly flip: () => void;
-  /** "Começar partida": with a forgotten match it opens the sheet "Encerrar a partida antiga?" first. */
+  /** "Começar partida": a forgotten match, or one of another account, opens its sheet first. */
   readonly start: () => void;
   /** "Começar mesmo assim": the start without the summary of the server (question 305). */
   readonly startAnyway: () => void;
   /** "Abrir a partida aberta" (R97, D2). */
   readonly openOther: () => void;
-  /** "Encerrar e começar" of the sheet (R97, D5). */
+  /** "Encerrar e começar" (R97, D5) and "Fechar e começar" (R104) of the sheets. */
   readonly confirmCloseOther: () => void;
   readonly cancelCloseOther: () => void;
 }
 
 interface StartVariables {
   readonly input: MatchStartInput;
-  /** The forgotten match to end before starting, confirmed on the sheet, or `null`. */
-  readonly closeFirst: string | null;
+  /** The match of another round to close before starting, confirmed on its sheet, or `null`. */
+  readonly closeFirst: CloseFirst | null;
   readonly check: SummaryCheck;
 }
 
@@ -105,6 +113,7 @@ export function usePreGame(deps: PreGameDeps): PreGameModel {
     profilePositionsOf: profilePositionsOf(deps.members),
     preGame: deps.state.preGame,
   };
+  const local = court.status === "read" ? court.court : null;
   const start = useMutation({
     mutationFn: ({
       input: variables,
@@ -114,14 +123,19 @@ export function usePreGame(deps: PreGameDeps): PreGameModel {
       startOrTakeOver({
         check,
         lookUp: () => (online ? summary.refresh() : Promise.resolve(undefined)),
-        local: court.status === "read" ? court.court : null,
+        local,
+        confirmedClose: closeFirst?.courtSessionId ?? null,
         start: () => startFromDraw(runtime, origin, variables, closeFirst),
       }),
     networkMode: "always",
     gcTime: 0,
     scope: { id: `court-start:${deps.roundId}` },
     onSuccess: (result) => {
-      if (!result.ok) return;
+      if (!result.ok) {
+        // Nothing of that court is on the server to take over: its sheet asks to close it here.
+        if (result.error === "other-account-unsent") deps.dispatch({ type: "close-other-asked" });
+        return;
+      }
       if (result.value.kind === "court") {
         router.replace(courtHref("court", { courtSessionId: result.value.courtSessionId }));
       } else {
@@ -131,13 +145,16 @@ export function usePreGame(deps: PreGameDeps): PreGameModel {
   });
   // Read again once each start settles: a start may close the old match and then fail (R97, D5).
   const otherRead = useOtherRoundCourt(deps.roundId, start.isPending ? 0 : start.submittedAt);
-  const otherCourt = otherOf(otherRead, roundEnds);
   const answer = start.data;
-  const run = (closeFirst: string | null, check: SummaryCheck = "read") => {
+  const run = (closeFirst: CloseFirst | null, check: SummaryCheck = "read") => {
     if (!start.isPending) start.mutate({ input, closeFirst, check });
   };
   const startError: StartFromDrawError | null =
     answer?.ok === false ? answer.error : start.error === null ? null : "failed";
+  const otherCourt = courtToSettle(
+    otherOf(otherRead, roundEnds),
+    unsentForeignCourt(local, startError),
+  );
   const attempt = start.variables;
   const startRecovery = startRecoveryOf(startError, attempt?.check ?? "read");
   return {
@@ -152,16 +169,14 @@ export function usePreGame(deps: PreGameDeps): PreGameModel {
       deps.dispatch({ type: "first-server-chosen", side: coinFlip.flip() });
     },
     start: () => {
-      if (otherCourt.kind === "forgotten") deps.dispatch({ type: "close-other-asked" });
-      else run(null);
+      if (closeFirstOf(otherCourt) === null) run(null);
+      else deps.dispatch({ type: "close-other-asked" });
     },
     startAnyway: () => {
       if (startRecovery === "none") return;
       // The old match confirmed on the sheet for the attempt that failed is still the one to end.
       const confirmed = attempt?.closeFirst ?? null;
-      const stillForgotten =
-        otherCourt.kind === "forgotten" && otherCourt.courtSessionId === confirmed;
-      run(stillForgotten ? confirmed : null, "skipped");
+      run(stillToClose(otherCourt, confirmed) ? confirmed : null, "skipped");
     },
     openOther: () => {
       if (otherCourt.kind === "open") {
@@ -170,7 +185,8 @@ export function usePreGame(deps: PreGameDeps): PreGameModel {
     },
     confirmCloseOther: () => {
       deps.dispatch({ type: "close-other-dismissed" });
-      if (otherCourt.kind === "forgotten") run(otherCourt.courtSessionId);
+      const confirmed = closeFirstOf(otherCourt);
+      if (confirmed !== null) run(confirmed);
     },
     cancelCloseOther: () => {
       deps.dispatch({ type: "close-other-dismissed" });

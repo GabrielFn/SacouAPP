@@ -6,20 +6,27 @@ import {
   ensureRoundCourtSession,
   type EnsureRoundCourtError,
 } from "../../court/session/ensure-round-court-session";
+import { closeForeignCourt } from "../../court/session/close-foreign-court";
 import { closeStaleCourt } from "../../court/session/close-stale-court";
-import type { RoundCourt } from "../../court/session/round-court";
+import { heldByAnotherAccount, type RoundCourt } from "../../court/session/round-court";
 import { startCourtMatch } from "../../court/session/start-court-match";
 import { opensTakeover, type CourtSummaryLookup } from "../../court/takeover/court-summary-lookup";
 import type { TakeoverFailure } from "../../court/takeover/takeover.reducer";
 import { buildMatchStart, type MatchStartInput } from "../model/match-start";
+import type { CloseFirst } from "../model/other-court-view";
 
 /** Why the match did not start; only codes, never a value of the draw. */
 export type StartFromDrawError =
   | "other-round-match-open"
   | "other-account"
+  /**
+   * Another account opened the court of this round on this phone and the server has no stream of it:
+   * nothing to take over, so the sheet asks to close it here first (R104).
+   */
+  | "other-account-unsent"
   | "no-account"
   | "match-open"
-  /** The forgotten match of another round was not ended (R97, D5): nothing started. */
+  /** The match of another round was not ended (R97, D5) nor closed (R104): nothing started. */
   | "close-other-failed"
   /** The server did not say whether another phone marks this round, and this one has no court (R103). */
   | "court-unread"
@@ -33,22 +40,39 @@ function sessionError(error: EnsureRoundCourtError): StartFromDrawError {
 }
 
 /**
+ * Closes the match confirmed on its sheet: one of this account gets its end and closes (R97, D5);
+ * one of another account only closes on this phone, with nothing written to it (R104).
+ */
+async function closeConfirmed(
+  runtime: CourtRuntime,
+  closeFirst: CloseFirst,
+): Promise<StartFromDrawError | null> {
+  if (closeFirst.kind === "forgotten") {
+    const ended = await closeStaleCourt(runtime, closeFirst.courtSessionId);
+    return ended.ok ? null : "close-other-failed";
+  }
+  const closed = await closeForeignCourt(runtime, closeFirst.courtSessionId);
+  if (closed.ok) return null;
+  return closed.error === "no-account" ? "no-account" : "close-other-failed";
+}
+
+/**
  * "Começar partida" (D7): the session of the round on this device, then the `MatchStarted` of the draw
  * through the one public door of the court. The session comes back, for `router.replace` to the court.
- * `closeFirst` is the forgotten match of a round that ended, confirmed on the sheet (R97, D5): it is
- * ended and closed first, and nothing starts when that fails.
+ * `closeFirst` is the match of another round confirmed on its sheet (R97, D5; R104): it is closed
+ * first, and nothing starts when that fails.
  */
 export async function startFromDraw(
   runtime: CourtRuntime,
   origin: CourtSessionOrigin,
   input: MatchStartInput,
-  closeFirst: string | null = null,
+  closeFirst: CloseFirst | null = null,
 ): Promise<Result<string, StartFromDrawError>> {
   const payload = buildMatchStart(input, runtime.ids.newId());
   if (!payload.ok) return err("failed");
   if (closeFirst !== null) {
-    const closed = await closeStaleCourt(runtime, closeFirst);
-    if (!closed.ok) return err("close-other-failed");
+    const failure = await closeConfirmed(runtime, closeFirst);
+    if (failure !== null) return err(failure);
   }
   const session = await ensureRoundCourtSession(runtime, origin);
   if (!session.ok) {
@@ -80,7 +104,25 @@ export interface StartOrTakeOverDeps {
   /** The summary read now, or `undefined` offline: offline the match starts as before. */
   readonly lookUp: () => Promise<CourtSummaryLookup | undefined>;
   readonly local: RoundCourt | null;
+  /** The session confirmed on a sheet to be closed before the start; absent or `null` for none. */
+  readonly confirmedClose?: string | null;
   readonly start: () => Promise<Result<string, StartFromDrawError>>;
+}
+
+/**
+ * Whether the start waits for the sheet (R104): another account opened the court of this round on this
+ * phone, the server answered that it has no stream of the round (so there is nothing to take over),
+ * and closing that session was not confirmed yet.
+ */
+function asksToCloseFirst(
+  lookup: CourtSummaryLookup | undefined,
+  { local, confirmedClose }: Pick<StartOrTakeOverDeps, "local" | "confirmedClose">,
+): boolean {
+  return (
+    lookup?.status === "none" &&
+    heldByAnotherAccount(local) &&
+    local.courtSessionId !== confirmedClose
+  );
 }
 
 /**
@@ -117,6 +159,8 @@ export function summaryBlockOf(
  * phone does not write, the 09a comes first and nothing is started here. Nothing starts either while
  * the summary fails with a network (`court-unread`, or the reason of the account): the sheet says so,
  * and offers what `startRecoveryOf` allows. A `skipped` check never asks the server (question 305).
+ * A court another account opened here for this round is taken over through the 09a when the server
+ * has it; when the server has none, it is closed here only after its sheet (R104).
  */
 export async function startOrTakeOver(
   deps: StartOrTakeOverDeps,
@@ -125,6 +169,7 @@ export async function startOrTakeOver(
   if (opensTakeover(lookup, deps.local)) return ok({ kind: "take-over" });
   const block = summaryBlockOf(lookup, deps.local);
   if (block !== null) return err(block);
+  if (asksToCloseFirst(lookup, deps)) return err("other-account-unsent");
   const started = await deps.start();
   return started.ok ? ok({ kind: "court", courtSessionId: started.value }) : started;
 }

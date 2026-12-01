@@ -16,6 +16,8 @@ import {
 } from "./open-court.test.fixture";
 import { readOtherRoundCourt } from "./other-round-court";
 
+const FORGOTTEN = { kind: "forgotten", courtSessionId: OLD_SESSION } as const;
+
 async function typesOf(court: TestCourt, courtSessionId: string): Promise<readonly string[]> {
   const stored = await court.log.load(courtSessionId);
   return stored.ok ? stored.value.events.map((event) => event.type) : [];
@@ -33,7 +35,7 @@ describe("closeStaleCourt and the start of a new round (R97, D5)", () => {
     await openWithMatch(court, OLD_ROUND);
     await play(court, [{ type: "score-point", team: "a" }]);
 
-    const started = await startFromDraw(court, NEW_ROUND, g1Input(), OLD_SESSION);
+    const started = await startFromDraw(court, NEW_ROUND, g1Input(), FORGOTTEN);
 
     expect(started.ok).toBe(true);
     expect((await typesOf(court, OLD_SESSION)).at(-1)).toBe("MatchEnded");
@@ -70,7 +72,7 @@ describe("closeStaleCourt and the start of a new round (R97, D5)", () => {
       ok: false,
       error: "other-account",
     });
-    expect(await startFromDraw(court, NEW_ROUND, g1Input(), OLD_SESSION)).toEqual({
+    expect(await startFromDraw(court, NEW_ROUND, g1Input(), FORGOTTEN)).toEqual({
       ok: false,
       error: "close-other-failed",
     });
@@ -114,14 +116,14 @@ describe("closeStaleCourt and the start of a new round (R97, D5)", () => {
         },
       },
     };
-    expect(await startFromDraw(flaky, NEW_ROUND, g1Input(), OLD_SESSION)).toEqual({
+    expect(await startFromDraw(flaky, NEW_ROUND, g1Input(), FORGOTTEN)).toEqual({
       ok: false,
       error: "failed",
     });
     const ended = await typesOf(court, OLD_SESSION);
 
     // The 08 still holds the old session as forgotten until it reads the log again: same tap.
-    const again = await startFromDraw(flaky, NEW_ROUND, g1Input(), OLD_SESSION);
+    const again = await startFromDraw(flaky, NEW_ROUND, g1Input(), FORGOTTEN);
 
     expect(again.ok).toBe(true);
     expect(await typesOf(court, OLD_SESSION)).toEqual(ended);

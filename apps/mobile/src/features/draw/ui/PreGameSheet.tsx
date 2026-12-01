@@ -28,7 +28,7 @@ import { startBlockerText, startErrorText } from "../model/pre-game-texts";
 import { PointsStepper } from "./PointsStepper";
 import { PreGameLineup } from "./PreGameLineup";
 import { RotationPicker } from "./RotationPicker";
-import { CloseOtherSheet } from "./CloseOtherSheet";
+import { PreGameCloseSheets } from "./PreGameCloseSheets";
 import { teamSwatch } from "./team-swatch";
 
 const { preGame: texts } = strings.draw;
@@ -288,12 +288,7 @@ export function PreGameSheet({
         <RotationSection pre={pre} model={model} />
         <StartButton pre={pre} leftSinceDraw={leftSinceDraw} />
       </BottomSheet>
-      <CloseOtherSheet
-        visible={model.state.sheet === "close-other"}
-        other={pre.otherCourt}
-        onConfirm={pre.confirmCloseOther}
-        onCancel={pre.cancelCloseOther}
-      />
+      <PreGameCloseSheets asked={model.state.sheet === "close-other"} pre={pre} />
     </>
   );
 }

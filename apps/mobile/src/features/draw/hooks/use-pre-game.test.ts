@@ -9,16 +9,26 @@ import { usePreGame } from "./use-pre-game";
 const coin = vi.hoisted(() => ({ current: null as { flip(): "a" | "b" } | null }));
 
 vi.mock("../../../services/services-context", () => ({
-  useServices: () => ({ coinFlip: coin.current }),
+  useServices: () => ({ coinFlip: coin.current, roundEnds: { endOf: () => otherRound.end } }),
 }));
 vi.mock("../../court/hooks/court-runtime-context", () => ({ useCourtRuntime: () => ({}) }));
 vi.mock("../../court/hooks/use-round-court", () => ({
   useRoundCourt: () => ({ status: "reading" }),
 }));
-const otherRound = vi.hoisted(() => ({ revisions: [] as number[] }));
+interface OtherRoundFake {
+  revisions: number[];
+  /** What the log holds of another round: `null` while it is read. */
+  court: { courtSessionId: string; ownership: string } | null;
+  end: { kind: string; endsAt?: number; localDate?: string; canceled?: boolean };
+}
+const otherRound = vi.hoisted<OtherRoundFake>(() => ({
+  revisions: [],
+  court: null,
+  end: { kind: "unknown" },
+}));
 interface StartAttempt {
   readonly check: string;
-  readonly closeFirst: string | null;
+  readonly closeFirst: { readonly kind: string; readonly courtSessionId: string } | null;
 }
 interface MutationFake {
   isPending: boolean;
@@ -37,14 +47,17 @@ const mutation = vi.hoisted<MutationFake>(() => ({
 vi.mock("../../court/hooks/use-other-round-court", () => ({
   useOtherRoundCourt: (_roundId: string, revision: number) => {
     otherRound.revisions.push(revision);
-    return { status: "reading" };
+    if (otherRound.court === null) return { status: "reading" };
+    const origin = { groupId: "g1", roundId: "r-old" };
+    return { status: "read", court: { ...otherRound.court, origin, openedAt: null } };
   },
 }));
 vi.mock("../../court/hooks/use-court-summary-lookup", () => ({
   useCourtSummaryLookup: () => ({ lookup: undefined, fetching: false, refresh: vi.fn() }),
 }));
 vi.mock("../../../services/api/use-online", () => ({ useOnline: () => false }));
-vi.mock("expo-router", () => ({ useRouter: () => ({ replace: vi.fn() }) }));
+const router = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn() }));
+vi.mock("expo-router", () => ({ useRouter: () => router }));
 vi.mock("@tanstack/react-query", () => ({
   useMutation: () => ({
     isPending: mutation.isPending,
@@ -168,5 +181,107 @@ describe("usePreGame: the summary failed and no court is on this phone (R103, qu
     expect(model.startRecovery).toBe("none");
     model.startAnyway();
     expect(mutation.mutate).not.toHaveBeenCalled();
+  });
+});
+
+describe("usePreGame: a match another account left open on this phone (R104)", () => {
+  const FAR_FUTURE = Date.parse("2999-01-01T00:00:00Z");
+  const ENDS: readonly (readonly [string, OtherRoundFake["end"]])[] = [
+    ["not known", { kind: "unknown" }],
+    ["ended", { kind: "listed", endsAt: 0, localDate: "2026-11-19", canceled: false }],
+    ["still on", { kind: "listed", endsAt: FAR_FUTURE, localDate: "2999-01-01", canceled: false }],
+  ];
+  const FOREIGN = { kind: "other-account", courtSessionId: "old" };
+  const arrange = (ownership: string, end: OtherRoundFake["end"]) => {
+    otherRound.court = { courtSessionId: "old", ownership };
+    otherRound.end = end;
+    mutation.isPending = false;
+    mutation.data = undefined;
+    mutation.variables = undefined;
+    mutation.mutate.mockClear();
+    router.push.mockClear();
+    return vi.fn();
+  };
+  const inputOf = (dispatch: () => void) => ({
+    groupId: "g1",
+    roundId: "r1",
+    state: initialDrawFlowState,
+    dispatch,
+    arrangement: g1UuidArrangement(),
+    settings: drawSettings(),
+    members: [],
+  });
+  const OWNERSHIPS = ["other-account", "unowned"] as const;
+  const CASES = OWNERSHIPS.flatMap((ownership) =>
+    ENDS.map(([name, end]) => [ownership, name, end] as const),
+  );
+
+  test.each(CASES)("%s, its round %s: the start asks, never blocks", (ownership, _name, end) => {
+    const dispatch = arrange(ownership, end);
+    const model = usePreGame(inputOf(dispatch));
+    expect(model.otherCourt).toEqual(FOREIGN);
+    model.start();
+    expect(dispatch).toHaveBeenCalledWith({ type: "close-other-asked" });
+    expect(mutation.mutate).not.toHaveBeenCalled();
+    // No way from here into a court this account cannot use.
+    model.openOther();
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  test.each(CASES)("%s, its round %s: confirming closes it and starts", (ownership, _name, end) => {
+    const dispatch = arrange(ownership, end);
+    const model = usePreGame(inputOf(dispatch));
+    model.confirmCloseOther();
+    expect(dispatch).toHaveBeenCalledWith({ type: "close-other-dismissed" });
+    expect(mutation.mutate).toHaveBeenCalledTimes(1);
+    expect(mutation.mutate.mock.lastCall?.[0]).toMatchObject({
+      check: "read",
+      closeFirst: FOREIGN,
+    });
+  });
+
+  test("cancelling starts nothing", () => {
+    const dispatch = arrange("other-account", { kind: "unknown" });
+    const model = usePreGame(inputOf(dispatch));
+    model.cancelCloseOther();
+    expect(dispatch).toHaveBeenCalledWith({ type: "close-other-dismissed" });
+    expect(mutation.mutate).not.toHaveBeenCalled();
+  });
+
+  test("'Começar mesmo assim' keeps the confirmation of the attempt that failed", () => {
+    const dispatch = arrange("other-account", { kind: "unknown" });
+    mutation.data = { ok: false, error: "court-unread" };
+    mutation.variables = { closeFirst: FOREIGN, check: "read" };
+    const model = usePreGame(inputOf(dispatch));
+    model.startAnyway();
+    expect(mutation.mutate.mock.lastCall?.[0]).toMatchObject({
+      check: "skipped",
+      closeFirst: FOREIGN,
+    });
+  });
+
+  test.each(ENDS.filter(([name]) => name !== "ended"))(
+    "this account's match, its round %s, stays the link (R97)",
+    (_name, end) => {
+      const dispatch = arrange("own", end);
+      const model = usePreGame(inputOf(dispatch));
+      expect(model.otherCourt).toEqual({ kind: "open", courtSessionId: "old" });
+      model.confirmCloseOther();
+      expect(mutation.mutate).not.toHaveBeenCalled();
+      model.openOther();
+      expect(router.push).toHaveBeenCalledTimes(1);
+      expect(dispatch).not.toHaveBeenCalledWith({ type: "close-other-asked" });
+    },
+  );
+
+  test("this account's match of a round that ended is still ended first (R97)", () => {
+    const dispatch = arrange("own", ENDS[1]?.[1] ?? { kind: "unknown" });
+    const model = usePreGame(inputOf(dispatch));
+    model.start();
+    expect(dispatch).toHaveBeenCalledWith({ type: "close-other-asked" });
+    model.confirmCloseOther();
+    expect(mutation.mutate.mock.lastCall?.[0]).toMatchObject({
+      closeFirst: { kind: "forgotten", courtSessionId: "old" },
+    });
   });
 });

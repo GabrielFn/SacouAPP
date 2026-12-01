@@ -17,7 +17,7 @@ O celular marca uma quadra por vez (uma `CourtSession` aberta, ADR 0061). "Sair 
 **D4 · Partida esquecida (P1 = c).** Na 08, a partida aberta de outra rodada vira um de três casos:
 - **rodada em andamento ou desconhecida:** bloqueio "Há uma partida aberta em outra rodada. Abra e encerre pelo Menu antes de começar esta." com o botão "Abrir a partida aberta". Ele aparece antes do toque em "Começar".
 - **rodada encerrada, sessão desta conta:** "Começar" abre a folha "Encerrar a partida antiga?". Confirmar grava `MatchEnded` (manual, pelo motor) na sessão antiga, fecha a sessão e só então começa a nova (`closeStaleCourt`).
-- **rodada encerrada, sessão de outra conta (ou sem dono):** bloqueio sem saída aqui (D8 do ADR 0067).
+- **rodada encerrada, sessão de outra conta (ou sem dono):** bloqueio sem saída aqui (D8 do ADR 0067). **Substituído pela emenda R104 do ADR 0067 (01/12/2026):** a sessão de outra conta nunca bloqueia, com a rodada dela em qualquer estado; "Começar" abre a folha "Fechar a partida de outra conta?" e confirmar só fecha a sessão no aparelho. Os dois casos acima passam a valer só para a sessão da conta logada.
 
 Fechar nunca descarta evento: os pontos não enviados seguem em `findSessionsToSync`, que lê as sessões fechadas, e o envio é disparado na hora. Uma sessão assumida por outro celular (ADR 0063) só é fechada aqui, sem gravar nada, porque quem escreve nela é o outro celular. Se o fim não for gravado ou a sessão não fechar, nada começa ("Não deu para encerrar a partida antiga."). `closeStaleCourt` é idempotente: sessão já fechada ou sem partida aberta só fecha de novo, sem gravar nada. Assim, se a antiga fechou e a nova falhou, o toque seguinte começa sem erro; e a 08 relê a partida de outra rodada a cada início que termina.
 

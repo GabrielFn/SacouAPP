@@ -4,6 +4,7 @@ import { err, ok, type Result } from "@sacou/volley-rules";
 import { stateOfTimeline } from "../model/court-screen.selectors";
 import type { CourtRuntime } from "../ports/court-runtime";
 import { countPoints, pendingEvents } from "../sync/pending-events";
+import { sessionOwnership, type SessionOwnership } from "../sync/session-ownership";
 import type { LoadFailureCode } from "./court-errors";
 import { loadCourtSession, type LoadedSession } from "./court-session-loader";
 
@@ -25,12 +26,25 @@ export interface RoundCourt {
    * leaves them out, so screen 09a says so. Zero once taken over (the 09c shows the refused ones).
    */
   readonly unsentPoints: number;
+  /** Whose it is for the account signed in now (D8): another account's never holds this one back. */
+  readonly ownership: SessionOwnership;
+}
+
+/**
+ * The court of the round on this phone was opened by another account (or by none): the account signed
+ * in takes it over when the server has it, or closes it here, and is never held back by it (R104).
+ */
+export function heldByAnotherAccount(
+  court: RoundCourt | null,
+): court is RoundCourt & { readonly ownership: "other-account" | "unowned" } {
+  return court?.ownership === "other-account" || court?.ownership === "unowned";
 }
 
 export function summaryOf(
   courtSessionId: string,
   state: CourtSessionState,
-  loaded: Pick<LoadedSession, "context" | "sync" | "events">,
+  loaded: Pick<LoadedSession, "context" | "sync" | "events" | "owner">,
+  accountKey: string | null,
 ): RoundCourt {
   const openMatch = state.currentMatch !== null;
   const { takenOver, refused, refusedUnseen, ackedSequence } = loaded.sync;
@@ -43,6 +57,7 @@ export function summaryOf(
     takenOver,
     refusedUnseen: refusedUnseen && refused.length > 0,
     unsentPoints: takenOver ? 0 : countPoints(pending),
+    ownership: sessionOwnership(loaded.owner, accountKey),
   };
 }
 
@@ -59,7 +74,7 @@ export async function sessionState(
 
 /** The open court session of this round, read from the log, or `null` when the device has none. */
 export async function readRoundCourt(
-  runtime: Pick<CourtRuntime, "log" | "replayer">,
+  runtime: Pick<CourtRuntime, "log" | "replayer" | "sync">,
   roundId: string,
 ): Promise<Result<RoundCourt | null, LoadFailureCode>> {
   const found = await runtime.log.findOpenSessionOfRound(roundId);
@@ -69,5 +84,6 @@ export async function readRoundCourt(
   if (!loaded.ok) return loaded;
   const replayed = runtime.replayer.replay(found.value, loaded.value.events);
   if (!replayed.ok) return err("replay-failed");
-  return ok(summaryOf(found.value, stateOfTimeline(replayed.value), loaded.value));
+  const accountKey = await runtime.sync.ownerKey();
+  return ok(summaryOf(found.value, stateOfTimeline(replayed.value), loaded.value, accountKey));
 }

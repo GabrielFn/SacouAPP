@@ -1,9 +1,7 @@
 import { strings } from "../../../strings/pt-BR";
-import { BottomSheet } from "../../../ui/BottomSheet";
-import { Button } from "../../../ui/Button";
-import { Text } from "../../../ui/Text";
 import { closeOtherBody } from "../model/close-other-text";
 import type { OtherCourtView } from "../model/other-court-view";
+import { CloseConfirmSheet } from "./CloseConfirmSheet";
 
 const { closeOther: texts } = strings.draw.preGame;
 
@@ -20,11 +18,12 @@ export interface CloseOtherSheetProps {
  */
 export function CloseOtherSheet({ visible, other, onConfirm, onCancel }: CloseOtherSheetProps) {
   return (
-    <BottomSheet visible={visible} title={texts.title} closeLabel={texts.cancel} onClose={onCancel}>
-      <Text variant="body">{closeOtherBody(other)}</Text>
-      <Text variant="muted">{texts.note}</Text>
-      <Button label={texts.confirm} onPress={onConfirm} />
-      <Button label={texts.cancel} variant="secondary" onPress={onCancel} />
-    </BottomSheet>
+    <CloseConfirmSheet
+      visible={visible}
+      texts={texts}
+      body={closeOtherBody(other)}
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+    />
   );
 }

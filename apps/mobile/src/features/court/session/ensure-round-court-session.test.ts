@@ -206,6 +206,7 @@ describe("readRoundCourt: what screens 06 and 08 know of the court (D1, D6)", ()
         takenOver: false,
         refusedUnseen: false,
         unsentPoints: 0,
+        ownership: "own",
       },
     });
     expect(await readRoundCourt(ended, "r2")).toEqual({
@@ -218,6 +219,7 @@ describe("readRoundCourt: what screens 06 and 08 know of the court (D1, D6)", ()
         takenOver: false,
         refusedUnseen: false,
         unsentPoints: 1,
+        ownership: "own",
       },
     });
   });

@@ -9,7 +9,7 @@ import {
 import type { FormationSystem } from "@sacou/volley-rules";
 
 import { drawStrings } from "../../../strings/draw.pt-BR";
-import type { RoundCourt } from "../../court/session/round-court";
+import { heldByAnotherAccount, type RoundCourt } from "../../court/session/round-court";
 import type { DrawNameOf } from "./draw-names";
 import type { OtherCourtView } from "./other-court-view";
 import { rotates, systemOf, teamOfSide, teamRotation, type MatchStartInput } from "./match-start";
@@ -185,17 +185,16 @@ export function matchNumber(court: RoundCourt | null): number {
 export type StartBlocker =
   | "stale"
   | "open-match"
-  /** A match is on in another round on this phone (R97, D2): the 08 links to it. */
-  | "other-round-open"
-  /** A match of another account is left in a round that ended (R97, D5): only that account ends it. */
-  | "other-round-other-account";
+  /** A match of this account is on in another round on this phone (R97, D2): the 08 links to it. */
+  | "other-round-open";
 
 const NO_OTHER_COURT: OtherCourtView = { kind: "none" };
 
 /**
  * Why "Começar partida" is off: someone left the list, the session has a match on (D6), or another
- * round holds the court of this phone (R97, D2). A forgotten match of this account is not a blocker:
- * the start asks to end it first (D5).
+ * round of this account holds the court of this phone (R97, D2). A forgotten match of this account
+ * is not a blocker, nor is ever one of another account: the start asks first (D5, R104). That holds
+ * for the court of this round too: opened by another account, the start leads to the 09a or asks.
  */
 export function startBlocker(
   leftSinceDraw: number,
@@ -203,9 +202,8 @@ export function startBlocker(
   other: OtherCourtView = NO_OTHER_COURT,
 ): StartBlocker | null {
   if (leftSinceDraw > 0) return "stale";
-  if (court?.openMatch === true) return "open-match";
-  if (other.kind === "open") return "other-round-open";
-  return other.kind === "other-account" ? "other-round-other-account" : null;
+  if (court?.openMatch === true && !heldByAnotherAccount(court)) return "open-match";
+  return other.kind === "open" ? "other-round-open" : null;
 }
 
 export function canStart(
