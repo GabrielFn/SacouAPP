@@ -39,6 +39,7 @@ O que fica coberto e o que não fica:
 
 - **App velho e API nova:** o PATCH sem a folha é aceito, porque o PATCH só troca as folhas que traz; a folha fica como estava.
 - **App novo e API velha (janela entre o passo 1 e o 2):** o app manda a folha nova e a API velha recusa com `settings.unknown-field`, então salvar as configurações do grupo falha até a API nova subir. Ler continua funcionando. Por isso o passo 2 vem logo depois do 1.
+- **Aparelho que ainda não aplicou o update quando a API nova sobe:** o leitor antigo descarta o documento com a folha nova (as configurações do grupo não carregam) até o app ser fechado e aberto de novo, quando o update baixado é aplicado. Por isso, entre o passo 1 e o 2, espere a maioria dos aparelhos baixar o update (página do update no expo.dev).
 
 ## Versão mínima do app e feature flags (E5.3 Parte 2, ADR 0084)
 

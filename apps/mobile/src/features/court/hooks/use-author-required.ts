@@ -46,7 +46,8 @@ export function useAuthorRequired(
   );
   useEffect(() => {
     if (reading !== undefined && matchId !== null) {
-      void rememberMatchRule(matchRules, reading, courtSessionId, matchId);
+      // A failed write only means the rule is read again from the round cache next time.
+      void rememberMatchRule(matchRules, reading, courtSessionId, matchId).catch(() => undefined);
     }
   }, [reading, matchRules, courtSessionId, matchId]);
   return individualPoints && isAuthorRequired(reading);

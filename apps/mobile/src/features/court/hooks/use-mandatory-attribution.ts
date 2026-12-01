@@ -56,8 +56,10 @@ export function announceCloseWarning(
   screenReader: ScreenReaderAnnouncer,
   state: AttributionSheetState,
 ): void {
-  const text = warningText(attributionSheetReducer(state, { type: "close-attempted" }).warning);
-  if (text !== null) {
+  const next = attributionSheetReducer(state, { type: "close-attempted" }).warning;
+  const text = warningText(next);
+  // A new warning is read by the live region of the sheet; only the same warning again is announced.
+  if (text !== null && next === state.warning) {
     screenReader.announce(text);
   }
 }
