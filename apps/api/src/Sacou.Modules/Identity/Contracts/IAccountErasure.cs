@@ -29,7 +29,8 @@ public enum ErasureMode
 
     /// <summary>
     /// A deletion reapplied to a restored backup (E6.3): erases like <see cref="Sweep"/>, without checking, and a group
-    /// that loses its last admin gets the oldest active member with an account as Admin (question 231).
+    /// that loses its last admin gets the oldest active member with an account as Admin (question 231). Also the
+    /// operator's deletion for a request by e-mail (E6.9), in both passes: erase without checking, and promote.
     /// </summary>
     AfterRestore,
 }
