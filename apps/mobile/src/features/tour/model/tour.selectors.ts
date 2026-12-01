@@ -70,6 +70,13 @@ export function homeGroupCount(state: GroupsViewState): number | null {
   }
 }
 
+/** Where step 1 points on the home: the "+" of the header once there are groups, the empty-state button before. */
+export function homeCreateGroupTarget(state: GroupsViewState): "plus" | "emptyButton" | "none" {
+  if (state.kind === "empty") return "emptyButton";
+  if (state.kind === "list" && homeTourEligible(state.groups)) return "plus";
+  return "none";
+}
+
 /** The first step shows on the home with no group (new account) or with at least one the person organizes. */
 export function homeTourEligible(groups: readonly MyGroup[]): boolean {
   return groups.length === 0 || groups.some((group) => organizes(group.role));

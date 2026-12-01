@@ -49,6 +49,37 @@ function RowNote({ note }: RowNoteProps) {
   );
 }
 
+export interface RowLabelProps {
+  readonly label: string;
+  readonly description: string | undefined;
+  readonly oneLine: boolean;
+  readonly hasNote: boolean;
+}
+
+/** The bold label of a row, with its grey description in lines under it when there is one. */
+export function RowLabel({ label, description, oneLine, hasNote }: RowLabelProps) {
+  const { tokens } = useTheme();
+  if (description !== undefined) {
+    return (
+      <View style={{ flex: 1, paddingVertical: tokens.spacing.s10, gap: tokens.spacing.s6 }}>
+        <Text variant="bodyStrong">{label}</Text>
+        <Text variant="muted" style={{ fontSize: tokens.fontSizes.small }}>
+          {description}
+        </Text>
+      </View>
+    );
+  }
+  return (
+    <Text
+      variant="bodyStrong"
+      numberOfLines={oneLine ? 1 : undefined}
+      style={hasNote ? { flexShrink: 0 } : { flex: 1 }}
+    >
+      {label}
+    </Text>
+  );
+}
+
 export interface AccountRowProps {
   /** The grey key of "Seus dados" ("E-mail"), before the value. */
   readonly keyLabel?: string;
@@ -56,6 +87,8 @@ export interface AccountRowProps {
   readonly label: string;
   /** The grey note before the arrow ("Lista, espera, times"). */
   readonly note?: string;
+  /** A longer explanation, grey, in lines under the label (a note would squeeze it beside the label). */
+  readonly description?: string;
   readonly icon?: ReactNode;
   /** Drawn between the key and the value (the "G" of the login). */
   readonly valueIcon?: ReactNode;
@@ -72,6 +105,7 @@ export function AccountRow({
   keyLabel,
   label,
   note,
+  description,
   icon,
   valueIcon,
   onPress,
@@ -90,13 +124,12 @@ export function AccountRow({
         </Text>
       )}
       {valueIcon}
-      <Text
-        variant="bodyStrong"
-        numberOfLines={keyLabel === undefined ? undefined : 1}
-        style={note === undefined ? { flex: 1 } : { flexShrink: 0 }}
-      >
-        {label}
-      </Text>
+      <RowLabel
+        label={label}
+        description={description}
+        oneLine={keyLabel !== undefined}
+        hasNote={note !== undefined}
+      />
       <RowNote note={note} />
 
       {chevron ? <ChevronRightIcon /> : null}

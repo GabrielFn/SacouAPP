@@ -13,20 +13,19 @@ import { groupNameOf } from "../../features/groups/model/groups-view-state";
 import { greetingText } from "../../features/groups/model/greeting";
 import { useGreetingNickname } from "../../features/profile/hooks/use-profile";
 import { createGroupHref, groupsHref, notificationsHref } from "../../features/groups/navigation";
+import { HomeCreateGroupPlus } from "../../features/groups/ui/HomeCreateGroupPlus";
 import { GroupsStateView } from "../../features/groups/ui/GroupsStateView";
 import { roundHref, summaryHref } from "../../features/rounds/navigation";
 import { HomeRoundCards } from "../../features/rounds/ui/HomeRoundCards";
 import { useHasUnreadNotifications } from "../../features/notifications/hooks/use-push-session";
-import { homeGroupCount } from "../../features/tour/model/tour.selectors";
+import { homeCreateGroupTarget, homeGroupCount } from "../../features/tour/model/tour.selectors";
 import { useTour } from "../../features/tour/ui/tour-context";
 import { TourTarget } from "../../features/tour/ui/TourTarget";
 import { BellButton } from "../../features/notifications/ui/BellButton";
 import { strings } from "../../strings/pt-BR";
 import { useTheme } from "../../theme/theme-context";
 import { AppHeader } from "../../ui/AppHeader";
-import { PlusIcon } from "../../ui/Icons";
 import { Button } from "../../ui/Button";
-import { IconButton } from "../../ui/IconButton";
 import { OfflineBanner } from "../../ui/OfflineBanner";
 import { Screen } from "../../ui/Screen";
 import { Text } from "../../ui/Text";
@@ -56,6 +55,7 @@ export default function HomeScreen() {
   const tour = useTour();
   const { awaitingHome } = tour.state;
   const groupCount = homeGroupCount(state);
+  const createGroupTarget = homeCreateGroupTarget(state);
   const { homeLoaded } = tour.actions;
   useEffect(() => {
     if (awaitingHome && groupCount !== null) homeLoaded(groupCount);
@@ -93,9 +93,10 @@ export default function HomeScreen() {
                 router.push(notificationsHref);
               }}
             />
-            <IconButton accessibilityLabel={strings.groups.createGroup} onPress={goToCreateGroup}>
-              <PlusIcon />
-            </IconButton>
+            <HomeCreateGroupPlus
+              tourEligible={createGroupTarget === "plus"}
+              onPress={goToCreateGroup}
+            />
           </View>
         }
       />
@@ -108,7 +109,7 @@ export default function HomeScreen() {
         onRetry={retry}
         onCreateGroup={goToCreateGroup}
         emptyAction={
-          <TourTarget step="createGroup" eligible>
+          <TourTarget step="createGroup" eligible={createGroupTarget === "emptyButton"}>
             <Button label={strings.groups.createGroup} onPress={goToCreateGroup} />
           </TourTarget>
         }

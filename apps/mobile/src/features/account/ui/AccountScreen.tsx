@@ -136,7 +136,7 @@ export function AccountScreen({ account }: AccountScreenProps) {
         <AccountRow
           icon={<ReplayIcon />}
           label={strings.tour.restart}
-          note={strings.tour.restartHelp}
+          description={strings.tour.restartHelp}
           onPress={restartTour}
         />
         <LegalRow url={view.termsUrl} label={texts.terms} icon={<DocumentIcon />} />
