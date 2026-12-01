@@ -15,9 +15,16 @@ export type LeafReading =
   | { readonly kind: "absent" }
   | { readonly kind: "error"; readonly code: SettingsErrorCode };
 
+/**
+ * What the reader does with a key the catalog does not have: refuse it (input to validate, as the server
+ * does), or skip it (a document read from a server newer than this build, R105).
+ */
+export type UnknownKeyPolicy = "refuse" | "ignore";
+
 export interface TreePolicy {
   /** A document needs every block; a layer takes an absent or `null` block as empty. */
   readonly requiresBlocks: boolean;
+  readonly unknownKeys: UnknownKeyPolicy;
   readonly readLeaf: (field: SettingsField, raw: unknown, present: boolean) => LeafReading;
 }
 
@@ -31,14 +38,15 @@ function failure(code: SettingsErrorCode, path: string): Entry {
   return { kind: "error", error: { code, path } };
 }
 
-function checkRoot(raw: unknown): SettingsError | null {
+function checkRoot(raw: unknown, unknownKeys: UnknownKeyPolicy): SettingsError | null {
   if (!isRecord(raw)) {
     return { code: "settings.wrong-type", path: SETTINGS_ROOT_PATH };
   }
   if (ownValue(raw, SETTINGS_SCHEMA_VERSION_KEY) !== SETTINGS_SCHEMA_VERSION) {
     return { code: "settings.unsupported-version", path: SETTINGS_SCHEMA_VERSION_KEY };
   }
-  const hasUnknownKey = Object.keys(raw).some((key) => !ROOT_KEYS.includes(key));
+  const hasUnknownKey =
+    unknownKeys === "refuse" && Object.keys(raw).some((key) => !ROOT_KEYS.includes(key));
   return hasUnknownKey ? { code: "settings.unknown-field", path: SETTINGS_ROOT_PATH } : null;
 }
 
@@ -65,9 +73,9 @@ function readBlock(
     return [reading.entry];
   }
   const rawBlock = reading.record;
-  const hasUnknownLeaf = Object.keys(rawBlock).some(
-    (key) => !fields.some((field) => field.leaf === key),
-  );
+  const hasUnknownLeaf =
+    policy.unknownKeys === "refuse" &&
+    Object.keys(rawBlock).some((key) => !fields.some((field) => field.leaf === key));
   if (hasUnknownLeaf) {
     return [failure("settings.unknown-field", block)];
   }
@@ -89,7 +97,7 @@ export function readSettingsTree(
   raw: unknown,
   policy: TreePolicy,
 ): Result<FlatSettings, SettingsError> {
-  const rootError = checkRoot(raw);
+  const rootError = checkRoot(raw, policy.unknownKeys);
   if (rootError !== null || !isRecord(raw)) {
     return err(rootError ?? { code: "settings.wrong-type", path: SETTINGS_ROOT_PATH });
   }

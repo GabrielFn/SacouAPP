@@ -26,6 +26,10 @@ export function parseLayer(
   level: SettingsLayerLevel,
   raw: unknown,
 ): Result<SettingsLayer, SettingsError> {
-  const flat = readSettingsTree(raw, { requiresBlocks: false, readLeaf: layerLeafReader(level) });
+  const flat = readSettingsTree(raw, {
+    requiresBlocks: false,
+    unknownKeys: "refuse",
+    readLeaf: layerLeafReader(level),
+  });
   return flat.ok ? ok(deepFreeze(toSettingsLayer(flat.value))) : err(flat.error);
 }

@@ -262,6 +262,18 @@ describe("one route for every role", () => {
     const broken = roundOf({ settings: { ...roundOf().settings, resolved: { nope: 1 } } });
     expect(roundSettingsOf(broken)).toBeNull();
   });
+
+  test("a key from a newer server is skipped, not a reason to draw nothing (R105)", () => {
+    const resolved = roundOf().settings.resolved as { readonly mvp: object };
+    const newer = roundOf({
+      settings: {
+        ...roundOf().settings,
+        resolved: { ...resolved, mvp: { ...resolved.mvp, futureLeaf: true }, futureBlock: {} },
+      },
+    });
+    expect(roundSettingsOf(newer)).not.toBeNull();
+    expect(roundSettingsOf(newer)?.values).toEqual(roundSettingsOf(roundOf())?.values);
+  });
 });
 
 describe("navigation", () => {

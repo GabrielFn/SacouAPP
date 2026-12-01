@@ -357,6 +357,11 @@ describe("the document of the server", () => {
     expect(toSettingsView(document(null, null, null))).toBeNull();
   });
 
+  test("a document from a newer server keeps the known leaves and skips the rest (R105)", () => {
+    const newer = { ...racha, mvp: { ...racha.mvp, futureLeaf: true }, futureBlock: { on: true } };
+    expect(toSettingsView(document(newer, null, null))?.settings).toEqual(racha);
+  });
+
   test("the label of Modelo usado", () => {
     const view = (key: string | null, saved: string | null) => {
       const parsed = toSettingsView(document(racha, key, saved));

@@ -1,4 +1,4 @@
-import { parseGroupSettings, type GroupSettings } from "@sacou/match-engine";
+import { parseServerGroupSettings, type GroupSettings } from "@sacou/match-engine";
 
 import type { GroupSettingsDocument, SavedTemplate } from "../../../services/api/sacou-api";
 
@@ -12,9 +12,9 @@ export interface GroupSettingsView {
   readonly savedTemplateId: string | null;
 }
 
-/** `null` when the document does not pass the same parser the server uses: nothing is kept. */
+/** `null` when the document does not pass the parser of the server; a key newer than this build is skipped (R105). */
 export function toSettingsView(document: GroupSettingsDocument): GroupSettingsView | null {
-  const parsed = parseGroupSettings(document.settings);
+  const parsed = parseServerGroupSettings(document.settings);
   return parsed.ok
     ? {
         settings: parsed.value,
