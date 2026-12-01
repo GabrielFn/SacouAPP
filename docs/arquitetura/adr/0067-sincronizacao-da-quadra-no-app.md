@@ -57,7 +57,7 @@ O celular da quadra grava o log no `sacou.db` (ADR 0038) e o servidor aceita o s
 
 **Causa.** No celular do Gabriel, uma quadra aberta por outra conta numa rodada encerrada antes da hora ficou sem saída: a barra "EM QUADRA" levava a uma quadra que só oferecia sair, "Assumir a quadra" era oferecido a um Jogador, a 09a ficava em "Lendo a quadra..." e, com a rodada encerrada, nenhum papel tinha por onde assumir (`.specs/features/R103/findings.md`).
 
-**Decisão.**
+**Decisão** (o item 3 é a AD-012 de `.specs/STATE.md`).
 1. **O resumo da quadra sempre responde.** A consulta roda com `networkMode: "always"` (o `onlineManager` segue o NetInfo, que pode dizer "offline" com a internet funcionando e pausar a consulta para sempre) e desiste em 20 s (`COURT_SUMMARY_DEADLINE_MS`), virando falha com "Tentar de novo". Sem rede, a 09a mostra "Sem internet. Conecte para assumir a quadra.".
 2. **"Assumir" só para quem escreve a quadra.** A quadra bloqueada (outra conta, sem conta, 09b) lê o papel da conta no grupo da sessão e só oferece "Assumir a quadra" e "Assumir de volta" a Admin, Co-admin e Placar (`takeOverOfferOf`). O servidor já recusava (`WriteCourt`); agora o app não oferece.
 3. **"Abrir quadra" na rodada** (`offersRoundCourt`), para Admin, Co-admin e Placar, nunca em rodada cancelada: com a rodada aberta, quando há sessão da rodada no aparelho ou stream no servidor (o Placar passa a ter o botão na tela 26, resposta Q2); com a rodada encerrada (passou do `endsAt` ou foi encerrada antes), só enquanto o servidor tem partida aberta (`scoreboard` não nulo, resposta Q4), acima de "Ver resumo". A entrada não depende mais do NetInfo: o resumo é lido de qualquer jeito.

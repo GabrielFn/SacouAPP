@@ -178,7 +178,7 @@ A lista do que falha, com captura, conferida com o Gabriel.
 
 | Source shows | Product shows | Confirmed |
 | --- | --- | --- |
-| `RodadaJogador.dc.html` (26) sem entrada para a quadra | "Abrir quadra" para o Placar, acima do rodapé da tela | y - Q2 = 1 na aprovação de 01/12 (AD-011) |
+| `RodadaJogador.dc.html` (26) sem entrada para a quadra | "Abrir quadra" para o Placar, acima do rodapé da tela | y - Q2 = 1 na aprovação de 01/12 (AD-012) |
 | `Rodada.dc.html` (06) encerrada só com "Ver resumo" | "Abrir quadra" acima de "Ver resumo" enquanto o servidor tem partida aberta | y - Q4 = 1 na aprovação de 01/12 |
 | `AssumirQuadra.dc.html` com "Só olhar" | Sem "Só olhar", "Voltar" fecha | y - respostas 75 e 82 (ADR 0067) |
 
