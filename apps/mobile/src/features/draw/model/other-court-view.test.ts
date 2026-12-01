@@ -7,14 +7,17 @@ import type { RoundCourt } from "../../court/session/round-court";
 import {
   closeFirstOf,
   closeSheetOf,
+  courtToSettle,
   otherCourtView,
   stillToClose,
   unsentForeignCourt,
+  type OtherCourtView,
 } from "./other-court-view";
 import { initialDrawFlowState } from "./draw-flow.reducer";
 import { preGameReducer } from "./pre-game.reducer";
 import { canStart, startBlocker } from "./pre-game-selectors";
 import { startBlockerText, startErrorText } from "./pre-game-texts";
+import { drawStrings } from "../../../strings/draw.pt-BR";
 
 const ENDS_AT = Date.parse("2026-11-19T23:00:00Z");
 const LISTED: RoundEnd = {
@@ -219,6 +222,31 @@ describe("the court of this round, opened here by another account (R104)", () =>
     expect(unsentForeignCourt(COURT, "other-account")).toBeNull();
     expect(unsentForeignCourt(OWN, "other-account-unsent")).toBeNull();
     expect(unsentForeignCourt(null, "other-account-unsent")).toBeNull();
+  });
+
+  test("this account's match open in another round comes before closing the unsent court", () => {
+    const unsent = unsentForeignCourt(COURT, "other-account-unsent");
+    const open: OtherCourtView = { kind: "open", courtSessionId: "old" };
+    const settled = courtToSettle(open, unsent);
+    expect(settled).toEqual(open);
+    // The start stays blocked and no sheet offers to close the court of the other account.
+    expect(closeFirstOf(settled)).toBeNull();
+    expect(closeSheetOf(true, settled)).toBe("none");
+  });
+
+  test("with no match of this account open elsewhere, the unsent court is the one to close", () => {
+    const unsent = unsentForeignCourt(COURT, "other-account-unsent");
+    expect(courtToSettle({ kind: "none" }, unsent)).toEqual(unsent);
+    const forgotten: OtherCourtView = { kind: "forgotten", courtSessionId: "old", localDate: null };
+    expect(courtToSettle(forgotten, unsent)).toEqual(unsent);
+    expect(courtToSettle(forgotten, null)).toEqual(forgotten);
+  });
+
+  test("the note of the sheet promises nothing a session without an owner cannot keep", () => {
+    const { note } = drawStrings.preGame.closeOtherAccount;
+    expect(note).toContain("ficam guardados neste celular");
+    // Nothing ever sends a session opened without an account: no "the account that opened it sends".
+    expect(note).not.toMatch(/conta que abriu|envia quando/);
   });
 
   test("each reason has its own words", () => {

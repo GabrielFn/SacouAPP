@@ -181,7 +181,8 @@ export const drawStrings = {
     closeOtherAccount: {
       title: "Fechar a partida de outra conta?",
       body: "Há uma partida aberta por outra conta neste celular. Fechar aqui e começar esta?",
-      note: "Os pontos dela ficam guardados neste celular. A conta que abriu envia quando entrar aqui.",
+      // True also for a session opened without an account, which nothing ever sends.
+      note: "Os pontos dela ficam guardados neste celular. Esta conta não envia nem apaga esses pontos.",
       confirm: "Fechar e começar",
       cancel: "Cancelar",
     },

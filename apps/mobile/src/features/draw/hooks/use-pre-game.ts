@@ -24,6 +24,7 @@ import {
   closeFirstOf,
   otherCourtView,
   stillToClose,
+  courtToSettle,
   unsentForeignCourt,
   type CloseFirst,
   type OtherCourtView,
@@ -150,7 +151,10 @@ export function usePreGame(deps: PreGameDeps): PreGameModel {
   };
   const startError: StartFromDrawError | null =
     answer?.ok === false ? answer.error : start.error === null ? null : "failed";
-  const otherCourt = unsentForeignCourt(local, startError) ?? otherOf(otherRead, roundEnds);
+  const otherCourt = courtToSettle(
+    otherOf(otherRead, roundEnds),
+    unsentForeignCourt(local, startError),
+  );
   const attempt = start.variables;
   const startRecovery = startRecoveryOf(startError, attempt?.check ?? "read");
   return {

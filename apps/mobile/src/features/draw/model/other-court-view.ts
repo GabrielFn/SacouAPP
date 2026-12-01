@@ -2,6 +2,7 @@ import type { RoundEnd } from "../../court/ports/round-end-lookup";
 import type { OtherRoundCourt } from "../../court/session/other-round-court";
 import { heldByAnotherAccount, type RoundCourt } from "../../court/session/round-court";
 import { hasRoundEnded } from "../../court/session/round-end";
+import type { StartFromDrawError } from "../session/start-from-draw";
 
 /** What the 08 does about a match open in another round on this device (R97, D2 and D5; R104). */
 export type OtherCourtView =
@@ -59,11 +60,23 @@ export function otherCourtView(
  */
 export function unsentForeignCourt(
   court: RoundCourt | null,
-  startError: string | null,
+  startError: StartFromDrawError | null,
 ): OtherCourtView | null {
   return startError === "other-account-unsent" && heldByAnotherAccount(court)
     ? { kind: "other-account", courtSessionId: court.courtSessionId }
     : null;
+}
+
+/**
+ * The match the 08 deals with first. One of this account still open in another round keeps the start
+ * off, so it comes before the court of this round another account left unsent: that one is never
+ * closed for a start that would fail anyway.
+ */
+export function courtToSettle(
+  other: OtherCourtView,
+  unsentForeign: OtherCourtView | null,
+): OtherCourtView {
+  return other.kind === "open" ? other : (unsentForeign ?? other);
 }
 
 /** The match "Começar partida" asks about before starting, or `null` when it starts at once. */
