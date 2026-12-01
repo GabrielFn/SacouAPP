@@ -2,6 +2,8 @@
 
 **Marco atual:** M6 · Prontidão para o piloto, fechado no código em 26/11/2026 ([relatório](relatorios/M6.md)); falta a E5.4 (conta da Play Console) e os passos do Gabriel. Próximo: M7 · Piloto. M5 fechado em 24/11/2026 ([relatório](relatorios/M5.md)). M4 fechado no código em 19/11/2026 ([relatório](relatorios/M4.md)); produção adiada pelo Gabriel até perto do piloto. M3 fechado em 16/11/2026 ([relatório](relatorios/M3.md)). M2 fechado em 03/11/2026 ([relatório](relatorios/M2.md)). M1 fechado em 01/11/2026 ([relatório](relatorios/M1.md)).
 
+**Pedido novo do Gabriel (01/12/2026): R102**, 8 ajustes de interface (escalação: posições do jogador e motivo do "fora de ordem"; botão "Escalação" mais visível; nome do grupo abaixo dos botões; linha de 3 m curta no placar; "Do zero" primeiro na criação de grupo; rodada encerrada com etiqueta e no fim da lista; troca de papel do membro lenta). Pedido literal e onde está no código em [`.specs/features/R102/request.md`](../../.specs/features/R102/request.md). **R103** (01/12/2026): testar e corrigir "assumir a quadra", que segundo o Gabriel não funciona; tarefa sensível, em [`.specs/features/R103/request.md`](../../.specs/features/R103/request.md).
+
 | Tarefa | Status | Observação |
 |---|---|---|
 | E0.1 | Feita | Plano em `docs/estado/tarefas/E0.1.md`; decisões no ADR 0001. Aprovada no ciclo 2 de revisão. |
@@ -89,6 +91,7 @@
 | E5.2b | Feita | PR #274, ADR 0080 D16 (falhas inesperadas de login no Sentry: etapa, código e tipo por listas fechadas, pilha sem mensagem; perguntas 255 a 257). Revisor e segurança Opus, correção por desenvolvedor Opus novo, verificador Opus, testador Sonnet 9 de 10. Chega ao celular por EAS Update no `production`, que o Gabriel publica. |
 
 ## Em andamento
+- 01/12/2026, manhã: planos da R102 e da R103 aprovados ("pode seguir, aprovo com as recomendações"). Em andamento: **R103** com desenvolvedor **Fable** (pedido do Gabriel), branch `task/R103-court-takeover` (F3 `2bc897c0` feito pelo Opus parado; F2 em `wip` `d3ab3f5d`); **R102 PR A** (S1–S4) com desenvolvedor Sonnet, branch `task/R102-a-groups-rounds`. Depois: R102 PR B (S5–S8) e a reprodução com dois aparelhos (S1 da R103, orquestrador). Merge do #303 bloqueado no modo automático: fica com o Gabriel.
 - 01/12/2026, madrugada: **E6.9 e E6.13 feitas**, API em produção (`69172d0f`) e EAS Update `production` (`f1bc86f9`). CI da API em 4 partes paralelas (#301, ~8 min). Próximo passo no [diário de 01/12](sessoes/2026-12-01.md).
 - 30/11/2026, noite: **E6.12 feita** (#286 e #288 na `main`). Deploy da API `46478418717` (#286) esperando aprovação; o do #288 o substitui. Próximo passo no [diário de 30/11](sessoes/2026-11-30.md).
 - 29/11/2026: **login com Google no app da Play corrigido** (certificado original da linhagem da Play no Firebase) e **#276** (apelido na página da rodada). Próximo passo no [diário de 29/11](sessoes/2026-11-29.md).
