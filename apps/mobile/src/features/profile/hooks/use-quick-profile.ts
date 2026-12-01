@@ -9,10 +9,9 @@ import {
   type ProfileFormState,
 } from "../model/profile-form.reducer";
 import { canSubmit, profileRequest } from "../model/profile-form.selectors";
-import { skipQuickProfile } from "../model/skip-quick-profile";
 import { saveProfileMutation } from "../queries/profile-queries";
 
-/** The first access (with "Pular" and "Pronto") or the edit from the account (with "Salvar"). */
+/** The first access (with "Pronto", no way to skip) or the edit from the account (with "Salvar"). */
 export type QuickProfileMode = "onboarding" | "edit";
 
 export interface QuickProfileModel {
@@ -22,7 +21,6 @@ export interface QuickProfileModel {
   /** The refusal of the last save, or `null`. */
   readonly failure: string | null;
   readonly submit: () => void;
-  readonly skip: () => void;
 }
 
 /**
@@ -30,7 +28,7 @@ export interface QuickProfileModel {
  * leaves the screen by itself, and in edit mode `onSaved` goes back.
  */
 export function useQuickProfile(initial: ProfileFormState, onSaved: () => void): QuickProfileModel {
-  const { sacouApi, onboardingSkip } = useServices();
+  const { sacouApi } = useServices();
   const client = useQueryClient();
   const [state, dispatch] = useReducer(profileFormReducer, initial);
   const save = useMutation(saveProfileMutation({ api: sacouApi, client }));
@@ -43,15 +41,6 @@ export function useQuickProfile(initial: ProfileFormState, onSaved: () => void):
     submit: () => {
       if (!canSubmit(state) || save.isPending) return;
       save.mutate(profileRequest(state), { onSuccess: onSaved });
-    },
-    skip: () => {
-      if (save.isPending) return;
-      skipQuickProfile(state, {
-        onboardingSkip,
-        save: (body) => {
-          save.mutate(body);
-        },
-      });
     },
   };
 }

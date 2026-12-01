@@ -187,8 +187,7 @@ describe("clearSession", () => {
   test("forgets the server cache and every invite link", async () => {
     const store = createMemoryInviteLinkStore({ [GROUP]: LINK, other: LINK });
     const cacheSession = createFakeCacheSession();
-    const onboardingSkip = { clear: () => Promise.resolve() };
-    await clearSession({ cacheSession, inviteLinkStore: store, onboardingSkip });
+    await clearSession({ cacheSession, inviteLinkStore: store });
     expect(store.snapshot()).toEqual({});
     expect(store.calls()).toEqual(["clearAll"]);
     expect(cacheSession.cleared()).toBe(1);

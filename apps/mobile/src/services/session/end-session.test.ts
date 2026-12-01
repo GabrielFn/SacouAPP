@@ -24,10 +24,6 @@ import {
   DEREGISTER_TIMEOUT_MS,
 } from "../../features/notifications/registration/push-registration";
 import { apiErr, apiOk, type ApiResult } from "../api/api-result";
-import {
-  createStoredOnboardingSkip,
-  ONBOARDING_SKIP_KEY,
-} from "../../adapters/stored-onboarding-skip";
 import { TOUR_KEY } from "../../adapters/stored-tour-memory";
 import { strings } from "../../strings/pt-BR";
 import type { SessionIdentity, SessionSnapshot } from "../auth/auth-session";
@@ -80,7 +76,6 @@ function setup(initial: SessionSnapshot = SIGNED_IN, remove: RemoveAnswer = "ok"
   const persister = createCachePersister(store, 0);
   const cacheSession = createCacheSession(client, persister);
   const inviteLinkStore = createMemoryInviteLinkStore();
-  const onboardingSkip = createStoredOnboardingSkip(store);
   const queries = {
     cancelQueries: async () => {
       order.push("cancelQueries");
@@ -95,7 +90,6 @@ function setup(initial: SessionSnapshot = SIGNED_IN, remove: RemoveAnswer = "ok"
       },
     },
     inviteLinkStore,
-    onboardingSkip,
   };
   const scheduler = createFakeScheduler(createFakeClock());
   const tokens = createFakePushTokenSource();
@@ -131,7 +125,6 @@ function setup(initial: SessionSnapshot = SIGNED_IN, remove: RemoveAnswer = "ok"
     store,
     persister,
     inviteLinkStore,
-    onboardingSkip,
     ender,
     order,
     scheduler,
@@ -187,14 +180,10 @@ describe("endSession", () => {
     expect(harness.client.getQueryCache().getAll()).toEqual([]);
   });
 
-  test("the skip of the quick profile and the profile itself are forgotten", async () => {
+  test("the profile itself is forgotten", async () => {
     const harness = setup();
-    await harness.onboardingSkip.markSkipped();
     harness.client.setQueryData(queryKeys.myProfile(), { nickname: "Ana", suggestedLevel: 4 });
-    expect(harness.store.entries().get(ONBOARDING_SKIP_KEY)).toBe("1");
     await harness.ender.end("signedOut");
-    expect(harness.store.entries().has(ONBOARDING_SKIP_KEY)).toBe(false);
-    expect(harness.onboardingSkip.snapshot()).toBe("notSkipped");
     expect(harness.client.getQueryData(queryKeys.myProfile())).toBeUndefined();
   });
 
