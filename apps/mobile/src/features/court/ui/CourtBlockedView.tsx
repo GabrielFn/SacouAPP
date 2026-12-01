@@ -23,10 +23,26 @@ const TEXTS = {
   unowned: strings.court.unowned,
 } as const satisfies Record<OwnerBlock, unknown>;
 
+type BlockedTexts = (typeof TEXTS)[OwnerBlock];
+
+/** The body by what is offered: only the offered (or still read) court talks of taking it over. */
+function bodyOf(texts: BlockedTexts, offer: TakeOverOffer): string {
+  switch (offer.kind) {
+    case "not-allowed":
+      return texts.bodyReadOnly;
+    case "unconfirmed":
+      return texts.bodyRoleUnread;
+    case "offered":
+    case "pending":
+      return texts.body;
+  }
+}
+
 /**
  * The court of another account, or of none (ADR 0067, D8): no gesture, only "Sair da quadra" and
  * "Assumir a quadra", which first says how many points of this phone will be left out. A role that does
- * not write the court sees only "Sair da quadra", with a body that says why (R103, F2).
+ * not write the court sees only "Sair da quadra", with a body that says why (R103, F2), and so does
+ * the account whose role could not be read.
  */
 export function CourtBlockedView({ kind, unsentPoints, onLeave, offer }: CourtBlockedViewProps) {
   const texts = TEXTS[kind];
@@ -49,7 +65,7 @@ export function CourtBlockedView({ kind, unsentPoints, onLeave, offer }: CourtBl
     <>
       <ErrorScreen
         title={texts.title}
-        body={offer.kind === "not-allowed" ? texts.bodyReadOnly : texts.body}
+        body={bodyOf(texts, offer)}
         actions={[
           ...takeOver,
           {

@@ -63,6 +63,26 @@ describe("CourtBlockedView: who sees Assumir a quadra (R103, F2)", () => {
     expect(onTakeOver).toHaveBeenCalledTimes(1);
   });
 
+  test.each([
+    ["other-account", strings.court.otherAccount],
+    ["unowned", strings.court.unowned],
+  ] as const)(
+    "%s with the role unread: only Sair da quadra, and no talk of taking over",
+    (kind, texts) => {
+      const screen = screenOf(
+        CourtBlockedView({
+          kind,
+          unsentPoints: 0,
+          onLeave: vi.fn(),
+          offer: { kind: "unconfirmed" },
+        }) as ReactElement,
+      );
+      expect(screen.actions.map((action) => action.label)).toEqual([texts.leave]);
+      expect(screen.body).toBe(texts.bodyRoleUnread);
+      expect(screen.body.toLowerCase()).not.toContain("assum");
+    },
+  );
+
   test("an unowned court shown to a player has its own read-only text", () => {
     const screen = screenOf(
       CourtBlockedView({
