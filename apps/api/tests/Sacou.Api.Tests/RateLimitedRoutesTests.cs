@@ -41,6 +41,7 @@ public sealed class RateLimitedRoutesTests(SacouApiFactory factory) : IClassFixt
         { "GET", GroupRoute + "/rounds/{roundId:guid}/summary", RateLimitPolicies.CourtSync },
         { "POST", GroupRoute + "/rounds/{roundId:guid}/close", RateLimitPolicies.CourtSync },
         { "GET", "/v1/me/stats", RateLimitPolicies.CourtSync },
+        { "GET", "/v1/me/matches", RateLimitPolicies.CourtSync },
         { "PUT", GroupRoute + "/member-levels", RateLimitPolicies.MemberLevels },
         { "PUT", GroupRoute + "/member-levels/{memberId:guid}", RateLimitPolicies.MemberLevels },
         { "GET", "/v1/me/export", RateLimitPolicies.AccountExport },
