@@ -24,13 +24,11 @@ import {
   startBlocker,
   tieBreakLine,
 } from "../model/pre-game-selectors";
-import { closeSheetOf } from "../model/other-court-view";
 import { startBlockerText, startErrorText } from "../model/pre-game-texts";
 import { PointsStepper } from "./PointsStepper";
 import { PreGameLineup } from "./PreGameLineup";
 import { RotationPicker } from "./RotationPicker";
-import { CloseOtherAccountSheet } from "./CloseOtherAccountSheet";
-import { CloseOtherSheet } from "./CloseOtherSheet";
+import { PreGameCloseSheets } from "./PreGameCloseSheets";
 import { teamSwatch } from "./team-swatch";
 
 const { preGame: texts } = strings.draw;
@@ -266,7 +264,6 @@ export function PreGameSheet({
   };
   const base = settings.scoring.pointsPerSet;
   const match = matchNumber(courtOf(pre.court));
-  const closeSheet = closeSheetOf(model.state.sheet === "close-other", pre.otherCourt);
   return (
     <>
       <PreGameLineup model={model} input={pre.input} matchNumber={match} />
@@ -291,17 +288,7 @@ export function PreGameSheet({
         <RotationSection pre={pre} model={model} />
         <StartButton pre={pre} leftSinceDraw={leftSinceDraw} />
       </BottomSheet>
-      <CloseOtherSheet
-        visible={closeSheet === "forgotten"}
-        other={pre.otherCourt}
-        onConfirm={pre.confirmCloseOther}
-        onCancel={pre.cancelCloseOther}
-      />
-      <CloseOtherAccountSheet
-        visible={closeSheet === "other-account"}
-        onConfirm={pre.confirmCloseOther}
-        onCancel={pre.cancelCloseOther}
-      />
+      <PreGameCloseSheets asked={model.state.sheet === "close-other"} pre={pre} />
     </>
   );
 }

@@ -192,7 +192,7 @@ describe("usePreGame: a match another account left open on this phone (R104)", (
     ["still on", { kind: "listed", endsAt: FAR_FUTURE, localDate: "2999-01-01", canceled: false }],
   ];
   const FOREIGN = { kind: "other-account", courtSessionId: "old" };
-  const setup = (ownership: string, end: OtherRoundFake["end"]) => {
+  const arrange = (ownership: string, end: OtherRoundFake["end"]) => {
     otherRound.court = { courtSessionId: "old", ownership };
     otherRound.end = end;
     mutation.isPending = false;
@@ -200,25 +200,25 @@ describe("usePreGame: a match another account left open on this phone (R104)", (
     mutation.variables = undefined;
     mutation.mutate.mockClear();
     router.push.mockClear();
-    const dispatch = vi.fn();
-    const model = usePreGame({
-      groupId: "g1",
-      roundId: "r1",
-      state: initialDrawFlowState,
-      dispatch,
-      arrangement: g1UuidArrangement(),
-      settings: drawSettings(),
-      members: [],
-    });
-    return { model, dispatch };
+    return vi.fn();
   };
+  const inputOf = (dispatch: () => void) => ({
+    groupId: "g1",
+    roundId: "r1",
+    state: initialDrawFlowState,
+    dispatch,
+    arrangement: g1UuidArrangement(),
+    settings: drawSettings(),
+    members: [],
+  });
   const OWNERSHIPS = ["other-account", "unowned"] as const;
   const CASES = OWNERSHIPS.flatMap((ownership) =>
     ENDS.map(([name, end]) => [ownership, name, end] as const),
   );
 
   test.each(CASES)("%s, its round %s: the start asks, never blocks", (ownership, _name, end) => {
-    const { model, dispatch } = setup(ownership, end);
+    const dispatch = arrange(ownership, end);
+    const model = usePreGame(inputOf(dispatch));
     expect(model.otherCourt).toEqual(FOREIGN);
     model.start();
     expect(dispatch).toHaveBeenCalledWith({ type: "close-other-asked" });
@@ -229,7 +229,8 @@ describe("usePreGame: a match another account left open on this phone (R104)", (
   });
 
   test.each(CASES)("%s, its round %s: confirming closes it and starts", (ownership, _name, end) => {
-    const { model, dispatch } = setup(ownership, end);
+    const dispatch = arrange(ownership, end);
+    const model = usePreGame(inputOf(dispatch));
     model.confirmCloseOther();
     expect(dispatch).toHaveBeenCalledWith({ type: "close-other-dismissed" });
     expect(mutation.mutate).toHaveBeenCalledTimes(1);
@@ -240,25 +241,18 @@ describe("usePreGame: a match another account left open on this phone (R104)", (
   });
 
   test("cancelling starts nothing", () => {
-    const { model, dispatch } = setup("other-account", { kind: "unknown" });
+    const dispatch = arrange("other-account", { kind: "unknown" });
+    const model = usePreGame(inputOf(dispatch));
     model.cancelCloseOther();
     expect(dispatch).toHaveBeenCalledWith({ type: "close-other-dismissed" });
     expect(mutation.mutate).not.toHaveBeenCalled();
   });
 
   test("'Começar mesmo assim' keeps the confirmation of the attempt that failed", () => {
-    setup("other-account", { kind: "unknown" });
+    const dispatch = arrange("other-account", { kind: "unknown" });
     mutation.data = { ok: false, error: "court-unread" };
     mutation.variables = { closeFirst: FOREIGN, check: "read" };
-    const model = usePreGame({
-      groupId: "g1",
-      roundId: "r1",
-      state: initialDrawFlowState,
-      dispatch: vi.fn(),
-      arrangement: g1UuidArrangement(),
-      settings: drawSettings(),
-      members: [],
-    });
+    const model = usePreGame(inputOf(dispatch));
     model.startAnyway();
     expect(mutation.mutate.mock.lastCall?.[0]).toMatchObject({
       check: "skipped",
@@ -266,20 +260,23 @@ describe("usePreGame: a match another account left open on this phone (R104)", (
     });
   });
 
-  test("this account's match of a round still on, or not known, stays the link (R97)", () => {
-    for (const end of [ENDS[0]?.[1], ENDS[2]?.[1]]) {
-      const { model, dispatch } = setup("own", end ?? { kind: "unknown" });
+  test.each(ENDS.filter(([name]) => name !== "ended"))(
+    "this account's match, its round %s, stays the link (R97)",
+    (_name, end) => {
+      const dispatch = arrange("own", end);
+      const model = usePreGame(inputOf(dispatch));
       expect(model.otherCourt).toEqual({ kind: "open", courtSessionId: "old" });
       model.confirmCloseOther();
       expect(mutation.mutate).not.toHaveBeenCalled();
       model.openOther();
       expect(router.push).toHaveBeenCalledTimes(1);
       expect(dispatch).not.toHaveBeenCalledWith({ type: "close-other-asked" });
-    }
-  });
+    },
+  );
 
   test("this account's match of a round that ended is still ended first (R97)", () => {
-    const { model, dispatch } = setup("own", ENDS[1]?.[1] ?? { kind: "unknown" });
+    const dispatch = arrange("own", ENDS[1]?.[1] ?? { kind: "unknown" });
+    const model = usePreGame(inputOf(dispatch));
     model.start();
     expect(dispatch).toHaveBeenCalledWith({ type: "close-other-asked" });
     model.confirmCloseOther();
