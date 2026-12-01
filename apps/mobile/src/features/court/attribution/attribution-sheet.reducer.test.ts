@@ -59,6 +59,13 @@ describe("the sheet of the mandatory author (R105, criteria 39 and 45)", () => {
     expect(next).toMatchObject({ pointEventId: "p2", kind: null, shownAt: SHOWN_AT + 900 });
   });
 
+  test("when no point is asked about, what was done on the last one is forgotten", () => {
+    const picked = run(shown, { type: "kind-chosen", kind: "ace" });
+    expect(attributionSheetReducer(picked, { type: "point-cleared" })).toEqual(
+      INITIAL_ATTRIBUTION_SHEET,
+    );
+  });
+
   test("touches wait 700 ms after the point: 699 is ignored, 700 is accepted", () => {
     const state = run(shown);
     expect(acceptsSheetTouch(state, SHOWN_AT + POINT_COOLDOWN_MS - 1)).toBe(false);

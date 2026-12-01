@@ -240,6 +240,21 @@ describe("the layout of the screen", () => {
     expect(kinds(off)).not.toContain("attendance.capacity");
   });
 
+  test('R105: "Todo ponto precisa de autor" sits under "Pontos individuais" and shows only with it on', () => {
+    const mvp = SETTINGS_SCREEN.find((spec) => spec.block === "mvp");
+    if (mvp === undefined) throw new Error("no block");
+    const kinds = (settings: GroupSettings) =>
+      visibleRows(mvp, settings).map((row) => ("path" in row ? row.path : row.kind));
+    const on = withLeaf(racha, "mvp.individualPoints", true);
+    const shown = kinds(on);
+    expect(shown.indexOf("mvp.individualPointsRequired")).toBe(
+      shown.indexOf("mvp.individualPoints") + 1,
+    );
+    expect(kinds(withLeaf(racha, "mvp.individualPoints", false))).not.toContain(
+      "mvp.individualPointsRequired",
+    );
+  });
+
   test("R101 item 5: regulars and the window of the drop-ins are not in 'Presença e vagas'", () => {
     const attendance = SETTINGS_SCREEN.find((spec) => spec.block === "attendance");
     const regulars = SETTINGS_SCREEN.find((spec) => spec.block === "regulars");

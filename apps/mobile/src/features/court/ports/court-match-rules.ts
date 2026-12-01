@@ -7,9 +7,5 @@ export interface CourtMatchRules {
   /** Whether every point of the match needs an author; `null` when the match has no rule stored yet. */
   findAuthorRequired(courtSessionId: string, matchId: string): Promise<boolean | null>;
   /** Stores the rule of the match unless it has one already (the first answer stands). */
-  rememberAuthorRequired(
-    courtSessionId: string,
-    matchId: string,
-    required: boolean,
-  ): Promise<void>;
+  rememberAuthorRequired(courtSessionId: string, matchId: string, required: boolean): Promise<void>;
 }

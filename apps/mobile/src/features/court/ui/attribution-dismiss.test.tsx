@@ -2,6 +2,11 @@ import type { ReactElement } from "react";
 import { describe, expect, test, vi } from "vitest";
 
 import { AttributionSheet, type AttributionSheetProps } from "./AttributionSheet";
+import { SheetFrame } from "./AttributionSheetFrame";
+import {
+  MandatoryAttributionSheet,
+  type MandatoryAttributionSheetProps,
+} from "./MandatoryAttributionSheet";
 import { SheetSurface } from "./SheetPanel";
 
 vi.mock("react-native", () => ({
@@ -49,7 +54,7 @@ describe("tap outside the point author sheet", () => {
     const onSkip = vi.fn();
     const props = { model: {}, onSkip } as unknown as AttributionSheetProps;
     const root = AttributionSheet(props) as ReactElement<Props>;
-    expect(root.type).toBe(SheetSurface);
+    expect(root.type).toBe(SheetFrame);
     expect(root.props.onDismiss).toBe(onSkip);
   });
 
@@ -60,6 +65,14 @@ describe("tap outside the point author sheet", () => {
     const root = AttributionSheet(props) as ReactElement<Props>;
     expect(root.props.onDismiss).toBe(onClose);
     expect(onSkip).not.toHaveBeenCalled();
+  });
+
+  test("the mandatory sheet sends the tap outside to the warning, never to a skip (R105)", () => {
+    const onCloseAttempt = vi.fn();
+    const props = { model: {}, onCloseAttempt } as unknown as MandatoryAttributionSheetProps;
+    const root = MandatoryAttributionSheet(props) as ReactElement<Props>;
+    expect(root.type).toBe(SheetFrame);
+    expect(root.props.onDismiss).toBe(onCloseAttempt);
   });
 
   test("the sheet is modal for the screen reader", () => {

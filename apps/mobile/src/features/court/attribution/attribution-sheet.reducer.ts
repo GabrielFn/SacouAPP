@@ -27,6 +27,8 @@ export interface AttributionSheetState {
 export type AttributionSheetAction =
   /** The sheet is in front for this point (a new one, or the same after a redraw). */
   | { readonly type: "point-shown"; readonly pointEventId: string; readonly at: number }
+  /** No point is asked about now: what was done on the last one is forgotten. */
+  | { readonly type: "point-cleared" }
   | { readonly type: "kind-chosen"; readonly kind: AuthoredPointKind }
   /** Toque fora, X, voltar do Android. */
   | { readonly type: "close-attempted" }
@@ -61,6 +63,8 @@ export function attributionSheetReducer(
       return state.pointEventId === action.pointEventId
         ? state
         : { ...INITIAL_ATTRIBUTION_SHEET, pointEventId: action.pointEventId, shownAt: action.at };
+    case "point-cleared":
+      return INITIAL_ATTRIBUTION_SHEET;
     case "kind-chosen":
       return { ...state, kind: action.kind, warning: null, refusal: null };
     case "close-attempted":

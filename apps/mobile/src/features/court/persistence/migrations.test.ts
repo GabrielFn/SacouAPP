@@ -43,6 +43,7 @@ describe("migrateDatabase", () => {
     expect(userVersion(sqlite)).toBe(MIGRATION_STEPS.length);
     expect(tableNames(sqlite)).toEqual([
       "court_events",
+      "court_match_rules",
       "court_refused_events",
       "court_sessions",
       "device",
