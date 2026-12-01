@@ -52,6 +52,22 @@ describe("readActiveCourt: the bar EM QUADRA of the home (R97, D1)", () => {
     expect(await readActiveCourt(court, ROUND_ONLY)).toBeNull();
   });
 
+  test("the court another account opened on this phone shows no bar (R103)", async () => {
+    const mine = testCourt();
+    await openWithMatch(mine, OLD_ROUND);
+    const other = { ...mine, sync: testCourt("key-of-another-account").sync };
+    expect(await readActiveCourt(other, ROUND_ONLY)).toBeNull();
+    const signedOut = { ...mine, sync: testCourt(null).sync };
+    expect(await readActiveCourt(signedOut, ROUND_ONLY)).toBeNull();
+    expect((await readActiveCourt(mine, ROUND_ONLY))?.courtSessionId).toBe(OLD_SESSION);
+  });
+
+  test("a round court opened without an account shows no bar", async () => {
+    const court = testCourt();
+    await openWithMatch(court, OLD_ROUND, undefined, null);
+    expect(await readActiveCourt(court, ROUND_ONLY)).toBeNull();
+  });
+
   test("a closed session hides the bar", async () => {
     const court = testCourt();
     await openWithMatch(court, OLD_ROUND);

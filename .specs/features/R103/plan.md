@@ -97,7 +97,7 @@ stateDiagram-v2
 
 | Front | What changes |
 | --- | --- |
-| domain | Nada no `CourtTakeover`. No app, o papel `scorekeeper` passa a abrir a quadra da rodada (Q2) - quem ramifica hoje: `managesRounds`, `RoundScreen`, `canDraw` |
+| domain | Nada no `CourtTakeover`. No app, o papel `scorekeeper` passa a abrir a quadra da rodada (Q2): `offersRoundCourt` e `writesCourt` decidem por papel e fase da rodada, nas telas 06 e 26 (AD-011). `CourtSync` ganha `checkWriter` (Q3) |
 | stored data | nada a migrar (SQLite e Postgres sem coluna nova) |
 | readers | tela 26 (entrada do Placar, se Q2), 06 depois do `endsAt` (Q4), quadra do celular A (descoberta, Q3), 09c (texto, H3) |
 
@@ -112,6 +112,7 @@ None - nenhuma rota nova nem assinatura mudada. Se Q3 escolher a descoberta pelo
 None - toda correção prevista é de app (entrada, leitura periódica, textos) ou teste; nenhum esquema, contrato ou dependência nova. Se a fase 1 achar defeito na API que pede mudança de contrato, ele volta a este plano como porta antes de construir.
 
 - Nothing else in this change is hard to reverse
+- Built (01/12): Parte 1 = F3 + F2 (PR #305); Parte 2 = S2, S4 (critérios 9 a 11), S3 (critérios 7 e 8) e a barra "EM QUADRA" só da conta logada. Critério 11 foi além do texto: vale também para a rodada encerrada antes da hora (o caso real do `findings.md`; o app não distingue as duas, e a API aceita). Detalhe na emenda R103 do ADR 0067. S1 (dois aparelhos) e S5 (só conferência, sem código novo) ficam com o roteiro do orquestrador
 
 ## Criteria
 
@@ -177,7 +178,8 @@ A lista do que falha, com captura, conferida com o Gabriel.
 
 | Source shows | Product shows | Confirmed |
 | --- | --- | --- |
-| `RodadaJogador.dc.html` (26) sem entrada para a quadra | "Abrir quadra" para o Placar (se Q2 = 1) | n - aguarda Q2 (vira AD-NNN) |
+| `RodadaJogador.dc.html` (26) sem entrada para a quadra | "Abrir quadra" para o Placar, acima do rodapé da tela | y - Q2 = 1 na aprovação de 01/12 (AD-011) |
+| `Rodada.dc.html` (06) encerrada só com "Ver resumo" | "Abrir quadra" acima de "Ver resumo" enquanto o servidor tem partida aberta | y - Q4 = 1 na aprovação de 01/12 |
 | `AssumirQuadra.dc.html` com "Só olhar" | Sem "Só olhar", "Voltar" fecha | y - respostas 75 e 82 (ADR 0067) |
 
 ## Sources
