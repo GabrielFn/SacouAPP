@@ -45,6 +45,28 @@ function inflate(rect: TargetRect, by: number): TargetRect {
   };
 }
 
+export interface TouchStripProps {
+  readonly rect: TargetRect;
+  readonly color?: string;
+}
+
+/** One strip around the lit button: it holds the touch, and paints `color` when it is part of the scrim. */
+function TouchStrip({ rect, color }: TouchStripProps) {
+  return (
+    <View
+      onStartShouldSetResponder={holdsTouch}
+      style={{
+        position: "absolute",
+        left: rect.x,
+        top: rect.y,
+        width: rect.width,
+        height: rect.height,
+        backgroundColor: color,
+      }}
+    />
+  );
+}
+
 export interface TourStepLayerProps {
   readonly current: CurrentStep;
 }
@@ -77,31 +99,14 @@ function TourStepLayer({ current }: TourStepLayerProps) {
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
       {stripsAround(lit, screen).map((strip) => (
-        <View
+        <TouchStrip
           key={`scrim-${String(strip.x)}-${String(strip.y)}`}
-          onStartShouldSetResponder={holdsTouch}
-          style={{
-            position: "absolute",
-            left: strip.x,
-            top: strip.y,
-            width: strip.width,
-            height: strip.height,
-            backgroundColor: colors.tourScrim,
-          }}
+          rect={strip}
+          color={colors.tourScrim}
         />
       ))}
       {stripsAround(current.rect, lit).map((strip) => (
-        <View
-          key={`ring-${String(strip.x)}-${String(strip.y)}`}
-          onStartShouldSetResponder={holdsTouch}
-          style={{
-            position: "absolute",
-            left: strip.x,
-            top: strip.y,
-            width: strip.width,
-            height: strip.height,
-          }}
-        />
+        <TouchStrip key={`ring-${String(strip.x)}-${String(strip.y)}`} rect={strip} />
       ))}
       <View
         pointerEvents="none"

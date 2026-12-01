@@ -4,14 +4,31 @@ import { createMemoryKeyValueStore } from "../../../adapters/memory-key-value-st
 import { createStoredTourMemory, TOUR_KEY } from "../../../adapters/stored-tour-memory";
 import type { KeyValueStore } from "../../../services/query/key-value-store";
 import type { TourMemory } from "../ports/tour-memory";
-import { applyTourAction } from "./apply-tour-action";
-import { initialTourState, type TourAction, type TourState } from "./tour.reducer";
+import {
+  initialTourState,
+  sameRecord,
+  toRecord,
+  tourReducer,
+  type TourAction,
+  type TourState,
+} from "./tour.reducer";
 import { currentStep } from "./tour.selectors";
 import type { TargetRect } from "./tour-steps";
 
 const VIEW = { window: { width: 390, height: 844 }, keyboardOpen: false };
 const RECT: TargetRect = { x: 16, y: 300, width: 358, height: 56 };
 const SETTLE = 0;
+
+/** One action the way the provider handles it: the pure reducer, then the write when the record changed. */
+function applyTourAction(memory: TourMemory, before: TourState, action: TourAction): TourState {
+  const after = tourReducer(before, action);
+  const previous = toRecord(before);
+  const record = toRecord(after);
+  if (previous !== null && record !== null && !sameRecord(previous, record)) {
+    memory.save(record).catch(() => undefined);
+  }
+  return after;
+}
 
 /** Runs the actions the way the provider does, then lets the write (a promise) finish. */
 async function play(

@@ -124,3 +124,7 @@ export function isTourClosed(state: TourState): boolean {
   if (progress.kind !== "ready") return false;
   return progress.skipped || progress.done.length >= TOUR_LENGTH;
 }
+
+export function sameRecord(a: TourRecord, b: TourRecord): boolean {
+  return a.skipped === b.skipped && a.done.length === b.done.length;
+}

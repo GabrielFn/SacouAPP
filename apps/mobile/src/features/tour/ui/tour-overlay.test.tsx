@@ -14,18 +14,26 @@ interface Harness {
   current: CurrentStep | null;
   focus: FakeScreenReaderFocus;
   effects: EffectCallback[];
+  refs: { current: unknown }[];
 }
+
+const COUNTER_NODE = { name: "counter node" };
 
 const harness = vi.hoisted<Harness>(() => ({
   current: null,
   focus: undefined as unknown as FakeScreenReaderFocus,
   effects: [],
+  refs: [],
 }));
 
 vi.mock("react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react")>()),
   useState: (initial: unknown) => [initial, vi.fn()],
-  useRef: (initial: unknown) => ({ current: initial }),
+  useRef: () => {
+    const ref = { current: { name: "counter node" } as unknown };
+    harness.refs.push(ref);
+    return ref;
+  },
   useEffect: (run: EffectCallback, _deps?: DependencyList) => {
     harness.effects.push(run);
   },
@@ -80,7 +88,12 @@ interface NodeProps {
 function holders(node: ReactNode): readonly NodeProps[] {
   if (Array.isArray(node)) return node.flatMap((child: ReactNode) => holders(child));
   if (!isValidElement(node)) return [];
-  const props = (node as ReactElement<NodeProps>).props;
+  const element = node as ReactElement<NodeProps>;
+  // A strip is a small pure component (no hooks): expand it to the View it draws.
+  if (typeof element.type === "function") {
+    return holders((element.type as (props: NodeProps) => ReactNode)(element.props));
+  }
+  const props = element.props;
   return [...(props.onStartShouldSetResponder ? [props] : []), ...holders(props.children)];
 }
 
@@ -89,6 +102,7 @@ function renderLayer(): ReactElement {
   const overlay = TourOverlay() as ReactElement<{ current: CurrentStep }>;
   const layer = overlay.type as (props: { current: CurrentStep }) => ReactElement;
   harness.effects = [];
+  harness.refs = [];
   const element = layer(overlay.props);
   for (const run of harness.effects) run();
   return element;
@@ -116,6 +130,8 @@ describe("TourOverlay", () => {
   test("each step brings the screen reader to the counter", () => {
     renderLayer();
     expect(harness.focus.moved).toHaveLength(1);
+    expect(harness.focus.moved[0]).toBe(harness.refs[0]?.current);
+    expect(harness.focus.moved[0]).toEqual(COUNTER_NODE);
   });
 
   test("stripsAround covers the bounds except the hole", () => {
