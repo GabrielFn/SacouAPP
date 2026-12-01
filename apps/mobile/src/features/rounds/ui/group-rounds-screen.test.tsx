@@ -272,7 +272,11 @@ describe("the states of the screen", () => {
     const headers = named(found, "Text").filter(
       (item) => item.props.accessibilityRole === "header",
     );
-    expect(headers.map((item) => item.props.children)).toEqual(["Próximas", "Recentes"]);
+    expect(headers.map((item) => item.props.children)).toEqual([
+      "Racha de terça",
+      "Próximas",
+      "Recentes",
+    ]);
   });
 
   test("the back button goes to the groups list", () => {
@@ -323,10 +327,21 @@ const pressLabelled = (found: readonly Found[], label: string) => {
 };
 
 describe("the shortcuts of the group screen (S1)", () => {
-  test("the title is the name of the group, with the role of who looks under it", () => {
+  test("the role goes beside Voltar and the name of the group has its own line under it", () => {
     const found = render(listOf([round("a", START + DAY_MS)], true));
-    expect(named(found, "BackBar")[0]?.props.title).toBe("Racha de terça");
-    expect(texts(found)).toContain("Você é admin");
+    expect(named(found, "BackBar")[0]?.props.title).toBe("Você é admin");
+    expect(named(found, "BackBar")[0]?.props.look).toBe("label");
+    expect(texts(found)).toContain("Racha de terça");
+    expect(texts(found).filter((text) => text === "Você é admin")).toHaveLength(0);
+  });
+
+  test("a long name fills a line of its own, with nothing beside it", () => {
+    screen.header = { ...screen.header, name: "Racha de vôlei da galera do prédio azul" };
+    const found = render(listOf([], true));
+    const title = named(found, "Text").find(
+      (item) => item.props.children === "Racha de vôlei da galera do prédio azul",
+    );
+    expect(title?.props.accessibilityRole).toBe("header");
   });
 
   test("Membros says the count and opens screen 19; Como jogamos opens screen 18", () => {
@@ -345,6 +360,7 @@ describe("the shortcuts of the group screen (S1)", () => {
     expect(labels).toContain("Como jogamos, regras, dia, horário e local");
     expect(texts(found).join(" ")).not.toContain("0 no grupo");
     expect(named(found, "BackBar")[0]?.props.title).toBe("Rodadas");
+    expect(texts(found)).toContain("Rodadas");
   });
 
   test("the shortcuts are for every role; Convidar para o grupo only for Admin and Co-admin", () => {

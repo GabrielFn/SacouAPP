@@ -84,7 +84,7 @@ describe("writes of members", () => {
       },
     });
     const unsubscribe = queryObserver.subscribe(() => undefined);
-    await client.fetchQuery({ queryKey: queryKeys.members(GROUP), queryFn: () => [me, other] });
+    await client.query({ queryKey: queryKeys.members(GROUP), queryFn: () => [me, other] });
     const mutation = new MutationObserver(client, changeRoleMutation(deps, GROUP));
     let done = false;
     const running = mutation.mutate({ target: other, role: "coAdmin" }).then(() => {
