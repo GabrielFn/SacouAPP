@@ -20,6 +20,7 @@
 38. "Vencedor também sai" em grupo novo (E2.12): (1) desligado, com X = 3 pronto para ligar; (2) ligado, como no exemplo da tela 18. **Recomendação e padrão adotado: 1.**
 39. "Não sei" na nota do membro (E3.17): **recomendação e padrão adotado: marca como revisado, sem nota.**
 40. Apelido obrigatório? A tela 27 tem "Pular" (E3.17): (1) o app grava o primeiro nome do login, editável, e pede o apelido a quem entrou por e-mail antes de entrar num grupo; (2) "Sem apelido"; (3) obrigatório. **Recomendação e padrão adotado: 1** (a API serve às três; muda só a E4.3).
+   **Mudado pelo Gabriel em 01/12/2026 (R106): apelido obrigatório no primeiro acesso, sem Pular.**
 41. Posições no feminino nas telas 19 e 19b, sem gênero na API (E3.17): **recomendação e padrão adotado: masculino no piloto, ajustar as telas.**
 42. A exportação da E3.16 inclui a nota dada pelo admin? (E3.17): **recomendação e padrão adotado: não; a dúvida de LGPD vai para a E6.2.**
 43. Texto da tela 21a ("pode criar a conta depois") promete a reivindicação, que ficou para depois do piloto (E3.5): (1) trocar por "Ele entra como avulso nesta rodada"; quem criar a conta começa um histórico novo; (2) manter o texto e juntar à mão; (3) antecipar a reivindicação. **Recomendação e padrão adotado: 1** (muda só o texto na E4.6).

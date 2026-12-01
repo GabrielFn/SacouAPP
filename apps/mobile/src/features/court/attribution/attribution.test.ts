@@ -248,7 +248,6 @@ describe("screen 31 after the sign-out (retention of the author, ADR 0057)", () 
     await clearSession({
       cacheSession: createFakeCacheSession(),
       inviteLinkStore: createMemoryInviteLinkStore(),
-      onboardingSkip: { clear: () => Promise.resolve() },
     });
     expect(eventsOf(scenario).map(({ type }) => type)).toContain("PointAttributed");
     expect(sheetOf(scenario, asking(pointId))).not.toBeNull();

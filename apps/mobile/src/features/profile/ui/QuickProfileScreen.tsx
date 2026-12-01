@@ -27,34 +27,18 @@ export interface QuickProfileScreenProps {
 export interface QuickProfileFooterProps {
   readonly mode: QuickProfileMode;
   readonly disabled: boolean;
-  /** A save in flight: "Pular" would queue a PUT that overwrites it with empty positions and level. */
-  readonly saving: boolean;
   readonly onSubmit: () => void;
-  readonly onSkip: () => void;
 }
 
-/** "Pular" (flex 1) and "Pronto" (flex 2) on the first access; only "Salvar" in edit mode. */
+/** "Pronto" on the first access (no way to skip, R106); "Salvar" in edit mode. */
 export function QuickProfileFooter({
   mode,
   disabled,
-  saving,
   onSubmit,
-  onSkip,
 }: QuickProfileFooterProps) {
-  const { tokens } = useTheme();
   const { profile } = strings;
-  if (mode === "edit")
-    return <Button label={profile.save} onPress={onSubmit} disabled={disabled} />;
-  return (
-    <View style={{ flexDirection: "row", gap: tokens.spacing.s }}>
-      <View style={{ flex: 1 }}>
-        <Button variant="link" label={profile.skip} onPress={onSkip} disabled={saving} />
-      </View>
-      <View style={{ flex: 2 }}>
-        <Button label={profile.done} onPress={onSubmit} disabled={disabled} />
-      </View>
-    </View>
-  );
+  const label = mode === "edit" ? profile.save : profile.done;
+  return <Button label={label} onPress={onSubmit} disabled={disabled} />;
 }
 
 export interface QuickProfileHeaderProps {
@@ -81,9 +65,7 @@ export function QuickProfileScreen({ mode, initial, onSaved }: QuickProfileScree
           <QuickProfileFooter
             mode={mode}
             disabled={!canSubmit(state) || model.saving}
-            saving={model.saving}
             onSubmit={model.submit}
-            onSkip={model.skip}
           />
         </>
       }

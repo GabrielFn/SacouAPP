@@ -32,23 +32,18 @@ function buttonsOf(node: ReactNode): readonly ButtonProps[] {
   return buttonsOf(element.props.children);
 }
 
-function skipButton(saving: boolean): ButtonProps | undefined {
-  const footer = QuickProfileFooter({
-    mode: "onboarding",
-    disabled: saving,
-    saving,
-    onSubmit: () => undefined,
-    onSkip: () => undefined,
-  });
-  return buttonsOf(footer).find((button) => button.label === strings.profile.skip);
+function labelsOf(mode: "onboarding" | "edit"): readonly string[] {
+  const footer = QuickProfileFooter({ mode, disabled: false, onSubmit: () => undefined });
+  return buttonsOf(footer).map((button) => button.label);
 }
 
 describe("the footer of the quick profile (screen 27)", () => {
-  test("Pular is off while Pronto is saving, so it never overwrites the saved profile", () => {
-    expect(skipButton(true)?.disabled).toBe(true);
+  test("the first access has only Pronto: there is no way to skip (R106)", () => {
+    expect(labelsOf("onboarding")).toEqual([strings.profile.done]);
+    expect(Object.keys(strings.profile)).not.toContain("skip");
   });
 
-  test("Pular is on when nothing is being saved", () => {
-    expect(skipButton(false)?.disabled).toBe(false);
+  test("the edit from the account has only Salvar", () => {
+    expect(labelsOf("edit")).toEqual([strings.profile.save]);
   });
 });

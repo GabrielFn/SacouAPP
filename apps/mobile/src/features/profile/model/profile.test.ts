@@ -2,9 +2,9 @@ import { describe, expect, test } from "vitest";
 
 import { createMemoryKeyValueStore } from "../../../adapters/memory-key-value-store";
 import {
-  createStoredOnboardingSkip,
-  ONBOARDING_SKIP_KEY,
-} from "../../../adapters/stored-onboarding-skip";
+  LEGACY_ONBOARDING_SKIP_KEY,
+  removeLegacyOnboardingSkip,
+} from "../../../adapters/legacy-onboarding-skip";
 import type { MyProfile, SaveMyProfileBody } from "../../../services/api/sacou-api";
 import { strings } from "../../../strings/pt-BR";
 import { firstName } from "./first-name";
@@ -21,11 +21,9 @@ import {
   canSubmit,
   nicknameError,
   profileRequest,
-  skipRequest,
   visibleOthers,
 } from "./profile-form.selectors";
 import { SELF_LEVEL_OPTIONS } from "./self-levels";
-import { skipQuickProfile } from "./skip-quick-profile";
 
 const FAMILY = "👨‍👩‍👧‍👦";
 const RIGHT_TO_LEFT_OVERRIDE = "‮";
@@ -195,87 +193,33 @@ describe("the request of 'Pronto'", () => {
   });
 });
 
-describe("'Pular' (question 40)", () => {
-  function skipWith(state: ProfileFormState) {
-    const store = createMemoryKeyValueStore();
-    const onboardingSkip = createStoredOnboardingSkip(store);
-    const saved: SaveMyProfileBody[] = [];
-    skipQuickProfile(state, {
-      onboardingSkip,
-      save: (body) => {
-        saved.push(body);
-      },
-    });
-    return { saved, store, onboardingSkip };
-  }
-
-  test("with 'João' saves only the nickname, once", () => {
-    const state = form(
-      { type: "primary-picked", position: "setter" },
-      { type: "level-picked", level: 5 },
-    );
-    const { saved, onboardingSkip } = skipWith(state);
-    expect(saved).toEqual([
-      { nickname: "João", primaryPosition: null, otherPositions: null, suggestedLevel: null },
-    ]);
-    expect(onboardingSkip.snapshot()).toBe("skipped");
-  });
-
-  test("with an empty field saves nothing and keeps the flag", async () => {
-    const state = initFromAccount(null);
-    expect(skipRequest(state)).toBeNull();
-    const { saved, store } = skipWith(state);
-    expect(saved).toEqual([]);
-    await Promise.resolve();
-    expect(store.entries().get(ONBOARDING_SKIP_KEY)).toBe("1");
-  });
-});
-
-describe("the gate of screen 27 (nobody is held there)", () => {
+describe("the gate of screen 27 (mandatory, but nobody is held without an answer)", () => {
   const missing: ProfileQueryView = { status: "success", data: null };
   test.each([
-    ["404 without the flag", missing, "notSkipped", "show"],
-    ["404 with the flag", missing, "skipped", "skip"],
-    ["404 before the flag is read", missing, "unknown", "skip"],
-    ["a saved profile", { status: "success", data: SAVED }, "notSkipped", "skip"],
-    ["loading or offline", { status: "pending", data: undefined }, "notSkipped", "skip"],
-    [
-      "pending even if a stale null is there",
-      { status: "pending", data: null },
-      "notSkipped",
-      "skip",
-    ],
-    ["error even if a stale null is there", { status: "error", data: null }, "notSkipped", "skip"],
-    ["an error (500, unavailable)", { status: "error", data: undefined }, "notSkipped", "skip"],
-  ] as const)("%s: %s", (_name, profile, skip, expected) => {
-    expect(onboardingGate(profile, skip)).toBe(expected);
+    ["404 opens screen 27", missing, "show"],
+    ["a saved profile", { status: "success", data: SAVED }, "skip"],
+    ["loading or offline", { status: "pending", data: undefined }, "skip"],
+    ["pending even if a stale null is there", { status: "pending", data: null }, "skip"],
+    ["error even if a stale null is there", { status: "error", data: null }, "skip"],
+    ["an error (500, unavailable)", { status: "error", data: undefined }, "skip"],
+  ] as const)("%s: %s", (_name, profile, expected) => {
+    expect(onboardingGate(profile)).toBe(expected);
   });
 });
 
-describe("the stored flag of 'Pular'", () => {
-  test("is read once, then follows the writes and tells its listeners", async () => {
+describe("the old flag of 'Pular' (removed in R106)", () => {
+  test("is deleted from the phone, so no leftover stays", async () => {
     const store = createMemoryKeyValueStore();
-    await store.setItem(ONBOARDING_SKIP_KEY, "1");
-    const flag = createStoredOnboardingSkip(store);
-    expect(flag.snapshot()).toBe("unknown");
-    const heard: string[] = [];
-    flag.subscribe(() => heard.push(flag.snapshot()));
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(flag.snapshot()).toBe("skipped");
-    await flag.clear();
-    expect(store.entries().has(ONBOARDING_SKIP_KEY)).toBe(false);
-    expect(heard).toEqual(["skipped", "notSkipped"]);
+    await store.setItem(LEGACY_ONBOARDING_SKIP_KEY, "1");
+    await removeLegacyOnboardingSkip(store);
+    expect(store.entries().has(LEGACY_ONBOARDING_SKIP_KEY)).toBe(false);
   });
 
-  test("a store that fails reads as not skipped", async () => {
+  test("a store that fails does not break the start", async () => {
     const broken = {
       ...createMemoryKeyValueStore(),
-      getItem: () => Promise.reject(new Error("closed")),
+      removeItem: () => Promise.reject(new Error("closed")),
     };
-    const flag = createStoredOnboardingSkip(broken);
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(flag.snapshot()).toBe("notSkipped");
+    await expect(removeLegacyOnboardingSkip(broken)).resolves.toBeUndefined();
   });
 });

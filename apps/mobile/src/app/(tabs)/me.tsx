@@ -21,6 +21,9 @@ export default function MeScreen() {
       onEditProfile={() => {
         router.push(accountRoutes.editProfile);
       }}
+      onCompleteProfile={() => {
+        router.push(accountRoutes.editProfile);
+      }}
     />
   );
 }
