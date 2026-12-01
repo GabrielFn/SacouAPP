@@ -123,7 +123,10 @@ function EditBlock({ team, handlers }: TeamPartProps) {
       </View>
       {team.stale ? <RoleWarningBanner text={texts.stale} onFix={null} /> : null}
       {team.warning === null ? null : (
-        <RoleWarningBanner text={team.warning} onFix={handlers.onFixRoles} />
+        <RoleWarningBanner
+          text={team.warning.title}
+          reasons={team.warning.reasons}
+          onFix={handlers.onFixRoles} />
       )}
     </View>
   );

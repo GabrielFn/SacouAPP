@@ -8,7 +8,7 @@ import {
 
 import { lineupStrings as texts } from "../../../strings/lineup.pt-BR";
 import type { TeamColorName } from "../../../theme/team-colors";
-import { misplacedMembers } from "./fix-roles";
+import { misplacedMembers, misplacedReasons } from "./fix-roles";
 import { DIAGRAM_ORDER } from "./lineup.data";
 import { benchPoolOf, benchRow, liberoTaken, type BenchRow } from "./lineup-bench";
 import { courtChips, serverOf, type LineupChip } from "./lineup-court";
@@ -66,7 +66,7 @@ export interface LineupTeamView {
   readonly chips: readonly LineupChip[];
   /** "Tornar levantador": a member is selected who is not the setter yet, out of the free system. */
   readonly canMakeSetter: boolean;
-  readonly warning: string | null;
+  readonly warning: LineupWarning | null;
   readonly stale: boolean;
   readonly order: readonly OrderCell[];
   readonly benchLine: string;
@@ -74,6 +74,12 @@ export interface LineupTeamView {
   /** `null` in a match: the bench of a match takes nobody from the queue (R96). */
   readonly benchRow: BenchRow | null;
   readonly serverChange: string | null;
+}
+
+/** The strip of screen 22: "Lia e Ana estão fora de ordem" and one reason line per member. */
+export interface LineupWarning {
+  readonly title: string;
+  readonly reasons: readonly string[];
 }
 
 export interface LineupView {
@@ -94,6 +100,23 @@ export function warningText(names: readonly string[]): string | null {
   return names.length === TWO
     ? texts.misplacedTwo(first, second)
     : texts.misplacedMany(names.length);
+}
+
+function warningOf(
+  draft: LineupDraft,
+  members: readonly MemberId[],
+  source: LineupSource,
+): LineupWarning | null {
+  const title = warningText(members.map(source.nameOf));
+  if (title === null) return null;
+  const reasons = misplacedReasons(draft, members, source.positionOf).map((reason) =>
+    texts.misplacedReason(
+      source.nameOf(reason.memberId),
+      texts.positionNames[reason.plays],
+      texts.positionNames[reason.slot],
+    ),
+  );
+  return { title, reasons };
 }
 
 function inDiagramOrder(draft: LineupDraft, members: readonly MemberId[]): readonly MemberId[] {
@@ -209,7 +232,7 @@ function teamView(
     }),
     canMakeSetter:
       draft.system !== "livre" && state.selection !== null && state.selection !== draft.lineup[0],
-    warning: warningText(inDiagramOrder(draft, misplaced).map(nameOf)),
+    warning: warningOf(draft, inDiagramOrder(draft, misplaced), source),
     stale: isDraftStale(state, base),
     order: officialOrder(draft, team, nameOf),
     benchLine: benchLine(draft, nameOf),

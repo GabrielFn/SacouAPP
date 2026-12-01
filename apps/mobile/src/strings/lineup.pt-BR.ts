@@ -22,6 +22,17 @@ export const lineupStrings = {
   misplacedOne: (name: string) => `${name} está fora de ordem`,
   misplacedTwo: (first: string, second: string) => `${first} e ${second} estão fora de ordem`,
   misplacedMany: (count: number) => `${String(count)} jogadores fora de ordem`,
+  /** Lowercase, inside a sentence: "joga de" keeps the gender of the person out of it. */
+  positionNames: {
+    setter: "levantador",
+    outsideHitter: "ponteiro",
+    middleBlocker: "central",
+    opposite: "oposto",
+    libero: "líbero",
+  },
+  misplacedReason: (name: string, plays: string, slot: string) =>
+    `${name} joga de ${plays}, mas está no lugar de ${slot}.`,
+  reasonSeparator: " ",
   fixRoles: "Corrigir",
   stale: "A partida mudou enquanto você editava. Confira a escalação.",
   officialOrder: "Ordem oficial",

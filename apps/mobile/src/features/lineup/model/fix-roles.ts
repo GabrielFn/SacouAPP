@@ -71,3 +71,25 @@ export function fixRoles(draft: LineupDraft, positionOf: PositionOf): LineupDraf
   );
   return seated === null ? draft : { ...draft, lineup: [setter, ...seated] };
 }
+
+/** One member out of order: what they play and the role of the index they stand in. */
+export interface MisplacedReason {
+  readonly memberId: MemberId;
+  readonly plays: SlotPosition;
+  readonly slot: SlotPosition;
+}
+
+/** Why each of `members` is out of order, in the order given; who is not misplaced is left out. */
+export function misplacedReasons(
+  draft: TeamState,
+  members: readonly MemberId[],
+  positionOf: PositionOf,
+): readonly MisplacedReason[] {
+  const slots = slotPositions(draft.system);
+  if (slots === null) return [];
+  return members.flatMap((memberId) => {
+    const plays = positionOf(memberId);
+    const slot = slots[draft.lineup.indexOf(memberId)];
+    return slot === undefined || !isRolePosition(plays) ? [] : [{ memberId, plays, slot }];
+  });
+}
