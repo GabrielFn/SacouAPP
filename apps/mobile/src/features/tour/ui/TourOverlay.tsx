@@ -45,6 +45,14 @@ function inflate(rect: TargetRect, by: number): TargetRect {
   };
 }
 
+/** The words of the step; the draw has two, by the name its button has (E6.13, criterion 23). */
+function balloonText(current: CurrentStep) {
+  const { steps } = strings.tour;
+  return current.step === "draw" && current.wording === "manual"
+    ? steps.drawManual
+    : steps[current.step];
+}
+
 export interface TouchStripProps {
   readonly rect: TargetRect;
   readonly color?: string;
@@ -79,7 +87,7 @@ function TourStepLayer({ current }: TourStepLayerProps) {
   const { screenReaderFocus } = useServices();
   const counter = useRef<ComponentRef<typeof View>>(null);
   const [balloonHeight, setBalloonHeight] = useState(NOT_MEASURED);
-  const text = strings.tour.steps[current.step];
+  const text = balloonText(current);
   const lit = inflate(current.rect, tokens.spacing.xs);
   const balloonWidth = window.width * tourBalloonWidthRatio;
   const placement = balloonPlacement(lit, window, balloonHeight, {

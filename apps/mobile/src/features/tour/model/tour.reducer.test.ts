@@ -103,10 +103,10 @@ describe("tourReducer", () => {
 
   test("targets are kept by step and a same rect changes nothing", () => {
     const shown = run([{ type: "targetShown", step: "invite", rect: RECT }]);
-    expect(shown.targets.invite).toEqual(RECT);
+    expect(shown.targets.invite).toEqual({ rect: RECT });
     expect(run([{ type: "targetShown", step: "invite", rect: { ...RECT } }], shown)).toBe(shown);
     const moved = run([{ type: "targetShown", step: "invite", rect: { ...RECT, y: 30 } }], shown);
-    expect(moved.targets.invite?.y).toBe(30);
+    expect(moved.targets.invite?.rect.y).toBe(30);
   });
 
   test("targetHidden removes only that step and tolerates a step without target", () => {

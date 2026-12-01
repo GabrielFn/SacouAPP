@@ -8,10 +8,17 @@ import { strings } from "../../../strings/pt-BR";
 import { useTheme } from "../../../theme/theme-context";
 import { BackBar } from "../../../ui/BackBar";
 import { ConfirmSheet } from "../../../ui/ConfirmSheet";
-import { DocumentIcon, DownloadIcon, ShieldIcon, SignOutIcon } from "../../../ui/MenuIcons";
+import {
+  DocumentIcon,
+  DownloadIcon,
+  ReplayIcon,
+  ShieldIcon,
+  SignOutIcon,
+} from "../../../ui/MenuIcons";
 import { Screen } from "../../../ui/Screen";
 import { Text } from "../../../ui/Text";
-import { meHref } from "../../groups/navigation";
+import { homeHref, meHref } from "../../groups/navigation";
+import { useTour } from "../../tour/ui/tour-context";
 import { useMyProfile } from "../../profile/hooks/use-profile";
 import { useSignOut } from "../hooks/use-sign-out";
 import { accountScreenView } from "../model/account-view";
@@ -81,6 +88,11 @@ export function AccountScreen({ account }: AccountScreenProps) {
   const profile = useMyProfile();
   const view = accountScreenView({ account, profile: profile.data, legalLinks });
   const texts = strings.account;
+  const { restart } = useTour().actions;
+  const restartTour = () => {
+    restart();
+    router.replace(homeHref);
+  };
   return (
     <Screen scroll>
       <BackBar title={texts.title} fallbackHref={meHref} look="heading" />
@@ -121,6 +133,12 @@ export function AccountScreen({ account }: AccountScreenProps) {
             }}
           />
         ) : null}
+        <AccountRow
+          icon={<ReplayIcon />}
+          label={strings.tour.restart}
+          description={strings.tour.restartHelp}
+          onPress={restartTour}
+        />
         <LegalRow url={view.termsUrl} label={texts.terms} icon={<DocumentIcon />} />
         <LegalRow url={view.privacyUrl} label={texts.privacy} icon={<ShieldIcon />} />
         <AccountRow

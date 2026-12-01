@@ -2,6 +2,8 @@ import {
   TOUR_LENGTH,
   TOUR_RECORD_VERSION,
   type TargetRect,
+  type TourTargetInfo,
+  type TourWording,
   type TourRecord,
   type TourStepId,
 } from "./tour-steps";
@@ -19,14 +21,19 @@ export type TourProgress =
 export interface TourState {
   readonly progress: TourProgress;
   /** Where each step's button is now; only what is on a focused screen. */
-  readonly targets: Readonly<Partial<Record<TourStepId, TargetRect>>>;
+  readonly targets: Readonly<Partial<Record<TourStepId, TourTargetInfo>>>;
 }
 
 export type TourAction =
   | { readonly type: "loaded"; readonly record: TourRecord | null }
   | { readonly type: "loadFailed" }
   | { readonly type: "firstHome"; readonly groupCount: number }
-  | { readonly type: "targetShown"; readonly step: TourStepId; readonly rect: TargetRect }
+  | {
+      readonly type: "targetShown";
+      readonly step: TourStepId;
+      readonly rect: TargetRect;
+      readonly wording?: TourWording;
+    }
   | { readonly type: "targetHidden"; readonly step: TourStepId }
   | { readonly type: "stepDone"; readonly step: TourStepId }
   | { readonly type: "skipped" }
@@ -36,6 +43,10 @@ export const initialTourState: TourState = { progress: { kind: "loading" }, targ
 
 function sameRect(a: TargetRect, b: TargetRect): boolean {
   return a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
+}
+
+function sameTarget(a: TourTargetInfo, b: TourTargetInfo): boolean {
+  return a.wording === b.wording && sameRect(a.rect, b.rect);
 }
 
 function withProgress(state: TourState, progress: TourProgress): TourState {
@@ -61,10 +72,10 @@ function reduceFirstHome(state: TourState, groupCount: number): TourState {
   return withProgress(state, { ...progress, known: true, skipped: groupCount > 0 });
 }
 
-function reduceTargetShown(state: TourState, step: TourStepId, rect: TargetRect): TourState {
+function reduceTargetShown(state: TourState, step: TourStepId, target: TourTargetInfo): TourState {
   const current = state.targets[step];
-  if (current !== undefined && sameRect(current, rect)) return state;
-  return { ...state, targets: { ...state.targets, [step]: rect } };
+  if (current !== undefined && sameTarget(current, target)) return state;
+  return { ...state, targets: { ...state.targets, [step]: target } };
 }
 
 function reduceTargetHidden(state: TourState, step: TourStepId): TourState {
@@ -99,7 +110,7 @@ export function tourReducer(state: TourState, action: TourAction): TourState {
     case "firstHome":
       return reduceFirstHome(state, action.groupCount);
     case "targetShown":
-      return reduceTargetShown(state, action.step, action.rect);
+      return reduceTargetShown(state, action.step, { rect: action.rect, wording: action.wording });
     case "targetHidden":
       return reduceTargetHidden(state, action.step);
     case "stepDone":

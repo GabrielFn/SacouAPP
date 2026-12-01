@@ -9,23 +9,29 @@ interface Harness {
   focused: boolean;
   tour: TourContextValue;
   effects: EffectCallback[];
+  deps: (DependencyList | undefined)[];
 }
 
 const harness = vi.hoisted<Harness>(() => ({
   focused: true,
   tour: undefined as unknown as TourContextValue,
   effects: [],
+  deps: [],
 }));
 
 vi.mock("react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react")>()),
   useRef: (initial: unknown) => ({ current: initial }),
   useCallback: (callback: unknown, _deps: DependencyList) => callback,
-  useEffect: (run: EffectCallback, _deps?: DependencyList) => {
+  useEffect: (run: EffectCallback, deps?: DependencyList) => {
+    harness.deps.push(deps);
     harness.effects.push(run);
   },
 }));
-vi.mock("react-native", () => ({ View: "View" }));
+vi.mock("react-native", () => ({
+  View: "View",
+  useWindowDimensions: () => ({ width: 360, height: 640 }),
+}));
 vi.mock("expo-router", () => ({ useIsFocused: () => harness.focused }));
 vi.mock("./tour-context", () => ({ useTour: () => harness.tour }));
 
@@ -44,6 +50,7 @@ interface FrameProps {
 
 function render(eligible = true): { frame: FrameProps; cleanups: (() => void)[] } {
   harness.effects = [];
+  harness.deps = [];
   const element = TourTarget({
     step: "createGroup",
     eligible,
@@ -60,7 +67,7 @@ describe("TourTarget", () => {
   beforeEach(() => {
     harness.focused = true;
     harness.tour = {
-      state: { current: STEP, awaitingHome: false },
+      state: { current: STEP, awaitingHome: false, scrollSettled: 0 },
       actions: {
         register: vi.fn(),
         unregister: vi.fn(),
@@ -90,7 +97,7 @@ describe("TourTarget", () => {
   test("a tap while another step is on show does not count", () => {
     harness.tour = {
       ...harness.tour,
-      state: { current: { ...STEP, step: "invite" }, awaitingHome: false },
+      state: { current: { ...STEP, step: "invite" }, awaitingHome: false, scrollSettled: 0 },
     };
     const { frame } = render();
     frame.onTouchStart(touch(50, 50));
@@ -110,6 +117,26 @@ describe("TourTarget", () => {
     expect(render().cleanups).toHaveLength(0);
     harness.focused = true;
     expect(render(false).cleanups).toHaveLength(0);
+  });
+
+  test("the measure effect restarts when a scroll comes to rest, and measures the button", () => {
+    const measureInWindow = vi.fn();
+    harness.tour = {
+      ...harness.tour,
+      state: { ...harness.tour.state, scrollSettled: 7 },
+    };
+    harness.effects = [];
+    harness.deps = [];
+    const element = TourTarget({
+      step: "createGroup",
+      eligible: true,
+      children: null,
+    }) as ReactElement<{ ref: { current: unknown } }>;
+    element.props.ref.current = { measureInWindow };
+    harness.effects.forEach((run) => run());
+    const measuring = harness.deps.filter((deps) => deps?.includes(7));
+    expect(measuring).toHaveLength(1);
+    expect(measureInWindow).toHaveBeenCalledTimes(1);
   });
 
   test("isTap tells a tap from a drag", () => {

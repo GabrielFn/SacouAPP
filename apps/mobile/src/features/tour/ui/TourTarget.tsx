@@ -1,8 +1,8 @@
 import { useIsFocused } from "expo-router";
 import { useCallback, useEffect, useRef, type ComponentRef, type ReactNode } from "react";
-import { View, type GestureResponderEvent } from "react-native";
+import { useWindowDimensions, View, type GestureResponderEvent } from "react-native";
 
-import type { TourStepId } from "../model/tour-steps";
+import type { TourStepId, TourWording } from "../model/tour-steps";
 import { useTour } from "./tour-context";
 
 /** How far a finger may drift between touching and lifting and still count as a tap, in points. */
@@ -22,6 +22,8 @@ export interface TourTargetProps {
   readonly step: TourStepId;
   /** Whether the button counts for the tour now, as the screen calculates it (role, build, what loaded). */
   readonly eligible: boolean;
+  /** The other wording of the balloon, when the button has another name (the draw off). */
+  readonly wording?: TourWording;
   /** The button itself, untouched: the tour only measures it and listens to the touch on it. */
   readonly children: ReactNode;
 }
@@ -31,9 +33,11 @@ export interface TourTargetProps {
  * tour where the button is; when the layout changes it measures again. A touch on the button counts as
  * "Próximo" for the step on show, and the button's own `onPress` runs as always.
  */
-export function TourTarget({ step, eligible, children }: TourTargetProps) {
+export function TourTarget({ step, eligible, wording, children }: TourTargetProps) {
   const { state, actions } = useTour();
+  const { scrollSettled } = state;
   const focused = useIsFocused();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const frame = useRef<ComponentRef<typeof View>>(null);
   const touchStart = useRef<TouchPoint | null>(null);
   const active = eligible && focused;
@@ -41,9 +45,9 @@ export function TourTarget({ step, eligible, children }: TourTargetProps) {
 
   const measure = useCallback(() => {
     frame.current?.measureInWindow((x, y, width, height) => {
-      if (width > 0 && height > 0) register(step, { x, y, width, height });
+      if (width > 0 && height > 0) register(step, { x, y, width, height }, wording);
     });
-  }, [register, step]);
+  }, [register, step, wording]);
 
   useEffect(() => {
     if (!active) return undefined;
@@ -52,10 +56,11 @@ export function TourTarget({ step, eligible, children }: TourTargetProps) {
     };
   }, [active, unregister, step]);
 
-  // The screen may move the button without resizing it (a card arrives above it): measure after each render.
+  // Measure again when the button turns eligible, its wording changes, a scroll comes to rest or the window
+  // changes size (split screen, rotation); a button that only moves is caught by `onLayout`.
   useEffect(() => {
     if (active) measure();
-  });
+  }, [active, measure, scrollSettled, windowWidth, windowHeight]);
 
   return (
     <View

@@ -81,4 +81,14 @@ describe("texts of the tour", () => {
     expect(strings.tour.steps.invite.title).toBe("Convidar para o grupo");
     expect(strings.tour.steps.newRound.title).toBe("Nova rodada");
   });
+
+  test("steps 4 and 5, the manual wording and the replay line say what the plan says", () => {
+    expect(strings.tour.steps.draw.title).toBe("Sortear times");
+    expect(strings.tour.steps.drawManual.title).toBe("Montar times");
+    expect(strings.tour.steps.drawManual.body).toBe(
+      "Com a lista fechada, você monta os times aqui, do seu jeito.",
+    );
+    expect(strings.tour.steps.court.title).toBe("Confirmar e compartilhar");
+    expect(strings.tour.restart).toBe("Ver o tutorial de novo");
+  });
 });

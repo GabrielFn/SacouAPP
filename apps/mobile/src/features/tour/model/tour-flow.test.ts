@@ -172,6 +172,145 @@ describe("S2: Convidar para o grupo, then Nova rodada, on the group screen", () 
   });
 });
 
+describe("S3: Sortear times and Confirmar e compartilhar", () => {
+  const before: readonly TourAction[] = [
+    {
+      type: "loaded",
+      record: { v: 1, done: ["createGroup", "invite", "newRound"], skipped: false },
+    },
+  ];
+
+  test("step 4 shows on the round with its wording, and step 5 on the draw after it", async () => {
+    const memory = createStoredTourMemory(createMemoryKeyValueStore());
+    const state = await play(memory, [
+      ...before,
+      { type: "targetShown", step: "draw", rect: RECT },
+      { type: "targetShown", step: "court", rect: RECT },
+    ]);
+    expect(currentStep(state, VIEW)).toMatchObject({ step: "draw", number: 4 });
+    const second = await play(memory, [{ type: "stepDone", step: "draw" }], state);
+    expect(currentStep(second, VIEW)).toMatchObject({ step: "court", number: 5, total: 5 });
+  });
+
+  test("with the draw off the step carries the manual wording", async () => {
+    const memory = createStoredTourMemory(createMemoryKeyValueStore());
+    const state = await play(memory, [
+      ...before,
+      { type: "targetShown", step: "draw", rect: RECT, wording: "manual" },
+    ]);
+    expect(currentStep(state, VIEW)?.wording).toBe("manual");
+  });
+
+  test("no button, no step: a closed round marks nothing", async () => {
+    const memory = createStoredTourMemory(createMemoryKeyValueStore());
+    const state = await play(memory, before);
+    expect(currentStep(state, VIEW)).toBeNull();
+    expect(state.progress).toMatchObject({ done: ["createGroup", "invite", "newRound"] });
+  });
+
+  test("Concluir on the fifth step closes the tour for good", async () => {
+    const store = createMemoryKeyValueStore();
+    const memory = createStoredTourMemory(store);
+    const state = await play(memory, [
+      ...before,
+      { type: "stepDone", step: "draw" },
+      { type: "targetShown", step: "court", rect: RECT },
+      { type: "stepDone", step: "court" },
+    ]);
+    expect(currentStep(state, VIEW)).toBeNull();
+    const reopened = await open(createStoredTourMemory(store));
+    expect(currentStep({ ...reopened, targets: state.targets }, VIEW)).toBeNull();
+  });
+
+  test("a button gone (unregistered) hides the step and does not mark it", async () => {
+    const memory = createStoredTourMemory(createMemoryKeyValueStore());
+    const state = await play(memory, [
+      ...before,
+      { type: "targetShown", step: "court", rect: RECT },
+      { type: "targetHidden", step: "court" },
+    ]);
+    expect(currentStep(state, VIEW)).toBeNull();
+    expect(state.progress).toMatchObject({ done: ["createGroup", "invite", "newRound"] });
+  });
+});
+
+describe("S4: Ver o tutorial de novo", () => {
+  test("zeroes what the phone remembers and shows step 1 again", async () => {
+    const store = createMemoryKeyValueStore();
+    const memory = createStoredTourMemory(store);
+    const state = await play(memory, [
+      { type: "loaded", record: { v: 1, done: ["createGroup", "invite"], skipped: true } },
+      { type: "restarted" },
+      { type: "targetShown", step: "createGroup", rect: RECT },
+    ]);
+    expect(currentStep(state, VIEW)).toMatchObject({ step: "createGroup", number: 1 });
+    expect(await memory.load()).toEqual({ v: 1, done: [], skipped: false });
+  });
+
+  test("with groups but none organized, step 1 has no target and the others follow their screens", async () => {
+    const memory = createStoredTourMemory(createMemoryKeyValueStore());
+    const state = await play(memory, [
+      { type: "loaded", record: { v: 1, done: [], skipped: false } },
+      { type: "targetShown", step: "invite", rect: RECT },
+    ]);
+    expect(currentStep(state, VIEW)?.step).toBe("invite");
+  });
+});
+
+describe("S5: edges of the screen", () => {
+  const shown: readonly TourAction[] = [
+    { type: "loaded", record: { v: 1, done: [], skipped: false } },
+    { type: "targetShown", step: "invite", rect: RECT },
+  ];
+
+  test("the balloon waits for the keyboard to close, then comes back on the same step", async () => {
+    const state = await play(createStoredTourMemory(createMemoryKeyValueStore()), shown);
+    expect(currentStep(state, { ...VIEW, keyboardOpen: true })).toBeNull();
+    expect(currentStep(state, VIEW)?.step).toBe("invite");
+  });
+
+  test("a button below the fold shows nothing and marks nothing; once scrolled in it shows", async () => {
+    const memory = createStoredTourMemory(createMemoryKeyValueStore());
+    const low: TargetRect = { ...RECT, y: Math.round(VIEW.window.height * 0.95) };
+    const state = await play(memory, [
+      shown[0] as TourAction,
+      { type: "targetShown", step: "invite", rect: low },
+    ]);
+    expect(currentStep(state, VIEW)).toBeNull();
+    expect(state.progress).toMatchObject({ done: [] });
+    const scrolled = await play(
+      memory,
+      [
+        {
+          type: "targetShown",
+          step: "invite",
+          rect: { ...RECT, y: Math.round(VIEW.window.height * 0.6) },
+        },
+      ],
+      state,
+    );
+    expect(currentStep(scrolled, VIEW)?.step).toBe("invite");
+  });
+
+  test("losing focus closes the layer without marking, and the balloon returns", async () => {
+    const memory = createStoredTourMemory(createMemoryKeyValueStore());
+    const state = await play(memory, shown);
+    const away = await play(memory, [{ type: "targetHidden", step: "invite" }], state);
+    expect(currentStep(away, VIEW)).toBeNull();
+    expect(away.progress).toMatchObject({ done: [] });
+    const back = await play(memory, [{ type: "targetShown", step: "invite", rect: RECT }], away);
+    expect(currentStep(back, VIEW)?.step).toBe("invite");
+  });
+
+  test("a new window size measures again: the same step in the new rectangle, or none when it no longer fits", async () => {
+    const memory = createStoredTourMemory(createMemoryKeyValueStore());
+    const state = await play(memory, shown);
+    const narrow = { window: { width: 390, height: 400 }, keyboardOpen: false };
+    expect(currentStep(state, narrow)?.step).toBe("invite");
+    expect(currentStep(state, { ...narrow, window: { width: 390, height: 300 } })).toBeNull();
+  });
+});
+
 function play0(state: TourState, step: "createGroup"): TourState {
   return applyTourAction(createStoredTourMemory(createMemoryKeyValueStore()), state, {
     type: "targetShown",
