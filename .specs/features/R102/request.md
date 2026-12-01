@@ -18,10 +18,6 @@ Complemento do Gabriel, 01/12/2026, 01:32:
 4. **Configurações do grupo (com "Nova rodada" e "Convidar para o grupo"): o nome do grupo vai para baixo dos botões Voltar e Nova rodada**, como na tela da rodada. Hoje um nome grande fica embaixo do botão "Nova rodada".
 5. **Placar (quadra em paisagem): a linha de 3 m (que o Gabriel chamou de "linha de três pontos") fica curta** e não chega de um lado ao outro. Prints do Gabriel: `quadra-vazia.jpg` (0 × 0) e `quadra-com-jogadores.jpg` (6 × 8). Na quadra vazia, a linha tracejada para a cerca de 85% da altura do quadrado. Com jogadores ela vai mais longe, mas também não encosta na linha de fundo. Valem os dois times, e a linha precisa ir de uma lateral à outra nos dois casos.
 
-### Achado no print, não pedido (confirmar com o Gabriel)
-
-6. Em `quadra-com-jogadores.jpg`, do lado do time que saca, a legenda "5x1 · rotação 3" fica por cima do nome do sacador ("Bjk…"), e o marcador do sacador (1, amarelo) fica em cima da borda da quadra.
-
 ## Onde está no código (levantamento de 01/12/2026)
 
 - Regra do "fora de ordem": `misplacedMembers` em `apps/mobile/src/features/lineup/model/fix-roles.ts`. Ela compara a posição principal do perfil com o papel do índice em `SLOTS_OF` (`apps/mobile/src/features/draw/model/default-lineup.ts`). O sistema livre, as posições "qualquer" e líbero e quem não tem perfil nunca são marcados. O oposto no `S2` (6x2/4x2) é aceito se não houver levantador sobrando.
