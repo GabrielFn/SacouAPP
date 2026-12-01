@@ -236,3 +236,4 @@
 - **E6.13, emulador (visual, baixo):** destaque retangular deixa fundo claro nos cantos dos botões arredondados; "Seus grupos" quebra em 2 linhas com fonte 1.3; nome de grupo longo encosta no "Nova rodada" do cabeçalho (fora do diff); legenda de "Ver o tutorial de novo" em 3 linhas (linha ~2,2x as vizinhas): encurtar o texto.
 - **E6.13, verificador (baixo):** `AccountRow`/`RowLabel` trocam o layout pela presença de `description` (beira prop de modo); separar em `RowLabel` e `RowLabelWithDescription`.
 - **E6.13, emulador não cobriu:** teclado aberto com balão, botão "Confirmar" desabilitado/sorteando no 07, `ConfirmSheet` e 08 por cima do balão (cobertos por teste).
+- **R102, print do Gabriel (visual, baixo, fora do escopo):** na quadra em paisagem, o nome do sacador fora da quadra ("Bjk") fica por cima de "5x1 · rotação 3" no painel do time A.
