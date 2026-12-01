@@ -1,4 +1,4 @@
-import { MutationObserver } from "@tanstack/react-query";
+import { MutationObserver, QueryObserver } from "@tanstack/react-query";
 import { describe, expect, test } from "vitest";
 
 import { createFakeSacouApi } from "../../../adapters/fake-sacou-api";
@@ -63,6 +63,39 @@ describe("writes of members", () => {
     await expect(observer.mutate()).rejects.toBeDefined();
     expect(store.snapshot()[GROUP]).toEqual(LINK);
     expect(client.getQueryState(queryKeys.members(GROUP))?.isInvalidated).toBe(true);
+  });
+
+  test("the role write stays pending until the members are read again", async () => {
+    const { fake, client, deps } = setup();
+    fake.respond("changeMemberRole", apiOk({ memberId: "o", role: "coAdmin" }));
+    let release: () => void = () => undefined;
+    let fetches = 0;
+    const queryObserver = new QueryObserver(client, {
+      queryKey: queryKeys.members(GROUP),
+      staleTime: Infinity,
+      queryFn: () => {
+        fetches += 1;
+        if (fetches === 1) return Promise.resolve([me, other]);
+        return new Promise<unknown[]>((resolve) => {
+          release = () => {
+            resolve([me, other]);
+          };
+        });
+      },
+    });
+    const unsubscribe = queryObserver.subscribe(() => undefined);
+    await client.fetchQuery({ queryKey: queryKeys.members(GROUP), queryFn: () => [me, other] });
+    const mutation = new MutationObserver(client, changeRoleMutation(deps, GROUP));
+    let done = false;
+    const running = mutation.mutate({ target: other, role: "coAdmin" }).then(() => {
+      done = true;
+    });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(done).toBe(false);
+    release();
+    await running;
+    expect(done).toBe(true);
+    unsubscribe();
   });
 
   test("a change of type sends the member and the type", async () => {

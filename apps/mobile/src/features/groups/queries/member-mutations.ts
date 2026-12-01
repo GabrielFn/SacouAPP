@@ -6,6 +6,7 @@ import {
   applyCacheEffects,
   cacheEffectsOf,
   conflictEffects,
+  settleCacheEffects,
 } from "../../../services/query/invalidation";
 import { losesInvites } from "../model/member-actions";
 import type { InviteLinkStore } from "../ports/invite-link-store";
@@ -47,12 +48,13 @@ export function changeRoleMutation(deps: MemberMutationDeps, groupId: string) {
     },
     onSuccess: async ({ target, role }: RoleChange) => {
       const targetIsMe = target.isMe;
-      applyCacheEffects(
+      // The server killed the links of who became Placar or Jogador; the copy goes too (D6).
+      if (targetIsMe && losesInvites(role)) await deps.store.remove(groupId);
+      // Pending until the new list is back, so the sheet never shows the old role in between.
+      await settleCacheEffects(
         deps.client,
         cacheEffectsOf({ type: "changeMemberRole", groupId, targetIsMe }),
       );
-      // The server killed the links of who became Placar or Jogador; the copy goes too (D6).
-      if (targetIsMe && losesInvites(role)) await deps.store.remove(groupId);
     },
     onError: refusedBy(deps.client, groupId),
   };
@@ -68,7 +70,7 @@ export function changeTypeMutation(deps: MemberMutationDeps, groupId: string) {
     },
     onSuccess: ({ target }: TypeChange) => {
       const targetIsMe = target.isMe;
-      applyCacheEffects(
+      return settleCacheEffects(
         deps.client,
         cacheEffectsOf({ type: "changeMemberType", groupId, targetIsMe }),
       );
