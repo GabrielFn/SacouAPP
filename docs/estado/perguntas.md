@@ -362,7 +362,7 @@ R103:
 305. (R103) Pré-jogo com o resumo do servidor falhando e sem quadra local: **opção 2**, mostrar o motivo e oferecer "Começar mesmo assim" (exceto 403). Resposta do Gabriel em 01/12/2026: "opção 2".
 
 
-## 01/12/2026: R105 (estatísticas do jogador), perguntas 306 a 319
+## 01/12/2026: R105 (estatísticas do jogador), perguntas 306 a 319 (respondidas: "Aprovo com as recomendações")
 
 Plano em `.specs/features/R105/plan.md` (recomendação do analista entre parênteses). Nenhuma trava a S1; 306, 308 e 309 travam a S5; 314 a 317 travam a S6.
 

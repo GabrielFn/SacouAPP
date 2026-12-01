@@ -1,6 +1,6 @@
 # R105 · Estatísticas do jogador, dados gerais da partida e "De quem foi?" obrigatório
 
-**Approved**: pendente (nunca escrever uma aprovação que o Gabriel não deu)
+**Approved**: Gabriel, 01/12/2026: "Aprovo com as recomendações" (perguntas 306 a 319 com a recomendação do analista).
 **Settled mid-build:** none
 **Review:** pendente
 **Fix pass:** pendente
