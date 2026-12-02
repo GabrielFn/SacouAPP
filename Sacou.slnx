@@ -12,6 +12,9 @@
         <Project Path="apps/api/src/Sacou.Shared/Sacou.Shared.csproj" />
         <Project Path="apps/api/src/Sacou.Http/Sacou.Http.csproj" />
     </Folder>
+    <Folder Name="/tools/">
+        <Project Path="apps/api/tools/Sacou.DevSeed/Sacou.DevSeed.csproj" />
+    </Folder>
     <Folder Name="/tests/">
         <Project Path="apps/api/tests/Sacou.Api.Tests/Sacou.Api.Tests.csproj" />
         <Project Path="apps/api/tests/Sacou.Architecture.Fixtures/Sacou.Architecture.Fixtures.csproj" />

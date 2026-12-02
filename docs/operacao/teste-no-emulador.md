@@ -18,6 +18,28 @@ O orquestrador manda a conferência a um `testador` (Sonnet) depois da revisão,
 - Abrir o app apontando para o Metro: `adb shell am start -a android.intent.action.VIEW -d "exp+sacou://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081" com.sacou.app`.
 - Login por e-mail e senha com conta de teste (`@example.com`), fora do repositório; o Google também funciona com uma conta logada no emulador.
 
+## Massa de dados
+
+Para não montar grupo, pessoas e partidas à mão (30 a 40 minutos por conferência), um comando cria tudo no banco **local** pelas rotas reais da API (os handlers e as projeções veem dados válidos):
+
+1. Suba o banco e a API local como acima (a API aplica as migrações) e **entre no app com a conta de teste** (a conta só passa a existir no banco depois do primeiro login).
+2. No mesmo shell em que `ASPNETCORE_ENVIRONMENT=Development` e `ConnectionStrings__Sacou` estão exportadas, na raiz do repositório:
+
+```sh
+dotnet run --project apps/api/tools/Sacou.DevSeed
+```
+
+Sem argumento ele usa a conta mais recente do banco (a que você acabou de criar no app). Para escolher outra: `-- --uid <UID do Firebase>` (o UID está no console do Firebase, em Authentication; o banco não guarda e-mail, por isso não há opção por e-mail). Nunca passe senha.
+
+**O que cria**, com a conta como admin:
+
+- **Vôlei de Quinta**: "Pontos individuais" e rotação (5x1) ligados; 12 convidados (Léo, Duda, Gui, Bia, Pedrão, Tati, Rafa, Jú, Careca, Mari, Dudu, Lipe); uma rodada **encerrada** com 2 partidas finalizadas (25 a 21 e 17 a 25), com pontos atribuídos, alguns sem autor (pulados) e 7 erros do adversário; e uma rodada **aberta** hoje, daqui a 2 horas, com os 13 confirmados e os times sorteados e publicados, pronta para iniciar partida.
+- **Racha do Domingo**: pontos individuais e rotação desligados; 8 convidados; uma rodada encerrada com 1 partida finalizada (25 a 18), sem atribuição.
+
+**Limites:** as rodadas encerradas ficam datadas de hoje (a API não cria rodada no passado); as partidas gravadas não usam formação de rotação (mesmo com a rotação ligada no grupo, as escalações por zona aparecem só nas partidas iniciadas no app). Rodar duas vezes na mesma conta é recusado (o grupo "Vôlei de Quinta" já existe); para repetir, recrie o banco (`docker compose down -v`). Se o comando parar no meio, recrie o banco também.
+
+**Segurança:** o comando recusa rodar se `ASPNETCORE_ENVIRONMENT` não for exatamente `Development` ou se o banco não estiver em `localhost`/`127.0.0.1` (nunca o Neon de teste nem o de produção); a recusa não imprime a conexão. Não é rota HTTP: a API roda dentro do próprio processo do comando, sem abrir porta, com tokens assinados por uma chave gerada em memória. Código em `apps/api/tools/Sacou.DevSeed`; o teste da recusa é `SeedGuardTests`.
+
 ## Como dirigir
 
 `uiautomator dump` lista os textos visíveis e as coordenadas (mais barato que captura de tela); `adb shell input tap X Y`, `input text`, `input swipe`; `adb exec-out screencap -p` para a captura, reduzida antes de ler. Não usar `input keyevent 111` (ESC): fecha as folhas do app.
