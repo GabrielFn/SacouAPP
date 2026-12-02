@@ -211,21 +211,25 @@ a {
   line-height: 1.2;
   text-decoration: none;
   box-shadow: var(--shadow-button);
-  transition:
-    transform 160ms var(--ease-out),
-    box-shadow 160ms var(--ease-out);
 }
 .btn svg {
   fill: var(--yellow);
   flex: none;
 }
-@media (hover: hover) {
+@media (prefers-reduced-motion: no-preference) {
+  .btn {
+    transition:
+      transform 160ms var(--ease-out),
+      box-shadow 160ms var(--ease-out);
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
   .btn:hover {
     transform: translateY(-2px);
   }
-}
-.btn:active {
-  transform: scale(0.97);
 }
 
 /* Device frame (landscape), drawn in CSS */
