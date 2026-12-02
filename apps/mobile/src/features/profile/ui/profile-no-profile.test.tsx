@@ -26,6 +26,7 @@ vi.mock("../hooks/use-profile-view", () => ({
 }));
 vi.mock("./PlayerCardView", () => ({ PlayerCardView: () => null }));
 vi.mock("./GroupStatsRow", () => ({ GroupStatsRow: () => null }));
+vi.mock("./MyMatchesSection", () => ({ MyMatchesSection: () => null }));
 
 interface BodyProps {
   readonly view: ProfileView;

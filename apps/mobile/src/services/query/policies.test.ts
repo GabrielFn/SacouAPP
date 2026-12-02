@@ -177,6 +177,12 @@ describe("the allow list of the persisted cache (P6)", () => {
     [["groups", G, "settings", "round-1"], false],
     [["groups", G, "rounds", 1], false],
     [["groups", G, "rounds", "round-1", "extra"], false],
+    // R105 S2: a match of screen "Partida" opens offline; the prefix and anything deeper stay out.
+    [queryKeys.matchStats(G, "round-1", "match-1"), true],
+    [queryKeys.roundMatchStats(G, "round-1"), false],
+    [["groups", G, "rounds", "round-1", "matches", 1], false],
+    [["groups", G, "rounds", "round-1", "extra", "match-1"], false],
+    [[...queryKeys.matchStats(G, "round-1", "match-1"), "x"], false],
     [queryKeys.invites(G), false],
     [queryKeys.memberLevels(G), false],
     [queryKeys.courtSummary(G, "round-1"), false],

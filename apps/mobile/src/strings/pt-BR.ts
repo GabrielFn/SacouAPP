@@ -17,6 +17,7 @@ import { reportStrings } from "./report.pt-BR";
 import { roundsStrings } from "./rounds.pt-BR";
 import { settingsStrings } from "./settings.pt-BR";
 import { skillLevelsStrings } from "./skill-levels.pt-BR";
+import { statsStrings } from "./stats.pt-BR";
 import { summaryStrings } from "./summary.pt-BR";
 import { tourStrings } from "./tour.pt-BR";
 
@@ -32,6 +33,7 @@ export const strings = {
   settings: settingsStrings,
   rounds: roundsStrings,
   summary: summaryStrings,
+  stats: statsStrings,
   mvpVote: mvpVoteStrings,
   draw: drawStrings,
   lineup: lineupStrings,

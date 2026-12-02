@@ -25,6 +25,8 @@ export interface MatchLineModel {
   readonly bench: string | null;
   /** A group the person left: no arrow, no tap (question 311). */
   readonly locked: boolean;
+  /** What screen "Partida" opens (R105 S2): only ids. */
+  readonly target: { readonly groupId: string; readonly roundId: string; readonly matchId: string };
   /** What a screen reader says for the whole line. */
   readonly accessibilityLabel: string;
 }
@@ -67,6 +69,7 @@ export function matchLineOf(match: MyMatch): MatchLineModel {
     group,
     bench,
     locked: !match.canOpen,
+    target: { groupId: match.groupId, roundId: match.roundId, matchId: match.matchId },
     accessibilityLabel: [
       resultLabel,
       texts.scoreLabel(match.pointsFor, match.pointsAgainst),

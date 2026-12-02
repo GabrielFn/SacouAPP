@@ -48,6 +48,8 @@ export type MyStatsGroup = Schemas["MyStatsGroupReport"];
 /** The person's own finished matches of the season (R105): ids, the group name, dates and integers only. */
 export type MyMatches = Schemas["MyMatchesReport"];
 export type MyMatch = Schemas["MyMatchReport"];
+export type MatchStats = Schemas["MatchStatsReport"];
+export type MatchTeamStats = Schemas["MatchTeamReport"];
 
 export type Round = Schemas["RoundResponse"];
 export type RoundSummary = Schemas["RoundSummaryResponse"];
@@ -210,6 +212,8 @@ export interface SacouApi {
   ): Promise<ApiResult<AttendanceAnswer>>;
   /** Any member of the group. `finishedMatches: 0` for a round with no match finished (E4.12). */
   getRoundSummary(groupId: string, roundId: string): Promise<ApiResult<RoundSummaryReport>>;
+  /** Screen "Partida" (R105 S2): ids and integers, only the caller's own line; 404 `stats.match-not-found` for an open match. */
+  getMatchStats(groupId: string, roundId: string, matchId: string): Promise<ApiResult<MatchStats>>;
   /** Screen 12a. 404 `stats.mvp-voting-off` when the group has the vote off. */
   getMvpVoting(groupId: string, roundId: string): Promise<ApiResult<MvpBallot>>;
   /** One final vote (`201`); refusals are `stats.mvp-*` codes that never name the candidate. */

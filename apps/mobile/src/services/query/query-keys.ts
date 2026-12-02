@@ -35,6 +35,12 @@ export const queryKeys = {
   /** The numbers of a round (screen 12): persisted, so the last summary seen opens offline (E4.12). */
   roundSummary: (groupId: string, roundId: string) =>
     ["groups", groupId, "rounds", roundId, "summary"] as const,
+  /** Every match of a round read on screen "Partida" (R105 S2): the prefix a confirmed point marks old. */
+  roundMatchStats: (groupId: string, roundId: string) =>
+    ["groups", groupId, "rounds", roundId, "matches"] as const,
+  /** The general data of one match (screen "Partida", R105 S2): persisted, ids and integers only. */
+  matchStats: (groupId: string, roundId: string, matchId: string) =>
+    ["groups", groupId, "rounds", roundId, "matches", matchId] as const,
   /**
    * The MVP ballot of the person (screen 12a), with their own vote: outside the persisted allow list, so
    * the vote is never written on the phone (E4.18, question 178).

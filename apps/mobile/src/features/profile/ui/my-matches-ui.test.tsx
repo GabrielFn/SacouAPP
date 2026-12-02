@@ -10,6 +10,8 @@ import { MatchesSectionBody } from "./MyMatchesSection";
 
 const BUTTON = vi.hoisted(() => function Button() {});
 const LOCK = vi.hoisted(() => function LockIcon() {});
+const CHEVRON = vi.hoisted(() => function ChevronRightIcon() {});
+const PUSH = vi.hoisted(() => vi.fn());
 const TOKENS = vi.hoisted(() => ({
   spacing: {},
   borderWidths: {},
@@ -17,13 +19,14 @@ const TOKENS = vi.hoisted(() => ({
   sizes: { settingRowMin: "row-min" },
 }));
 
-vi.mock("react-native", () => ({ View: "View" }));
+vi.mock("react-native", () => ({ View: "View", Pressable: "Pressable" }));
+vi.mock("expo-router", () => ({ useRouter: () => ({ push: PUSH }) }));
 vi.mock("../../../theme/theme-context", () => ({
   useTheme: () => ({ colors: {}, tokens: TOKENS }),
 }));
 vi.mock("../../../ui/Button", () => ({ Button: BUTTON }));
 vi.mock("../../../ui/Text", () => ({ Text: "Text" }));
-vi.mock("../../../ui/Icons", () => ({ LockIcon: LOCK }));
+vi.mock("../../../ui/Icons", () => ({ LockIcon: LOCK, ChevronRightIcon: CHEVRON }));
 vi.mock("../hooks/use-my-matches", () => ({ useMyMatches: () => ({}) }));
 
 type Props = {
@@ -32,13 +35,20 @@ type Props = {
   readonly line?: unknown;
   readonly trailing?: ReactNode;
   readonly style?: { readonly minHeight?: unknown };
+  readonly onPress?: () => void;
+  readonly accessibilityRole?: string;
 };
 
 function render(node: ReactNode): ReactNode {
   if (Array.isArray(node)) return node.map((child: ReactNode) => render(child));
   if (!isValidElement(node)) return node;
   const element = node as ReactElement<Props>;
-  if (typeof element.type === "function" && element.type !== BUTTON && element.type !== LOCK) {
+  if (
+    typeof element.type === "function" &&
+    element.type !== BUTTON &&
+    element.type !== LOCK &&
+    element.type !== CHEVRON
+  ) {
     return render((element.type as (props: Props) => ReactNode)(element.props));
   }
   return { ...element, props: { ...element.props, children: render(element.props.children) } };
@@ -100,6 +110,24 @@ describe("'Suas partidas' on the 'Eu' tab (R105, criteria 1 and 5)", () => {
     expect(elementsOf(render(MatchRow({ line: matchLineOf(MATCH), last: true })), LOCK)).toEqual(
       [],
     );
+  });
+
+  test("the line of a group the person is in has an arrow and opens screen Partida (R105 S2)", () => {
+    const rendered = render(MatchRow({ line: matchLineOf(MATCH), last: true }));
+    expect(elementsOf(rendered, CHEVRON)).toHaveLength(1);
+    const [button] = elementsOf(rendered, "Pressable");
+    expect(button?.accessibilityRole).toBe("button");
+    button?.onPress?.();
+    expect(PUSH).toHaveBeenCalledWith({
+      pathname: "/groups/[groupId]/rounds/[roundId]/matches/[matchId]",
+      params: { groupId: "g1", roundId: "r1", matchId: "m1" },
+    });
+    expect(
+      elementsOf(
+        render(LockedMatchRow({ line: matchLineOf({ ...MATCH, canOpen: false }), last: true })),
+        "Pressable",
+      ),
+    ).toEqual([]);
   });
 
   test("a row is never shorter than the touch floor, at three widths", () => {
