@@ -1,9 +1,12 @@
+import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 
+import { strings } from "../../../strings/pt-BR";
 import { useTheme } from "../../../theme/theme-context";
-import { LockIcon } from "../../../ui/Icons";
+import { ChevronRightIcon, LockIcon } from "../../../ui/Icons";
 import { Text } from "../../../ui/Text";
+import { matchStatsHref } from "../../match-stats/navigation";
 import type { MatchLineModel } from "../model/match-history";
 import { listRowStyle } from "./list-row-style";
 
@@ -17,18 +20,14 @@ export interface MatchRowProps {
 
 export interface MatchRowFrameProps extends MatchRowProps {
   /** What closes the row on the right, after the score. */
-  readonly trailing?: ReactNode;
+  readonly trailing: ReactNode;
 }
 
-/** The shared parts of a line of "Suas partidas": the result, the caption and the score. */
+/** The shared parts of a line of "Suas partidas": the result, the caption, the score and its mark on the right. */
 function MatchRowFrame({ line, last, children, trailing }: MatchRowFrameProps) {
   const { colors, tokens } = useTheme();
   return (
-    <View
-      accessible
-      accessibilityLabel={line.accessibilityLabel}
-      style={{ ...listRowStyle(colors, tokens, last), minHeight: tokens.sizes.settingRowMin }}
-    >
+    <View style={{ ...listRowStyle(colors, tokens, last), minHeight: tokens.sizes.settingRowMin }}>
       <View style={{ flex: 1, gap: tokens.spacing.xs }}>
         <Text variant="bodyStrong" numberOfLines={1}>
           {line.resultLabel}
@@ -47,14 +46,30 @@ function MatchRowFrame({ line, last, children, trailing }: MatchRowFrameProps) {
   );
 }
 
-/** A match of a group the person is in. The tap to "Partida" comes with R105 S2b. */
+/** A match of a group the person is in: an arrow, and the tap opens "Partida" (R105 S2, criterion 11). */
 export function MatchRow(props: MatchRowProps) {
-  return <MatchRowFrame {...props} />;
+  const router = useRouter();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={props.line.accessibilityLabel}
+      accessibilityHint={strings.stats.match.openHint}
+      onPress={() => {
+        router.push(matchStatsHref(props.line.target));
+      }}
+    >
+      <MatchRowFrame {...props} trailing={<ChevronRightIcon />} />
+    </Pressable>
+  );
 }
 
 /** A match of a group the person left ("Grupo que você saiu", question 311): a lock, never a tap. */
 export function LockedMatchRow(props: MatchRowProps) {
-  return <MatchRowFrame {...props} trailing={<LockIcon />} />;
+  return (
+    <View accessible accessibilityLabel={props.line.accessibilityLabel}>
+      <MatchRowFrame {...props} trailing={<LockIcon />} />
+    </View>
+  );
 }
 
 /** The variant of a line: locked for a group the person left. */

@@ -53,6 +53,7 @@ function defaults(): Answers {
     listRounds: none,
     getRound: none,
     getRoundSummary: none,
+    getMatchStats: none,
     getMvpVoting: none,
     castMvpVote: none,
     createRound: none,
@@ -129,6 +130,8 @@ export function createFakeSacouApi(): FakeSacouApi {
     listRounds: (groupId) => answer("listRounds", [groupId]),
     getRound: (groupId, roundId) => answer("getRound", [groupId, roundId]),
     getRoundSummary: (groupId, roundId) => answer("getRoundSummary", [groupId, roundId]),
+    getMatchStats: (groupId, roundId, matchId) =>
+      answer("getMatchStats", [groupId, roundId, matchId]),
     getMvpVoting: (groupId, roundId) => answer("getMvpVoting", [groupId, roundId]),
     castMvpVote: (groupId, roundId, candidateMemberId) =>
       answer("castMvpVote", [groupId, roundId, candidateMemberId]),
