@@ -1,17 +1,13 @@
 import { View } from "react-native";
 
-import { apiErrorText } from "../../../services/api/api-error-text";
 import type { MatchStats } from "../../../services/api/sacou-api";
-import { offlineTexts } from "../../../strings/api-errors.pt-BR";
 import { strings } from "../../../strings/pt-BR";
 import { useTheme } from "../../../theme/theme-context";
 import { BackBar } from "../../../ui/BackBar";
-import { EmptyState } from "../../../ui/EmptyState";
-import { LoadingState } from "../../../ui/LoadingState";
-import { OfflineBanner } from "../../../ui/OfflineBanner";
 import { Screen } from "../../../ui/Screen";
 import { Text } from "../../../ui/Text";
 import { meRoutes } from "../../profile/navigation";
+import { CachedReportFallback, StaleReportBanner } from "../../profile/ui/CachedReportFallback";
 import type { CachedReportView } from "../../profile/model/my-matches-view";
 import { useMatchStats } from "../hooks/use-match-stats";
 import { matchStatsModelOf, type MatchStatsModel, type TeamList } from "../model/match-stats-model";
@@ -51,14 +47,7 @@ export function MatchStatsBody({ view, onRetry }: MatchStatsBodyProps) {
   if (view.kind === "ready") {
     return <MatchStatsReady model={matchStatsModelOf(view.report)} stale={view.stale} />;
   }
-  if (view.kind === "loading") return <LoadingState accessibilityLabel={texts.loading} />;
-  const actions = [{ label: texts.retry, variant: "secondary" as const, onPress: onRetry }];
-  if (view.kind === "offline-empty") {
-    return <EmptyState title={texts.offlineTitle} body={texts.offlineBody} actions={actions} />;
-  }
-  return (
-    <EmptyState alert title={texts.loadFailed} body={apiErrorText(view.error)} actions={actions} />
-  );
+  return <CachedReportFallback view={view} texts={texts} onRetry={onRetry} />;
 }
 
 export interface MatchStatsReadyProps {
@@ -70,7 +59,7 @@ export function MatchStatsReady({ model, stale }: MatchStatsReadyProps) {
   const { tokens } = useTheme();
   return (
     <View style={{ gap: tokens.spacing.s10 }}>
-      {stale ? <OfflineBanner text={offlineTexts.bannerNow} /> : null}
+      <StaleReportBanner stale={stale} />
       <StatsCard title={model.outcome}>
         {model.sets.length === 0 ? <Text variant="muted">{texts.noSets}</Text> : null}
         {model.sets.map((set) => (

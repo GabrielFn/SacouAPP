@@ -3,6 +3,7 @@ import { View } from "react-native";
 import Svg, { Polyline } from "react-native-svg";
 
 import { useTheme } from "../../../theme/theme-context";
+import { Card } from "../../../ui/Card";
 import { Text } from "../../../ui/Text";
 import { teamSwatch } from "../../draw/ui/team-swatch";
 import type { SetModel, TeamFigure, TeamList, TeamTag } from "../model/match-stats-model";
@@ -17,24 +18,13 @@ export interface StatsCardProps {
 
 /** A titled white card of screen "Partida", like the cards of the summary (screen 12). */
 export function StatsCard({ title, children }: StatsCardProps) {
-  const { colors, tokens } = useTheme();
   return (
-    <View
-      style={{
-        backgroundColor: colors.surface,
-        borderWidth: tokens.borderWidths.thin,
-        borderColor: colors.borderCard,
-        borderRadius: tokens.radii.tile,
-        paddingVertical: tokens.spacing.m,
-        paddingHorizontal: tokens.spacing.s14,
-        gap: tokens.spacing.s,
-      }}
-    >
+    <Card>
       <Text variant="bodyStrong" accessibilityRole="header">
         {title}
       </Text>
       {children}
-    </View>
+    </Card>
   );
 }
 
