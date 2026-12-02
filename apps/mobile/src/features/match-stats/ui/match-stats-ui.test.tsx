@@ -178,6 +178,34 @@ describe("screen 'Partida' (R105 S2, criteria 11, 14 to 16 and 19)", () => {
   });
 });
 
+describe("card 'Você nesta partida' on the screen (R105 S3, criteria 21 and 22)", () => {
+  const ME: NonNullable<MatchStats["me"]> = {
+    side: "a",
+    onCourt: true,
+    plusMinus: 4,
+    serves: 6,
+    servePointsWon: 4,
+    pointsByKind: { attack: 4, block: 1, ace: 2, other: 0 },
+  };
+
+  test("me null: the card does not show", () => {
+    expect(texts(ready({ ...STATS, me: null }))).not.toContain("Você nesta partida");
+  });
+
+  test("a player: the card shows, with the status and the balance", () => {
+    const shown = texts(ready({ ...STATS, me: ME }));
+    expect(shown).toEqual(expect.arrayContaining(["Você nesta partida", "Em quadra", "+4"]));
+  });
+
+  test("a bench player: 'No banco' and the note, no balance", () => {
+    const shown = texts(ready({ ...STATS, me: { ...ME, onCourt: false } }));
+    expect(shown).toEqual(
+      expect.arrayContaining(["Você nesta partida", "No banco", "Você não entrou em quadra"]),
+    );
+    expect(shown).not.toContain("+4");
+  });
+});
+
 describe("title of the back bar", () => {
   const target = { groupId: "g", roundId: "r", matchId: "m" };
   const titleWith = (caption: string | null): string | undefined => {
