@@ -57,7 +57,8 @@ Regras de "Como jogamos" (tela 18), da configuração da rodada (tela 20) e da f
 | `money.monthlyFeeCents` | 0 a 100000 | 0 | sim | | | sim | |
 
 - **A partida** aceita só pontos, sets, tie-break, vantagem e sistema. **A rodada** aceita tudo menos mensalistas, dia fixo e mensalidade.
-- **Pro** só é marcado aqui (o app mostra o selo). A recusa fora do piloto é da E3.15; no piloto o Pro é liberado.
+- **Pro** só é marcado aqui (o app mostra o selo). A recusa fora do piloto é da E3.15; no piloto o Pro é liberado. Exceção na tela (R109): `mvp.individualPoints*` continuam Pro no catálogo, mas a tela 18 não mostra o selo no piloto.
+- **Estatísticas** (R109): a tela 18 mostra `mvp.individualPoints` no cabeçalho de um bloco próprio, "Estatísticas", logo abaixo de "Jogo", sempre aberto e com a explicação sempre visível; "Todo ponto precisa de autor" (`mvp.individualPointsRequired`) aparece só com ele ligado. O bloco não depende de `mvp.enabled`, como a quadra e o servidor, que leem o caminho sem olhar o MVP. Desligar a marcação não muda o valor guardado do obrigatório. O caminho continua `mvp.*` (só layout, sem campo novo).
 - **Horário** é local; o fuso do MVP é `America/Sao_Paulo` (a E3.4 confirma).
 - **Local** (`schedule.venue`): mesma regra do nome do grupo, com vazio permitido. Chega já aparado e em NFC. Conta como caractere cada ponto de código que não é marca, ZWJ nem tom de pele. Texto livre que pode identificar alguém: nunca vai a log.
 
@@ -72,13 +73,14 @@ O que a partida congela no `MatchStarted` sai de `deriveMatchRules`:
 
 | Modelo (chave) | O que liga |
 |---|---|
-| Pelada (`pelada`) | Presença sem limite; jogo de 1 set de 25 com vantagem; fila por mais partidas seguidas; rotação Livre; sorteio rápido; MVP pelos dados; sem cobrança |
-| Racha organizado (`racha-organizado`) | Presença com limite, espera e avulsos 24 h antes; mensalistas; jogo com tie-break de 15; fila; rotação Livre; sorteio por nível; MVP; dinheiro ligado |
-| Treino (`treino`, Pro) | Presença sem limite; jogo; rotação 5x1; sem fila, sorteio nem MVP |
-| Areia rei da quadra (`areia-rei-da-quadra`) | Areia 2x2; 1 set de 21 com vantagem; fila por ordem de chegada; sem rotação; sorteio rápido; MVP do dia |
+| Pelada (`pelada`) | Presença sem limite; jogo de 1 set de 25 com vantagem; fila por mais partidas seguidas; rotação Livre; sorteio rápido; MVP pelos dados; marca quem fez cada ponto; sem cobrança |
+| Racha organizado (`racha-organizado`) | Presença com limite, espera e avulsos 24 h antes; mensalistas; jogo com tie-break de 15; fila; rotação Livre; sorteio por nível; MVP; marca quem fez cada ponto; dinheiro ligado |
+| Treino (`treino`, Pro) | Presença sem limite; jogo; rotação 5x1; marca quem fez cada ponto; sem fila, sorteio nem MVP |
+| Areia rei da quadra (`areia-rei-da-quadra`) | Areia 2x2; 1 set de 21 com vantagem; fila por ordem de chegada; sem rotação; sorteio rápido; MVP do dia; marca quem fez cada ponto |
 | Do zero (`do-zero`) | Tudo desligado |
 
 - **Fatos do grupo** (dia fixo, horário, local, vagas e valores em dinheiro): modelo nunca os traz e aplicar modelo nunca os apaga. Trocar de "Racha" para "Treino" não zera a mensalidade.
+- **Marcação nos modelos prontos** (R109 Q5, Gabriel 02/12/2026): os quatro modelos prontos ligam `mvp.individualPoints` (o obrigatório fica desligado); "Do zero" não. Vale só para grupos novos ou modelo aplicado de novo.
 - **Cópia, não vínculo:** aplicar um modelo copia os valores; o que o modelo não diz volta a "Do zero". Mudar o catálogo numa versão futura não mexe em grupo nenhum.
 - Nomes em pt-BR só no app (E4.5), pela chave. Os valores seguem o padrão adotado da pergunta 21 do plano da E3.3.
 

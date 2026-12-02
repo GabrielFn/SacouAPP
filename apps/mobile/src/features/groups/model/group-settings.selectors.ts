@@ -157,6 +157,20 @@ export function isProLeaf(path: SettingsPath): boolean {
   return fieldOf(path)?.pro ?? false;
 }
 
+/**
+ * Marking who made each point is free in the pilot (R109 Q3, question 307): the catalog keeps it Pro
+ * for later, only screen 18 hides the mark.
+ */
+const FREE_IN_PILOT: ReadonlySet<SettingsPath> = new Set<SettingsPath>([
+  "mvp.individualPoints",
+  "mvp.individualPointsRequired",
+]);
+
+/** Whether screen 18 shows the Pro mark beside a switch. */
+export function showsProBadge(path: SettingsPath): boolean {
+  return isProLeaf(path) && !FREE_IN_PILOT.has(path);
+}
+
 export function isBlockEnabled(path: SettingsPath, settings: GroupSettings): boolean {
   return leafOf(settings, path) === true;
 }

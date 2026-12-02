@@ -26,9 +26,12 @@ export interface RowEntry {
   readonly visibleWhen?: (settings: GroupSettings) => boolean;
 }
 
-/** The blocks of the screen: the ones of the catalog and "Mensalistas", apart from "Presença e vagas" (R101). */
+/**
+ * The blocks of the screen: the ones of the catalog, "Mensalistas" apart from "Presença e vagas" (R101)
+ * and "Estatísticas" apart from "MVP do dia" (R109).
+ */
 export type LayoutBlock =
-  "attendance" | "regulars" | "scoring" | "queue" | "draw" | "rotation" | "mvp";
+  "attendance" | "regulars" | "scoring" | "stats" | "queue" | "draw" | "rotation" | "mvp";
 
 export interface BlockSpec {
   readonly block: LayoutBlock;
@@ -93,6 +96,16 @@ export const SETTINGS_SCREEN: readonly BlockSpec[] = [
       { row: { kind: "margin", path: "scoring.winMargin", on: WIN_BY_TWO, off: WIN_BY_ONE } },
     ],
   },
+  /**
+   * Marking who made each point stands out under "Jogo" (R109): the court and the server read
+   * `mvp.individualPoints` without `mvp.enabled`, so the screen does not tie it to the MVP either.
+   */
+  {
+    block: "stats",
+    enabledPath: "mvp.individualPoints",
+    accordion: false,
+    rows: [{ row: { kind: "switch", path: "mvp.individualPointsRequired" } }],
+  },
   {
     block: "queue",
     accordion: false,
@@ -121,11 +134,6 @@ export const SETTINGS_SCREEN: readonly BlockSpec[] = [
     rows: [
       { row: { kind: "switch", path: "mvp.byStats" } },
       { row: { kind: "switch", path: "mvp.voting" } },
-      { row: { kind: "switch", path: "mvp.individualPoints" } },
-      {
-        row: { kind: "switch", path: "mvp.individualPointsRequired" },
-        visibleWhen: (s) => s.mvp.individualPoints,
-      },
     ],
   },
 ];
