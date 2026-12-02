@@ -1,5 +1,6 @@
 import { HALF, PERCENT } from "../court.data";
 import { placeOnHalfCourt, type CourtEnd } from "./court-geometry";
+import { separateCircles } from "./circle-separation";
 import { pickCompatible } from "./name-search";
 import { collides, coveredArea, overlapArea, within } from "./rect-geometry";
 
@@ -70,26 +71,41 @@ function leaveColumn(circle: Circle, column: Rect | null): Circle {
     : { ...circle, y: circle.y + best.shift };
 }
 
-/**
- * The circle stands exactly at the point of the formation. Only a point that falls outside the zone (the
- * server, behind the end line) is brought in, whole, and out of the column of the team.
- */
-function circleAt(spec: MarkerSpec, frame: PlacementFrame): Circle {
+/** The circle on the point of the formation, before anything moves it. */
+function wantedCircle(spec: MarkerSpec, frame: PlacementFrame): Circle {
   const place = placeOnHalfCourt(spec.point, frame.end);
-  const wanted: Circle = {
+  return {
     id: spec.id,
     radius: spec.radius,
     reach: spec.reach,
     x: (place.x / PERCENT) * frame.side,
     y: (place.y / PERCENT) * frame.side,
   };
-  const inside = (circle: Circle): Circle => ({
-    ...circle,
-    x: keepInside(circle.x, circle.reach, frame.bounds.left, frame.bounds.right),
-    y: keepInside(circle.y, circle.reach, frame.bounds.top, frame.bounds.bottom),
-  });
-  return inside(leaveColumn(inside(wanted), frame.column));
 }
+
+/** Brings a circle whole inside the zone and out of the column of the team. */
+function settled(circle: Circle, frame: PlacementFrame): Circle {
+  const inside = (moved: Circle): Circle => ({
+    ...moved,
+    x: keepInside(moved.x, moved.reach, frame.bounds.left, frame.bounds.right),
+    y: keepInside(moved.y, moved.reach, frame.bounds.top, frame.bounds.bottom),
+  });
+  return inside(leaveColumn(inside(circle), frame.column));
+}
+
+/**
+ * The circles stand on the points of the formation. A point that falls outside the zone (the
+ * server, behind the end line) is brought in, whole, and out of the column of the team; circles that
+ * cover one another move apart along the line of their points, so the rotation still reads (R107).
+ */
+function circlesOf(specs: readonly MarkerSpec[], frame: PlacementFrame): readonly Circle[] {
+  const wanted = specs.map((spec) => wantedCircle(spec, frame));
+  return separateCircles(
+    wanted.map((circle) => settled(circle, frame)),
+    { anchors: wanted, settle: (circle) => settled(circle, frame) },
+  );
+}
+
 /** Two circles closer than this sit almost on one another: a name may touch the other one. */
 function nearlyOnTop(a: Circle, b: Circle, gap: number): boolean {
   return Math.hypot(a.x - b.x, a.y - b.y) < a.reach + b.reach + gap;
@@ -240,8 +256,8 @@ function byRoom(a: Choice, b: Choice): number {
 }
 
 /**
- * Where each marker goes: the circle is exactly on its point (only a point outside the zone is
- * brought in; two circles on nearly the same point overlap, as on the court) and the name is
+ * Where each marker goes: the circle is on its point (a point outside the zone is brought in, and
+ * circles that would cover one another move apart along the line of their points) and the name is
  * attached to it, directly below or directly above, across its circle. Each name takes the longest
  * text that touches no other circle and no other name; the names with the least room choose first.
  * No random number: same lineup, same screen.
@@ -250,9 +266,9 @@ export function placeMarkers(
   frame: PlacementFrame,
   markers: readonly MarkerSpec[],
 ): readonly PlacedMarker[] {
-  const rows = [...markers]
-    .sort(byId)
-    .map<Row>((spec) => ({ circle: circleAt(spec, frame), spec }));
+  const specs = [...markers].sort(byId);
+  const circles = circlesOf(specs, frame);
+  const rows = specs.map<Row>((spec, index) => ({ circle: circles[index] as Circle, spec }));
   const choices = rows
     .map<Choice>((row) => ({ row, candidates: candidatesOf(row, rows, frame) }))
     .sort(byRoom);

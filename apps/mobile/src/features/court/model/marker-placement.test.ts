@@ -1,9 +1,16 @@
 import { getServeAlignment } from "@sacou/match-engine";
-import { FORMATION_SYSTEMS, ROTATION_SLOTS, type FormationPhase } from "@sacou/volley-rules";
+import {
+  FORMATION_SYSTEMS,
+  ROTATION_SLOTS,
+  validateOverlap,
+  type CourtPoint,
+  type FormationPhase,
+  type RotationSlot,
+} from "@sacou/volley-rules";
 import { describe, expect, test } from "vitest";
 
 import { createScaledTokens, shortSide, type ScaledTokens } from "../../../theme/scale";
-import { MARKER_ZONE_MARGIN } from "../court.data";
+import { HALF, MARKER_ZONE_MARGIN } from "../court.data";
 import { placeOnHalfCourt, type CourtEnd } from "./court-geometry";
 import { computeCourtLayout, type CourtLayout } from "./court-layout";
 import type { PlayerChipModel, TeamPanelModel } from "./court-screen.types";
@@ -107,6 +114,18 @@ function panelOf({ names, phase, system, setterZone, hasSetPoint }: PanelOptions
 
 const PERCENT = 100;
 
+/** Half-width of the test circles, in pixels. */
+const CIRCLE_REACH = 15;
+
+function distanceOf(a: { x: number; y: number }, b: { x: number; y: number }): number {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function wantedOf({ chip }: DrawnMarker, { end }: TeamMarkersInput, side: number) {
+  const wanted = placeOnHalfCourt(chip.point, end);
+  return { x: (wanted.x / PERCENT) * side, y: (wanted.y / PERCENT) * side };
+}
+
 function farFromOthers(first: DrawnMarker, second: DrawnMarker, apart: number): boolean {
   return Math.hypot(first.placed.x - second.placed.x, first.placed.y - second.placed.y) >= apart;
 }
@@ -166,7 +185,15 @@ function problemsOf(input: TeamMarkersInput, squeezed = true): readonly string[]
       (frame.column === null || !overlaps(wantedBox, frame.column));
     const moved =
       Math.abs(marker.placed.x - x) > EPSILON || Math.abs(marker.placed.y - y) > EPSILON;
-    if (insideZone && moved) found.push(`${who}: the circle is not on the point of the formation`);
+    const crowded = drawn.some(
+      (other, otherIndex) =>
+        otherIndex !== index &&
+        distanceOf(wantedOf(other, input, frame.side), { x, y }) <
+          radius + reachOf(other, input.tokens),
+    );
+    if (insideZone && moved && !crowded) {
+      found.push(`${who}: the circle is not on the point of the formation`);
+    }
     if (!within(circle, frame.bounds)) found.push(`${who}: the circle leaves the zone`);
     if (frame.column !== null && overlaps(circle, frame.column)) {
       found.push(`${who}: the circle covers the column`);
@@ -188,6 +215,10 @@ function problemsOf(input: TeamMarkersInput, squeezed = true): readonly string[]
     if (!attached) found.push(`${who}: the name is not right ${side} its circle`);
     drawn.forEach((other, otherIndex) => {
       if (otherIndex === index) return;
+      const touching = radius + reachOf(other, input.tokens) - EPSILON;
+      if (otherIndex > index && !farFromOthers(marker, other, touching)) {
+        found.push(`${who}: the circle covers the circle of ${other.chip.displayName}`);
+      }
       // A circle almost on this one (the formation stacks them) may touch its name.
       const apart = radius + reachOf(other, input.tokens) + frame.gap;
       const room = squeezed ? frame.gap + (name.bottom - name.top) : 0;
@@ -203,6 +234,34 @@ function problemsOf(input: TeamMarkersInput, squeezed = true): readonly string[]
   });
 }
 
+/** Back from the screen to the half court of the formation: the inverse of `placeOnHalfCourt`. */
+function courtPointOf({ x, y }: { x: number; y: number }, end: CourtEnd, side: number): CourtPoint {
+  const across = x / side;
+  const down = y / side;
+  switch (end) {
+    case "bottom":
+      return { x: across, y: down };
+    case "top":
+      return { x: 1 - across, y: 1 - down };
+    case "left":
+      return { x: down, y: 1 - across };
+    case "right":
+      return { x: 1 - down, y: across };
+  }
+}
+
+/** The circles as drawn still keep the overlap rule of the rotation: nobody crosses a neighbor. */
+function rotationProblemsOf(input: TeamMarkersInput): readonly string[] {
+  const drawn = layoutTeamMarkers(input);
+  const side = placementFrame(input).side;
+  const positions = Object.fromEntries(
+    drawn.map((marker) => [marker.chip.zone, courtPointOf(marker.placed, input.end, side)]),
+  ) as Record<RotationSlot, CourtPoint>;
+  const phase: FormationPhase = input.panel.isServing ? "serving" : "receiving";
+  const check = validateOverlap(positions, { mode: "fivb-2025-28", phase });
+  return check.ok ? [] : [`the drawn circles break the rotation: ${JSON.stringify(check.error)}`];
+}
+
 function checkAll(phone: Phone, ends: readonly CourtEnd[]): readonly string[] {
   return ends.flatMap((end) =>
     [SHORT_NAMES, LONG_NAMES].flatMap((list) =>
@@ -213,7 +272,9 @@ function checkAll(phone: Phone, ends: readonly CourtEnd[]): readonly string[] {
               const panel = panelOf({ names: list, phase, system, setterZone, hasSetPoint });
               const input = { panel, layout: layoutOf(phone), tokens: tokensOf(phone), end };
               const where = `${String(phone.width)}+${String(phone.insetLeft)} ${end} ${list[0]} ${phase} ${system} z${String(setterZone)} sp=${String(hasSetPoint)}`;
-              return problemsOf(input).map((problem) => `${where}: ${problem}`);
+              return [...problemsOf(input), ...rotationProblemsOf(input)].map(
+                (problem) => `${where}: ${problem}`,
+              );
             }),
           ),
         ),
@@ -284,6 +345,28 @@ describe("a team with a libero (seven circles and the badge)", () => {
       expect(problemsOf(input)).toEqual([]);
     }
   });
+});
+
+describe("the 5x1 stack at the net in rotation 4 (R107)", () => {
+  test.each(LANDSCAPE_ENDS)(
+    "the setter and the middle never cover each other at the %s end",
+    (end) => {
+      const phone = LANDSCAPE_PHONES[1] as Phone;
+      const panel = panelOf({
+        names: SHORT_NAMES,
+        phase: "receiving",
+        system: "5x1",
+        setterZone: 4,
+        hasSetPoint: false,
+      });
+      const tokens = tokensOf(phone);
+      const drawn = layoutTeamMarkers({ panel, layout: layoutOf(phone), tokens, end });
+      const inZone = (zone: number) => drawn.find(({ chip }) => chip.zone === zone) as DrawnMarker;
+      const [setter, middle] = [inZone(4), inZone(3)];
+      const touching = reachOf(setter, tokens) + reachOf(middle, tokens);
+      expect(farFromOthers(setter, middle, touching - EPSILON)).toBe(true);
+    },
+  );
 });
 
 describe("the server stays whole inside the zone", () => {
@@ -362,8 +445,8 @@ describe("long names on a large landscape screen", () => {
   );
 });
 
-describe("two circles on nearly the same point", () => {
-  test("both stay on their points and their names go to opposite sides", () => {
+describe("two circles on nearly the same point (R107)", () => {
+  test("move apart along the line of their points until they only touch", () => {
     const frame = {
       end: "left",
       side: 300,
@@ -374,16 +457,19 @@ describe("two circles on nearly the same point", () => {
     const spec = (id: string, x: number) => ({
       id,
       point: { x, y: 0.5 },
-      radius: 15,
-      reach: 15,
+      radius: CIRCLE_REACH,
+      reach: CIRCLE_REACH,
       names: [{ text: id, width: 60 }],
       nameHeight: 16,
     });
     const [first, second] = placeMarkers(frame, [spec("one", 0.5), spec("two", 0.52)]);
     const wanted = (x: number) => placeOnHalfCourt({ x, y: 0.5 }, "left");
+    const middle = ((wanted(0.5).y + wanted(0.52).y) / HALF / PERCENT) * frame.side;
+    const touching = CIRCLE_REACH * HALF;
     expect(first?.x).toBeCloseTo((wanted(0.5).x / PERCENT) * frame.side, 6);
     expect(second?.x).toBeCloseTo((wanted(0.52).x / PERCENT) * frame.side, 6);
-    expect(first?.name.side).not.toBe(second?.name.side);
+    expect(first?.y).toBeCloseTo(middle - touching / HALF, 3);
+    expect(second?.y).toBeCloseTo(middle + touching / HALF, 3);
     expect(overlaps(first?.name.box as Rect, second?.name.box as Rect)).toBe(false);
   });
 });
