@@ -328,6 +328,7 @@ public sealed partial class StatsRoutesTests(IntegrationDatabase database) : IAs
             ["groupId"] = world.GroupId.ToString(),
             ["roundId"] = round,
             ["courtSessionId"] = phone.CourtSessionId.ToString(),
+            ["matchId"] = phone.MatchId.ToString(),
             ["memberId"] = world.MemberIds[A.Player].ToString(),
         };
 
