@@ -21,6 +21,7 @@ import { GroupStatsRow } from "./GroupStatsRow";
 import { MyMatchesSection } from "./MyMatchesSection";
 import { PlayerCardView } from "./PlayerCardView";
 import { StatTile } from "./StatTile";
+import { TrendLine } from "./TrendLine";
 
 type LoadedView = Extract<ProfileView, { readonly kind: "ready" | "empty" }>;
 
@@ -241,6 +242,7 @@ function Numbers({ view }: NumbersProps) {
             <StatTile key={tile.key} tile={tile} />
           ))}
         </View>
+        <TrendLine />
       </View>
       {rows.length === 0 ? null : (
         <View style={{ gap: tokens.spacing.s }}>

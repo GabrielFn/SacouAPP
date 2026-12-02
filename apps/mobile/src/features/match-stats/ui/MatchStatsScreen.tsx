@@ -12,7 +12,7 @@ import type { CachedReportView } from "../../profile/model/my-matches-view";
 import { useMatchStats } from "../hooks/use-match-stats";
 import { matchStatsModelOf, type MatchStatsModel, type TeamList } from "../model/match-stats-model";
 import type { MatchTarget } from "../queries/match-stats-queries";
-import { SetChart, StatsCard, TeamFigureLine, TeamListBlock } from "./MatchStatsParts";
+import { SetChart, StatsCard, TeamFigureLine, TeamListBlock, YouCard } from "./MatchStatsParts";
 
 const texts = strings.stats.match;
 
@@ -67,7 +67,7 @@ export function MatchStatsReady({ model, stale }: MatchStatsReadyProps) {
           <SetChart key={set.key} set={set} />
         ))}
       </StatsCard>
-      {/* R105 S3: "Você nesta partida" (`me` of the answer) comes in here, between the score and the teams. */}
+      {model.you === null ? null : <YouCard you={model.you} />}
       {model.comparisons.map((comparison) => (
         <StatsCard key={comparison.title} title={comparison.title}>
           {comparison.figures.map((figure) => (

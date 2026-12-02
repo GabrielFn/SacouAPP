@@ -61,8 +61,8 @@ describe("the figures of screen 'Partida' (R105 S2, criterion 11)", () => {
   });
 
   test("the outcome names the side that won, or says there was none", () => {
-    expect(matchStatsModelOf(STATS).outcome).toBe("Vitória da A Laranja");
-    expect(matchStatsModelOf({ ...STATS, winner: "b" }).outcome).toBe("Vitória da B Azul");
+    expect(matchStatsModelOf(STATS).outcome).toBe("Vitória do time Laranja");
+    expect(matchStatsModelOf({ ...STATS, winner: "b" }).outcome).toBe("Vitória do time Azul");
     expect(matchStatsModelOf({ ...STATS, winner: null }).outcome).toBe("Sem vencedor");
   });
 

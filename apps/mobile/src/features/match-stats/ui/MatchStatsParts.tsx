@@ -6,7 +6,10 @@ import { useTheme } from "../../../theme/theme-context";
 import { Card } from "../../../ui/Card";
 import { Text } from "../../../ui/Text";
 import { teamSwatch } from "../../draw/ui/team-swatch";
-import type { SetModel, TeamFigure, TeamList, TeamTag } from "../model/match-stats-model";
+import { strings } from "../../../strings/pt-BR";
+import type { SetModel, TeamFigure, TeamList, TeamTag, YouModel } from "../model/match-stats-model";
+
+const texts = strings.stats.match;
 
 /** The chart is this many times wider than tall, at any width. */
 const CHART_ASPECT_RATIO = 2.4;
@@ -160,6 +163,31 @@ export function SetChart({ set }: SetChartProps) {
           ))}
         </Svg>
       </View>
+    </View>
+  );
+}
+
+export interface YouCardProps {
+  readonly you: YouModel;
+}
+
+/** "Você nesta partida" (R105 S3): the person's team, whether they played, and their own numbers. */
+export function YouCard({ you }: YouCardProps) {
+  const { tokens } = useTheme();
+  return (
+    <View accessible accessibilityLabel={you.accessibilityLabel}>
+      <StatsCard title={texts.you.title}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.spacing.s }}>
+          <TeamName tag={you.team} />
+          <Text variant="bodyStrong">{you.status}</Text>
+        </View>
+        {you.note === null ? null : <Text variant="muted">{you.note}</Text>}
+        {you.lines.map((line) => (
+          <FigureLine key={line.key} figure={line.figure}>
+            <LineLabel>{line.label}</LineLabel>
+          </FigureLine>
+        ))}
+      </StatsCard>
     </View>
   );
 }
