@@ -44,10 +44,11 @@ export interface MatchStatsBodyProps {
 
 /** Criteria 17 and 19: the match, kept or fresh; or why it is not here, with "Tentar de novo". */
 export function MatchStatsBody({ view, onRetry }: MatchStatsBodyProps) {
-  if (view.kind === "ready") {
-    return <MatchStatsReady model={matchStatsModelOf(view.report)} stale={view.stale} />;
-  }
-  return <CachedReportFallback view={view} texts={texts} onRetry={onRetry} />;
+  return view.kind === "ready" ? (
+    <MatchStatsReady model={matchStatsModelOf(view.report)} stale={view.stale} />
+  ) : (
+    <CachedReportFallback view={view} texts={texts} onRetry={onRetry} />
+  );
 }
 
 export interface MatchStatsReadyProps {

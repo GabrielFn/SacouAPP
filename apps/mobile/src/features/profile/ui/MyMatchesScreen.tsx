@@ -32,10 +32,11 @@ export interface MyMatchesBodyProps {
 }
 
 export function MyMatchesBody({ view, onRetry }: MyMatchesBodyProps) {
-  if (view.kind === "ready") {
-    return <MatchRounds rounds={matchRoundsOf(view.report)} stale={view.stale} />;
-  }
-  return <CachedReportFallback view={view} texts={texts} onRetry={onRetry} />;
+  return view.kind === "ready" ? (
+    <MatchRounds rounds={matchRoundsOf(view.report)} stale={view.stale} />
+  ) : (
+    <CachedReportFallback view={view} texts={texts} onRetry={onRetry} />
+  );
 }
 
 export interface MatchRoundsProps {
