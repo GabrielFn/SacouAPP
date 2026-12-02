@@ -1,3 +1,4 @@
+import { plural } from "./plural";
 import { skillLevelsStrings } from "./skill-levels.pt-BR";
 
 /** Texts of the quick profile (screen 27), on the first access and when edited from the account. */
@@ -45,13 +46,13 @@ export const profileStrings = {
     formerGroup: "Ex-jogador",
     groupRow: {
       summary: (matches: number, winRate: string, wins: number) =>
-        `${String(matches)} partidas · ${winRate} (${String(wins)} ${wins === 1 ? "vitória" : "vitórias"})`,
+        `${plural(matches, "partida", "partidas")} · ${winRate} (${plural(wins, "vitória", "vitórias")})`,
     },
     /** "Últimas 5 rodadas: 18 partidas, 61% de vitórias, saldo +14" (R105 S3). */
     trend: {
       title: (rounds: number) =>
         rounds === 1 ? "Última rodada" : `Últimas ${String(rounds)} rodadas`,
-      matches: (matches: number) => `${String(matches)} ${matches === 1 ? "partida" : "partidas"}`,
+      matches: (matches: number) => plural(matches, "partida", "partidas"),
       winRate: (rate: string) => `${rate} de vitórias`,
       plusMinus: (value: string) => `saldo ${value}`,
       line: (title: string, parts: readonly string[]) => `${title}: ${parts.join(", ")}`,

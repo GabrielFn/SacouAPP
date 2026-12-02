@@ -1,6 +1,4 @@
-function plural(amount: number, one: string, many: string): string {
-  return `${String(amount)} ${amount === 1 ? one : many}`;
-}
+import { plural } from "./plural";
 
 /** Screen "Partida" (R105 S2): the general data of one finished match. */
 export const statsStrings = {

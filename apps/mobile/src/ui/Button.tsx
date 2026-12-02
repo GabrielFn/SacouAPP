@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import { Pressable } from "react-native";
 
 import { useTheme } from "../theme/theme-context";
 import type { ScaledTokens } from "../theme/scale";
 import type { Theme } from "../theme/themes";
 import { fontFamilies } from "../theme/tokens.data";
 
+import { PressableScale } from "./PressableScale";
 import { Text } from "./Text";
 
 export type ButtonVariant =
@@ -98,7 +98,7 @@ export function Button({
   const look = lookOf(variant, colors);
   const off = disabled || busy;
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole={isLink ? "link" : "button"}
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
@@ -109,6 +109,6 @@ export function Button({
     >
       {renderIcon === undefined ? null : renderIcon(look.foreground)}
       <Text style={labelStyleOf(isLink, look.foreground, tokens)}>{label}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }

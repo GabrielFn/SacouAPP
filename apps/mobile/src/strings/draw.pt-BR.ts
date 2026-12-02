@@ -1,17 +1,15 @@
 /** Texts of the draw (screen 07, Sorteio.dc.html). The levels are formatted elsewhere ("3,7"). */
 
-function plural(amount: number, one: string, many: string): string {
-  return amount === 1 ? one : many;
-}
+import { plural } from "./plural";
 
 function reservesPart(reserves: number): string {
-  return reserves === 0 ? "" : ` + ${String(reserves)} ${plural(reserves, "reserva", "reservas")}`;
+  return reserves === 0 ? "" : ` + ${plural(reserves, "reserva", "reservas")}`;
 }
 
 export const drawStrings = {
   /** "Racha de terça · 14 confirmados". */
   header: (groupName: string, confirmed: number) =>
-    `${groupName} · ${String(confirmed)} ${plural(confirmed, "confirmado", "confirmados")}`,
+    `${groupName} · ${plural(confirmed, "confirmado", "confirmados")}`,
   /** "2 times de 6 + 2 reservas", "2 times de 5", "4 times de 2 + 1 reserva". */
   title: (teams: number, perTeam: number, reserves: number) =>
     `${String(teams)} times de ${String(perTeam)}${reservesPart(reserves)}`,
@@ -56,7 +54,7 @@ export const drawStrings = {
         ? `${name} saiu da lista. Monte de novo.`
         : `${name} e mais ${String(others)} saíram da lista. Monte de novo.`,
     arrived: (amount: number) =>
-      `${String(amount)} ${plural(amount, "confirmou", "confirmaram")} depois. Monte de novo para incluir.`,
+      `${plural(amount, "confirmou", "confirmaram")} depois. Monte de novo para incluir.`,
   },
   /** The strip above the meter, for admins and co-admins (E6.12, criteria 67 and 69). */
   notes: {
@@ -94,8 +92,7 @@ export const drawStrings = {
       others === 0
         ? `${name} saiu da lista. Sorteie de novo.`
         : `${name} e mais ${String(others)} saíram da lista. Sorteie de novo.`,
-    arrived: (amount: number) =>
-      `${String(amount)} ${plural(amount, "confirmou", "confirmaram")} depois do sorteio.`,
+    arrived: (amount: number) => `${plural(amount, "confirmou", "confirmaram")} depois do sorteio.`,
   },
   blocked: {
     forbidden: "Só admins sorteiam os times.",

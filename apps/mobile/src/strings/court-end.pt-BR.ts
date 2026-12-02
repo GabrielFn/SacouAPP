@@ -1,5 +1,7 @@
 // Texts of the end of a set and of a match (screens 25 and 11, E4.10). Plain functions interpolate.
 
+import { plural } from "./plural";
+
 export const courtEndStrings = {
   setEnd: {
     title: (setNumber: number) => `Fim do set ${String(setNumber)}?`,
@@ -35,7 +37,8 @@ export const courtEndStrings = {
     sameTeams: "Ninguém esperando. Os mesmos times.",
     nobodyLeaves: "Sem vencedor: ninguém sai.",
     lost: (team: string) => `${team} perdeu`,
-    winnerLeft: (team: string, wins: number) => `${team} saiu após ${String(wins)} vitórias`,
+    winnerLeft: (team: string, wins: number) =>
+      `${team} saiu após ${plural(wins, "vitória", "vitórias")}`,
     teamEnters: (names: string) =>
       `entra o time de ${names}. A escalação começa pela ordem de chegada.`,
     partialExit: (team: string, waiting: number, leaving: number, criterion: string) =>
