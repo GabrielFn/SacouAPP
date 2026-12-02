@@ -16,18 +16,15 @@ export const statsStrings = {
     /** "Vitória da A Laranja"; a match without a winner (ADR 0032). */
     winner: (team: string) => `Vitória da ${team}`,
     noWinner: "Sem vencedor",
-    setsTitle: "Placar por set",
     /** "1º set". */
     set: (setNumber: number) => `${String(setNumber)}º set`,
     /** Team A first: "25 × 21". */
     score: (pointsA: number, pointsB: number) => `${String(pointsA)} × ${String(pointsB)}`,
     scoreLabel: (pointsA: number, pointsB: number) => `${String(pointsA)} a ${String(pointsB)}`,
     noSets: "Nenhum ponto marcado nesta partida.",
-    evolutionTitle: "Evolução do placar",
     /** What a screen reader says for the chart of a set. */
     evolutionLabel: (set: string, teamA: string, pointsA: number, teamB: string, pointsB: number) =>
       `Evolução do placar do ${set}: ${teamA} ${String(pointsA)}, ${teamB} ${String(pointsB)}`,
-    teamsTitle: "Os times",
     longestRun: "Maior sequência de pontos",
     /** "5 pontos". */
     run: (points: number) => plural(points, "ponto", "pontos"),

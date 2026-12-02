@@ -5,12 +5,14 @@ import type { MatchStats, MatchTeamStats } from "../../../services/api/sacou-api
 import { createScaledTokens } from "../../../theme/scale";
 import { accessibilityFloors } from "../../../theme/tokens.data";
 import { matchStatsModelOf } from "../model/match-stats-model";
-import { MatchStatsBody, MatchStatsReady } from "./MatchStatsScreen";
+import { MatchStatsBody, MatchStatsReady, MatchStatsScreen } from "./MatchStatsScreen";
 
 const EMPTY = vi.hoisted(() => function EmptyState() {});
 const LOADING = vi.hoisted(() => function LoadingState() {});
 const BANNER = vi.hoisted(() => function OfflineBanner() {});
 const TEXT = vi.hoisted(() => function Text() {});
+const BACK_BAR = vi.hoisted(() => function BackBar() {});
+const USE_STATS = vi.hoisted(() => vi.fn());
 const POLYLINE = vi.hoisted(() => function Polyline() {});
 const TOKENS = vi.hoisted(() => ({
   spacing: {},
@@ -18,7 +20,7 @@ const TOKENS = vi.hoisted(() => ({
   radii: {},
   sizes: { minTouchTarget: "touch-floor" },
 }));
-const LEAVES: readonly unknown[] = [EMPTY, LOADING, BANNER, TEXT, POLYLINE];
+const LEAVES: readonly unknown[] = [BACK_BAR, EMPTY, LOADING, BANNER, TEXT, POLYLINE];
 
 vi.mock("react-native", () => ({ View: "View" }));
 vi.mock("react-native-svg", () => ({ default: "Svg", Polyline: POLYLINE }));
@@ -29,9 +31,9 @@ vi.mock("../../../ui/Text", () => ({ Text: TEXT }));
 vi.mock("../../../ui/EmptyState", () => ({ EmptyState: EMPTY }));
 vi.mock("../../../ui/LoadingState", () => ({ LoadingState: LOADING }));
 vi.mock("../../../ui/OfflineBanner", () => ({ OfflineBanner: BANNER }));
-vi.mock("../../../ui/BackBar", () => ({ BackBar: () => null }));
+vi.mock("../../../ui/BackBar", () => ({ BackBar: BACK_BAR }));
 vi.mock("../../../ui/Screen", () => ({ Screen: () => null }));
-vi.mock("../hooks/use-match-stats", () => ({ useMatchStats: () => ({}) }));
+vi.mock("../hooks/use-match-stats", () => ({ useMatchStats: USE_STATS }));
 
 interface Props {
   readonly children?: ReactNode;
@@ -173,5 +175,23 @@ describe("screen 'Partida' (R105 S2, criteria 11, 14 to 16 and 19)", () => {
     expect(busy[0]?.actions?.map((action) => action.label)).toEqual(["Tentar de novo"]);
     busy[0]?.actions?.[0]?.onPress();
     expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("title of the back bar", () => {
+  const target = { groupId: "g", roundId: "r", matchId: "m" };
+  const titleWith = (caption: string | null): string | undefined => {
+    USE_STATS.mockReturnValue({ view: { kind: "loading" }, caption, retry: vi.fn() });
+    return propsOf(MatchStatsScreen({ target }), BACK_BAR)[0]?.title;
+  };
+
+  test("is the date and the group when the list is cached", () => {
+    expect(titleWith("ter., 24 de nov. · Racha de terça")).toBe(
+      "ter., 24 de nov. · Racha de terça",
+    );
+  });
+
+  test("is the neutral 'Partida' with no caption (deep link, reopened offline)", () => {
+    expect(titleWith(null)).toBe("Partida");
   });
 });

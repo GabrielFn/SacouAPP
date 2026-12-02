@@ -49,11 +49,13 @@ function MatchRowFrame({ line, last, children, trailing }: MatchRowFrameProps) {
 /** A match of a group the person is in: an arrow, and the tap opens "Partida" (R105 S2, criterion 11). */
 export function MatchRow(props: MatchRowProps) {
   const router = useRouter();
+  const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={props.line.accessibilityLabel}
       accessibilityHint={strings.stats.match.openHint}
+      android_ripple={{ color: colors.borderDivider }}
       onPress={() => {
         router.push(matchStatsHref(props.line.target));
       }}

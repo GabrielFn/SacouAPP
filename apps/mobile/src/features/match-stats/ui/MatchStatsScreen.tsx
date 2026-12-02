@@ -27,7 +27,7 @@ export function MatchStatsScreen({ target }: MatchStatsScreenProps) {
   return (
     <Screen scroll>
       <View style={{ gap: tokens.spacing.xs }}>
-        <BackBar title={caption ?? ""} fallbackHref={meRoutes.matches} />
+        <BackBar title={caption ?? texts.title} fallbackHref={meRoutes.matches} />
         <Text variant="display" displaySize="summaryTitle" accessibilityRole="header">
           {texts.title}
         </Text>
