@@ -573,3 +573,10 @@ a {
     width: min(100%, 21.5rem);
   }
 }
+
+.card--accent .peek img {
+  height: calc(100% - 0.5rem);
+  object-fit: contain;
+  object-position: top;
+  background: #f5f0e6;
+}
