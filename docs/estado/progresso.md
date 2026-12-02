@@ -96,6 +96,7 @@
 | R106 | Feita | Defeito achado pelo Gabriel: "Pular" no perfil rápido deixava a aba Eu girando para sempre. Apelido obrigatório no primeiro acesso (muda a resposta 40); aba Eu sem perfil mostra "Complete seu perfil". PR #318: dev Sonnet, revisor Opus aprovou, testador Sonnet 5/5; o emulador achou um teste em `src/app` que quebrava o bundle (corrigido pelo orquestrador), depois ok.
 
 ## Em andamento
+- 02/12/2026, tarde: **API da R105 em produção** e **versão 7 do app enviada para análise na Play Store** (lançamento completo, Brasil). Próximo passo no [diário de 02/12](sessoes/2026-12-02.md).
 - 02/12/2026, manhã: **R105 feita** (#326 e #328 na `main`; conferência de S3+S4 no emulador aprovada). Próximo passo no [diário de 02/12](sessoes/2026-12-02.md).
 - 01/12/2026, tarde: **R102 feita** (#304, #306), **R103 feita** (#305), **R104 feita** (#311, EAS Update publicado) e **#307** (override do `cross-spawn`, alerta crítico GHSA-ghv9-86vm-4v8m que reprovava o `pnpm audit` de todo PR). **R103** aprovada no código (#305 e #308), em teste com dois emuladores. Merge liberado no modo automático pela regra `Bash(gh pr merge:*)` em `.claude/settings.local.json` (Gabriel, 01/12). Próximo passo no [diário de 01/12](sessoes/2026-12-01.md), seção "Tarde".
 - 01/12/2026, madrugada: **E6.9 e E6.13 feitas**, API em produção (`69172d0f`) e EAS Update `production` (`f1bc86f9`). CI da API em 4 partes paralelas (#301, ~8 min). Próximo passo no [diário de 01/12](sessoes/2026-12-01.md).
