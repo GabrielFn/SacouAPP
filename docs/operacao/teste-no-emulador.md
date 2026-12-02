@@ -38,7 +38,7 @@ Sem argumento ele usa a conta mais recente do banco (a que você acabou de criar
 
 **Limites:** as rodadas encerradas ficam datadas de hoje (a API não cria rodada no passado). Rodar duas vezes na mesma conta é recusado (o grupo "Vôlei de Quinta" já existe); para repetir, recrie o banco (`docker compose down -v`). Se o comando parar no meio, recrie o banco também.
 
-**Segurança:** o comando recusa rodar se `ASPNETCORE_ENVIRONMENT` não for exatamente `Development` ou se o banco não estiver em `localhost`/`127.0.0.1` (nunca o Neon de teste nem o de produção); a recusa não imprime a conexão. Não é rota HTTP: a API roda dentro do próprio processo do comando, sem abrir porta, com tokens assinados por uma chave gerada em memória. Código em `apps/api/tools/Sacou.DevSeed`; o teste da recusa é `SeedGuardTests`.
+**Segurança:** o comando recusa rodar se `ASPNETCORE_ENVIRONMENT` não for exatamente `Development` ou se o banco não estiver em `localhost`, `127.0.0.1` ou `::1` (nunca o Neon de teste nem o de produção); a recusa não imprime a conexão. Não é rota HTTP: a API roda dentro do próprio processo do comando, sem abrir porta, com tokens assinados por uma chave gerada em memória. Código em `apps/api/tools/Sacou.DevSeed`; o teste da recusa é `SeedGuardTests`.
 
 ## Como dirigir
 

@@ -631,3 +631,9 @@ Superfície nova: os jobs `sacou-backup-test` e `sacou-backup` (sem porta nem en
 | T | Imagem trocada no Docker Hub | Imagem por digest, a mesma do teste de integração (`test:tooling`) | A cota anônima do Docker Hub pode falhar o job (R3; alerta) |
 | D, R | Backup quebrado sem ninguém saber | Alerta por e-mail de ausência: nenhuma execução bem-sucedida de um job em 26 h (cobre agendamento que não chama, workflow que falha e job que falha); ensaio de restauração mensal | O alerta só vale para um job que já teve uma execução bem-sucedida (passo 4 de [`backup.md`](../operacao/backup.md)); a cobrança da condição precisa ser conferida pelo Gabriel (ADR 0082, D7) |
 | I | Restauração ressuscita conta excluída | O comando `reapply-deletions` reexclui, a partir das marcas `identity.deleted_accounts` do banco atual, antes de o banco voltar à API (seção "Reexclusão depois de restaurar", ADR 0087) | Bloqueio (ADR 0082, D10) até o primeiro ensaio com o comando; o Restore do Neon não o chama (resposta 230, aceito) |
+
+## Massa de dados do emulador (`Sacou.DevSeed`)
+
+| STRIDE | Ameaça | Barreira | Resta |
+|---|---|---|---|
+| E, T | Ferramenta de massa grava num banco que não é o local, ou forja token | Tokens assinados por chave gerada em memória, só dentro do processo da ferramenta (`ConfigureWebHost`, sem porta). `SeedGuard` recusa se o ambiente não for exatamente `Development`, se o host não for `localhost`, `127.0.0.1` ou `::1`, com vários hosts ou com socket unix. A ferramenta não entra na imagem Docker (o Dockerfile copia só `apps/api/src`) | Risco aceito: um túnel `ssh -L` em `localhost` passa pela checagem de host (o Neon ainda recusaria sem o SNI e o SSL) |

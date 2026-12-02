@@ -13,6 +13,7 @@ public sealed class SeedGuardTests
     {
         Assert.Null(SeedGuard.Refusal("Development", Local));
         Assert.Null(SeedGuard.Refusal("Development", Local.Replace("localhost", "127.0.0.1", StringComparison.Ordinal)));
+        Assert.Null(SeedGuard.Refusal("Development", Local.Replace("localhost", "::1", StringComparison.Ordinal)));
     }
 
     [Theory]
@@ -28,6 +29,7 @@ public sealed class SeedGuardTests
     [InlineData("Host=ep-cool-name-123456.sa-east-1.aws.neon.tech;Database=neondb;Username=u;Password=p")]
     [InlineData("Host=10.0.0.5;Database=postgres;Username=u;Password=p")]
     [InlineData("Host=localhost.evil.example;Database=postgres;Username=u;Password=p")]
+    [InlineData("Host=localhost,x.neon.tech;Database=postgres;Username=u;Password=p")]
     [InlineData("not a connection string")]
     [InlineData("")]
     [InlineData(null)]

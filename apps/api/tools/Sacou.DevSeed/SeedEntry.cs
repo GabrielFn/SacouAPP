@@ -53,6 +53,11 @@ internal static class SeedEntry
             await Console.Error.WriteLineAsync($"seed: failed: {refused.Message}");
             return Failed;
         }
+        catch (Exception)
+        {
+            await Console.Error.WriteLineAsync("seed: failed unexpectedly");
+            return Failed;
+        }
     }
 
     private static string? ArgumentValue(string[] arguments, string name)
