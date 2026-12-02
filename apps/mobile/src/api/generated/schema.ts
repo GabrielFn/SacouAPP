@@ -753,6 +753,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/groups/{groupId}/rounds/{roundId}/matches/{matchId}/stats": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["GetMatchStats"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/groups/{groupId}/rounds/{roundId}/mvp-voting": {
     parameters: {
       query?: never;
@@ -1086,6 +1102,88 @@ export interface components {
       lastPosition: number;
       /** Format: int32 */
       eventCount: number;
+    };
+    MatchMemberPointsReport: {
+      /** Format: int32 */
+      attack: number;
+      /** Format: int32 */
+      block: number;
+      /** Format: int32 */
+      ace: number;
+      /** Format: int32 */
+      other: number;
+    };
+    MatchMemberReport: {
+      side: components["schemas"]["SummarySide"];
+      onCourt: boolean;
+      /** Format: int32 */
+      plusMinus: number;
+      /** Format: int32 */
+      serves: null | number;
+      /** Format: int32 */
+      servePointsWon: null | number;
+      pointsByKind: null | components["schemas"]["MatchMemberPointsReport"];
+    };
+    MatchRotationReport: {
+      /** Format: int32 */
+      index: number;
+      /** Format: int32 */
+      rallies: number;
+      /** Format: int32 */
+      won: number;
+    };
+    MatchSetReport: {
+      /** Format: int32 */
+      pointsA: number;
+      /** Format: int32 */
+      pointsB: number;
+      rallies: ("a" | "b")[];
+    };
+    MatchStatsReport: {
+      /** Format: uuid */
+      matchId: string;
+      /** Format: uuid */
+      roundId: string;
+      modality: string;
+      winner: null | components["schemas"]["SummarySide"];
+      individualPoints: boolean;
+      sets: components["schemas"]["MatchSetReport"][];
+      teams: components["schemas"]["MatchTeamsReport"];
+      me: null | components["schemas"]["MatchMemberReport"];
+    };
+    MatchTallyReport: {
+      /** Format: int32 */
+      rallies: number;
+      /** Format: int32 */
+      won: number;
+    };
+    MatchTeamPointsReport: {
+      /** Format: int32 */
+      attack: number;
+      /** Format: int32 */
+      block: number;
+      /** Format: int32 */
+      ace: number;
+      /** Format: int32 */
+      other: number;
+      /** Format: int32 */
+      opponentError: number;
+      /** Format: int32 */
+      unattributed: number;
+    };
+    MatchTeamReport: {
+      /** Format: int32 */
+      points: number;
+      /** Format: int32 */
+      longestRun: number;
+      serve: components["schemas"]["MatchTallyReport"];
+      reception: components["schemas"]["MatchTallyReport"];
+      rotations: null | components["schemas"]["MatchRotationReport"][];
+      pointsByKind: null | components["schemas"]["MatchTeamPointsReport"];
+    };
+    MatchTeamsReport: {
+      a: components["schemas"]["MatchTeamReport"];
+      b: components["schemas"]["MatchTeamReport"];
     };
     MemberLevelResponse: {
       /** Format: uuid */
@@ -7031,6 +7129,95 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["RoundSummaryReport"];
+        };
+      };
+      /** @description Not signed in, or the ID token was refused. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"];
+        };
+      };
+      /** @description The body is over the route's limit. */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The app's native build is below the minimum (code api.app-outdated, ADR 0084). */
+      426: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests from this user (code api.rate-limited): try again after Retry-After seconds. */
+      429: {
+        headers: {
+          /** @description Seconds to wait before trying again. */
+          "Retry-After": number;
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description The ID token cannot be checked now: try again after Retry-After seconds. */
+      503: {
+        headers: {
+          /** @description Seconds to wait before trying again. */
+          "Retry-After": number;
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  GetMatchStats: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        groupId: string;
+        roundId: string;
+        matchId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MatchStatsReport"];
         };
       };
       /** @description Not signed in, or the ID token was refused. */

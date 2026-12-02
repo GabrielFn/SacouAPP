@@ -13,12 +13,13 @@ const GROUP_KEY_LENGTH = 2;
 const CHILD_KEY_LENGTH = 3;
 const ROUND_KEY_LENGTH = 4;
 const ROUND_CHILD_KEY_LENGTH = 5;
+const ROUND_MATCH_KEY_LENGTH = 6;
 
 /** What is kept under a group: the members, the settings and the rounds (the venue is free text, ADR 0049 and 0054). */
 const PERSISTED_CHILDREN: ReadonlySet<unknown> = new Set(["members", "settings", "rounds"]);
 
 /**
- * The allow list of the persisted cache (D6): the groups, a group, its members, its settings, its rounds and one round and its summary (the screen opens without a network on the court, ADR 0054). The
+ * The allow list of the persisted cache (D6): the groups, a group, its members, its settings, its rounds and one round, its summary and each of its matches on screen "Partida" (R105: ids and integers; the screen opens without a network on the court, ADR 0054). The
  * default is not to persist: `["me"]` (the internal user ID; of `["me", "profile"]` only the nickname is written, never the level nor the positions: see `cache-persister.ts`; `["me", "stats"]` is the person's own whole numbers, with no rating; `["me", "matches"]` their finished matches, ids, the group name and integers), the invites and the saved templates (admin
  * only) and anything unknown stay out.
  */
@@ -39,12 +40,19 @@ export function isPersistedKey(key: SacouQueryKey): boolean {
   return typeof groupId === "string" && isPersistedGroupKey(key);
 }
 
+/** Under a round: the round, its summary and each of its matches (screen "Partida", R105 S2). */
+function isPersistedRoundKey(key: SacouQueryKey): boolean {
+  if (key[2] !== "rounds" || typeof key[3] !== "string") return false;
+  if (key.length === ROUND_KEY_LENGTH) return true;
+  if (key.length === ROUND_CHILD_KEY_LENGTH) return key[4] === "summary";
+  return (
+    key.length === ROUND_MATCH_KEY_LENGTH && key[4] === "matches" && typeof key[5] === "string"
+  );
+}
+
 function isPersistedGroupKey(key: SacouQueryKey): boolean {
+  if (key.length >= ROUND_KEY_LENGTH) return isPersistedRoundKey(key);
   const child = key[2];
-  if (key.length === ROUND_KEY_LENGTH) return child === "rounds" && typeof key[3] === "string";
-  if (key.length === ROUND_CHILD_KEY_LENGTH) {
-    return child === "rounds" && typeof key[3] === "string" && key[4] === "summary";
-  }
   return (
     key.length === GROUP_KEY_LENGTH ||
     (key.length === CHILD_KEY_LENGTH && PERSISTED_CHILDREN.has(child))

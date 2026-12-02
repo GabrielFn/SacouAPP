@@ -9,6 +9,7 @@ using Sacou.Modules.Stats.AccountData;
 using Sacou.Modules.Stats.CastMvpVote;
 using Sacou.Modules.Stats.GetMvpVoting;
 using Sacou.Modules.Stats.GetMvpVotingResult;
+using Sacou.Modules.Stats.GetMatchStats;
 using Sacou.Modules.Stats.GetMyMatches;
 using Sacou.Modules.Stats.GetMyStats;
 using Sacou.Modules.Stats.GetRoundSummary;
@@ -55,7 +56,7 @@ public static class StatsModule
     /// </summary>
     public static IEndpointRouteBuilder MapStatsEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapStatsRoutes().MapGetRoundSummary().MapGetMvpVoting().MapCastMvpVote().MapGetMvpVotingResult();
+        endpoints.MapStatsRoutes().MapGetRoundSummary().MapGetMatchStats().MapGetMvpVoting().MapCastMvpVote().MapGetMvpVotingResult();
         endpoints.MapGetMyStats().MapGetMyMatches();
         return endpoints;
     }

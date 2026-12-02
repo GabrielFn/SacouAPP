@@ -84,6 +84,7 @@ export const apiErrorCodes = [
   "sessions.round-teams-invalid",
   "sessions.series-limit",
   "sessions.series-not-found",
+  "stats.match-not-found",
   "stats.mvp-already-voted",
   "stats.mvp-candidate-invalid",
   "stats.mvp-self-vote",

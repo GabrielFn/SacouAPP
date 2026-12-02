@@ -367,10 +367,10 @@ R103:
 
 Plano em `.specs/features/R105/plan.md` (recomendação do analista entre parênteses). Nenhuma trava a S1; 306, 308 e 309 travam a S5; 314 a 317 travam a S6.
 
-306. (bloqueia S5) Cobertura mínima do "De quem foi?" para afirmar um ponto forte por tipo: 70%, 50% ou 90% dos pontos do time com o jogador em quadra marcados, no jogador e no grupo (recomendação: 70%, sempre mostrando a cobertura na tela da partida).
+306. (bloqueia S5) Cobertura mínima do "De quem foi?" para afirmar um ponto forte por tipo: 70%, 50% ou 90% dos pontos do time com o jogador em quadra marcados, no jogador e no grupo (recomendação: 70%, sempre mostrando a cobertura na tela da partida). **Sem efeito: a S5 foi cancelada pelo Gabriel em 02/12/2026.**
 307. Estatísticas novas grátis ou Pro: tudo grátis no piloto; histórico grátis e pontos fortes no Pro; tudo Pro (recomendação: tudo grátis no piloto).
-308. (bloqueia S5) Amostra mínima: a do critério 30 (10 partidas, 30 saques, 6 partidas com o parceiro, 10 em quadra, 5 rodadas, 5 pontos do tipo), metade ou o dobro (recomendação: a do critério 30).
-309. (bloqueia S5) Referência do ponto forte: tipos, saque e saldo contra a média agregada do grupo e parceria contra o próprio aproveitamento; tudo contra o próprio; tudo contra o grupo (recomendação: a primeira).
+308. (bloqueia S5) Amostra mínima: a do critério 30 (10 partidas, 30 saques, 6 partidas com o parceiro, 10 em quadra, 5 rodadas, 5 pontos do tipo), metade ou o dobro (recomendação: a do critério 30). **Sem efeito: a S5 foi cancelada pelo Gabriel em 02/12/2026.**
+309. (bloqueia S5) Referência do ponto forte: tipos, saque e saldo contra a média agregada do grupo e parceria contra o próprio aproveitamento; tudo contra o próprio; tudo contra o grupo (recomendação: a primeira). **Sem efeito: a S5 foi cancelada pelo Gabriel em 02/12/2026.**
 310. Na tela "Partida", números por pessoa: só times e "Você nesta partida"; saldo e tipos de cada um; tudo de todos (recomendação: só times e "Você").
 311. Partidas de grupo que a pessoa saiu: aparecem como "Grupo que você saiu", sem abrir; não aparecem (recomendação: aparecem).
 312. Partidas na aba Eu antes do "Ver todas": 10, 5 ou só da última rodada (recomendação: 10).

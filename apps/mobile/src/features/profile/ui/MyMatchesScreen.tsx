@@ -1,19 +1,15 @@
 import { View } from "react-native";
 
-import { apiErrorText } from "../../../services/api/api-error-text";
-import { offlineTexts } from "../../../strings/api-errors.pt-BR";
 import { strings } from "../../../strings/pt-BR";
 import { useTheme } from "../../../theme/theme-context";
 import { BackBar } from "../../../ui/BackBar";
-import { EmptyState } from "../../../ui/EmptyState";
-import { LoadingState } from "../../../ui/LoadingState";
-import { OfflineBanner } from "../../../ui/OfflineBanner";
 import { Screen } from "../../../ui/Screen";
 import { Text } from "../../../ui/Text";
 import { meHref } from "../../groups/navigation";
 import { useMyMatches } from "../hooks/use-my-matches";
 import { matchRoundsOf, roundCaptionOf, type MatchRoundModel } from "../model/match-history";
 import type { MyMatchesView } from "../model/my-matches-view";
+import { CachedReportFallback, StaleReportBanner } from "./CachedReportFallback";
 import { MatchLineRow } from "./MatchRow";
 import { MatchList } from "./MatchList";
 
@@ -36,16 +32,10 @@ export interface MyMatchesBodyProps {
 }
 
 export function MyMatchesBody({ view, onRetry }: MyMatchesBodyProps) {
-  if (view.kind === "ready") {
-    return <MatchRounds rounds={matchRoundsOf(view.report)} stale={view.stale} />;
-  }
-  if (view.kind === "loading") return <LoadingState accessibilityLabel={texts.loading} />;
-  const actions = [{ label: texts.retry, variant: "secondary" as const, onPress: onRetry }];
-  if (view.kind === "offline-empty") {
-    return <EmptyState title={texts.offlineTitle} body={texts.offlineBody} actions={actions} />;
-  }
-  return (
-    <EmptyState alert title={texts.loadFailed} body={apiErrorText(view.error)} actions={actions} />
+  return view.kind === "ready" ? (
+    <MatchRounds rounds={matchRoundsOf(view.report)} stale={view.stale} />
+  ) : (
+    <CachedReportFallback view={view} texts={texts} onRetry={onRetry} />
   );
 }
 
@@ -58,7 +48,7 @@ function MatchRounds({ rounds, stale }: MatchRoundsProps) {
   const { tokens } = useTheme();
   return (
     <View style={{ gap: tokens.spacing.xl }}>
-      {stale ? <OfflineBanner text={offlineTexts.bannerNow} /> : null}
+      <StaleReportBanner stale={stale} />
       {rounds.length === 0 ? <Text variant="muted">{texts.empty}</Text> : null}
       {rounds.map((round) => (
         <View key={round.key} style={{ gap: tokens.spacing.s }}>

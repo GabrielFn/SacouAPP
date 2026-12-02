@@ -107,6 +107,7 @@ export const apiErrorTexts: Readonly<Record<ApiErrorCode, string>> = {
   "sessions.series-limit":
     "O grupo já tem o máximo de rodadas que se repetem. Pare uma antes de criar outra.",
   "sessions.series-not-found": "Essa repetição não existe mais.",
+  "stats.match-not-found": "Essa partida não foi encontrada.",
   "stats.mvp-already-voted": "Você já votou nesta rodada. O voto não pode ser trocado.",
   "stats.mvp-candidate-invalid": "Só dá para votar em quem jogou esta rodada.",
   "stats.mvp-self-vote": "Não dá para votar em você mesmo.",

@@ -21,6 +21,16 @@ internal static class StatsCalls
         return await OkAsync(response);
     }
 
+    public static string MatchStatsPath(GroupWorld world, string roundId, Guid matchId) =>
+        $"{RoundCalls.RoundPath(world, roundId)}/matches/{matchId}/stats";
+
+    /// <summary>The general data of a finished match (R105 S2), which must be a 200.</summary>
+    public static async Task<JsonObject> MatchStatsAsync(GroupWorld world, GroupActor actor, string roundId, Guid matchId)
+    {
+        using var response = await world.SendAsync(actor, HttpMethod.Get, MatchStatsPath(world, roundId, matchId));
+        return await OkAsync(response);
+    }
+
     public static async Task<JsonObject> MyStatsAsync(GroupWorld world, GroupActor actor, string? year = null)
     {
         using var response = await world.SendAsync(actor, HttpMethod.Get, year is null ? MyStatsPath : $"{MyStatsPath}?year={year}");

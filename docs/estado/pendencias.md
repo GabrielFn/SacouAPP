@@ -252,3 +252,6 @@
 - **R105 S1 (baixo):** com erro e sem cache, a seção "Suas partidas" some em silêncio na aba Eu; `weekdays`/`months` em `profile.pt-BR.ts` usam `as` (trocar por `satisfies`).
 - **R106 (baixo):** o estado "Complete seu perfil" da aba Eu não é alcançável pela interface (o portão manda à tela 27 antes); coberto só por teste. `me.tsx` repete a navegação de `onEditProfile` em `onCompleteProfile`.
 - **Processo (01/12):** teste com `node:` dentro de `apps/mobile/src/app` quebra o bundle do expo-router e a CI não pega; criar regra de lint ou de estrutura que proíba `*.test.*` em `src/app`.
+- **R105 S4, revisão (baixo):** o upsert de `PostgresStatsStore.cs:84` não confere `projection_version` (numa troca de revisão a velha pode regravar linhas v2 como v1; só custa replays, dado certo); uma linha v1 servida não entra em `StaleCounted`. Linhas de `round_member_stats` ainda não reconstruídas têm saques e cobertura 0: qualquer soma futura precisa reconstruir ou filtrar pela versão.
+- **R105 S2b, emulador (baixo):** na quadra 5x1 os jogadores do time Azul se sobrepõem perto da rede (Jog5, Jog3 e o levantador); anterior à R105.
+- **R105 S2b, revisão (baixo):** a fatia `match-stats` importa de `features/profile` (`CachedReportFallback`, `cachedReportView`, `myMatchesQuery`); mover para `ui/` e `services/query`.

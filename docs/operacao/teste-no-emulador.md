@@ -4,6 +4,10 @@ Pedido do Gabriel em 24/11/2026: **toda mudança de tela é conferida no emulado
 
 **Escopo: só o que a tarefa mexeu.** O roteiro cobre as telas e os estados que o PR alterou (e o caminho mínimo para chegar até eles), não o app inteiro. O resto já está coberto pelos testes e pela CI; a regressão geral fica para o percurso completo no fim do marco.
 
+## Ritmo (01/12/2026)
+
+Pedido do Gabriel ("adota as mudanças"): a conferência corre em paralelo com a revisão e pode juntar várias fatias num lote, desde que aconteça antes do merge da última fatia do lote e antes de qualquer EAS Update ou AAB. Para não montar grupo, pessoas e partidas à mão a cada vez (30 a 40 minutos por rodada), o testador usa a massa de dados pronta (seção "Massa de dados", quando existir).
+
 ## Quem faz
 
 O orquestrador manda a conferência a um `testador` (Sonnet) depois da revisão, com um roteiro curto: os passos da tela, o que tem de aparecer (texto exato) e o que capturar. O testador só usa o app e relata; não muda código.
@@ -17,6 +21,28 @@ O orquestrador manda a conferência a um `testador` (Sonnet) depois da revisão,
 - **Metro:** numa worktree nova, rode antes `pnpm -r --filter "./packages/*" build` (sem os pacotes compilados o bundle quebra em `@sacou/volley-rules`). Para o convite do grupo (rodapé "Convidar para o grupo" da tela Membros, tela 19d), suba o Metro com `EXPO_PUBLIC_INVITE_BASE_URL` apontando para a origem da API local (a mesma de `EXPO_PUBLIC_API_URL`). Sem ela, o app esconde o convite e o testador procura um botão que não existe. A variável vale no momento do bundle: depois de mudar, reinicie o Metro com `--clear`.
 - Abrir o app apontando para o Metro: `adb shell am start -a android.intent.action.VIEW -d "exp+sacou://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081" com.sacou.app`.
 - Login por e-mail e senha com conta de teste (`@example.com`), fora do repositório; o Google também funciona com uma conta logada no emulador.
+
+## Massa de dados
+
+Para não montar grupo, pessoas e partidas à mão (30 a 40 minutos por conferência), um comando cria tudo no banco **local** pelas rotas reais da API (os handlers e as projeções veem dados válidos):
+
+1. Suba o banco e a API local como acima (a API aplica as migrações) e **entre no app com a conta de teste** (a conta só passa a existir no banco depois do primeiro login).
+2. No mesmo shell em que `ASPNETCORE_ENVIRONMENT=Development` e `ConnectionStrings__Sacou` estão exportadas, na raiz do repositório:
+
+```sh
+dotnet run --project apps/api/tools/Sacou.DevSeed
+```
+
+Sem argumento ele usa a conta mais recente do banco (a que você acabou de criar no app). Para escolher outra: `-- --uid <UID do Firebase>` (o UID está no console do Firebase, em Authentication; o banco não guarda e-mail, por isso não há opção por e-mail). Nunca passe senha.
+
+**O que cria**, com a conta como admin:
+
+- **Vôlei de Quinta**: "Pontos individuais" e rotação (5x1) ligados; 12 convidados (Léo, Duda, Gui, Bia, Pedrão, Tati, Rafa, Jú, Careca, Mari, Dudu, Lipe); uma rodada **encerrada** com 2 partidas finalizadas (25 a 21 e 17 a 25) **iniciadas com rotação 5x1** (6 em quadra, levantadora na zona 1; um convidado no banco em cada partida; o membro da conta joga nas duas, então "Por rotação", saques e "Você nesta partida" têm números), com pontos atribuídos (só a quem está em quadra), alguns sem autor (pulados) e 7 erros do adversário; e uma rodada **aberta** hoje, daqui a 2 horas, com os 13 confirmados e os times sorteados e publicados, pronta para iniciar partida.
+- **Racha do Domingo**: pontos individuais e rotação desligados; 8 convidados; uma rodada encerrada com 1 partida finalizada (25 a 18), sem atribuição e sem rotação.
+
+**Limites:** as rodadas encerradas ficam datadas de hoje (a API não cria rodada no passado). Rodar duas vezes na mesma conta é recusado (o grupo "Vôlei de Quinta" já existe); para repetir, recrie o banco (`docker compose down -v`). Se o comando parar no meio, recrie o banco também.
+
+**Segurança:** o comando recusa rodar se `ASPNETCORE_ENVIRONMENT` não for exatamente `Development` ou se o banco não estiver em `localhost`, `127.0.0.1` ou `::1` (nunca o Neon de teste nem o de produção); a recusa não imprime a conexão. Não é rota HTTP: a API roda dentro do próprio processo do comando, sem abrir porta, com tokens assinados por uma chave gerada em memória. Código em `apps/api/tools/Sacou.DevSeed`; o teste da recusa é `SeedGuardTests`.
 
 ## Como dirigir
 

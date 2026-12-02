@@ -31,8 +31,38 @@ internal sealed class StoreCourtSessionResults(MatchesDbContext database, ICourt
 
     public async Task<CourtSessionResults?> SummarizeAsync(CourtStreamHead stream, SummaryRules rules, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(stream);
         ArgumentNullException.ThrowIfNull(rules);
+        return await ReplayAsync(stream, cancellationToken).ConfigureAwait(false) switch
+        {
+            null => null,
+            { Timeline: null } => new CourtSessionResults(0, SessionSummary.Empty),
+            { Timeline: { } timeline } replay => new CourtSessionResults(
+                replay.Version, SessionSummaryMapping.ToContract(RoundSummaryRules.GetRoundSummary(timeline, OptionsOf(rules)))),
+        };
+    }
+
+    public async Task<MatchStatsResult?> DescribeMatchAsync(
+        CourtStreamHead stream, SummaryRules rules, Guid matchId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        return await ReplayAsync(stream, cancellationToken).ConfigureAwait(false) switch
+        {
+            null => null,
+            { Timeline: null } => new MatchStatsResult(null),
+            { Timeline: { } timeline } => new MatchStatsResult(
+                MatchStatsRules.GetMatchStats(timeline, matchId.ToString(), rules.IndividualPoints) is { } stats
+                    ? MatchStatsMapping.ToContract(stats)
+                    : null),
+        };
+    }
+
+    /// <summary>
+    /// The replay of the whole stored stream from its snapshot: null when the snapshot cannot be built now, and no
+    /// timeline for a stream with no event. A snapshot with events and no head was changed outside the API.
+    /// </summary>
+    private async Task<StreamReplay?> ReplayAsync(CourtStreamHead stream, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
         var warm = await snapshots.EnsureAsync(stream.CourtSessionId, stream.EventCount, cancellationToken).ConfigureAwait(false);
         if (warm.Snapshot is not { } snapshot)
         {
@@ -41,7 +71,7 @@ internal sealed class StoreCourtSessionResults(MatchesDbContext database, ICourt
 
         if (snapshot.Version == 0)
         {
-            return new CourtSessionResults(0, SessionSummary.Empty);
+            return new StreamReplay(0, null);
         }
 
         // The head of the snapshot is the replay of the whole stored stream, the same timeline a replay here would give.
@@ -50,9 +80,11 @@ internal sealed class StoreCourtSessionResults(MatchesDbContext database, ICourt
             throw new CorruptCourtStreamException(stream.CourtSessionId);
         }
 
-        var timeline = new ReplayedTimeline<CourtSessionState>(head.ToEntries());
-        return new CourtSessionResults(snapshot.Version, SessionSummaryMapping.ToContract(RoundSummaryRules.GetRoundSummary(timeline, OptionsOf(rules))));
+        return new StreamReplay(snapshot.Version, new ReplayedTimeline<CourtSessionState>(head.ToEntries()));
     }
+
+    /// <summary>A replayed stream and the count of events it read; no timeline for an empty stream.</summary>
+    private sealed record StreamReplay(int Version, ReplayedTimeline<CourtSessionState>? Timeline);
 
     /// <summary>The modality goes by its catalog code, the one place the codes live (E3.9 part 3, condition 2).</summary>
     internal static RoundSummaryOptions OptionsOf(SummaryRules rules) => new(
@@ -61,6 +93,40 @@ internal sealed class StoreCourtSessionResults(MatchesDbContext database, ICourt
         rules.MvpEnabled,
         rules.MvpByStats,
         rules.IndividualPoints);
+}
+
+/// <summary>The general data of a match as the contract carries it: ids become <see cref="Guid"/>, the sides enums.</summary>
+internal static class MatchStatsMapping
+{
+    public static MatchStatsSummary ToContract(MatchStats stats) => new(
+        Guid.Parse(stats.MatchId),
+        stats.Winner is { } winner ? SideOf(winner) : null,
+        [.. stats.Sets.Select(set => new SetPlaySummary(set.PointsA, set.PointsB, [.. set.Rallies.Select(SideOf)]))],
+        TeamOf(stats.Teams.A),
+        TeamOf(stats.Teams.B),
+        [.. stats.Members.Select(MemberOf)]);
+
+    private static TeamPlaySummary TeamOf(TeamMatchStats team) => new(
+        team.Points,
+        team.LongestRun,
+        new RallyTallySummary(team.Serve.Rallies, team.Serve.Won),
+        new RallyTallySummary(team.Reception.Rallies, team.Reception.Won),
+        team.Rotations is { } rotations ? [.. rotations.Select(rotation => new RotationTallySummary(rotation.Index, rotation.Rallies, rotation.Won))] : null,
+        team.PointsByKind is { } kinds
+            ? new TeamPointsByKindSummary(
+                kinds.Credited.Attack, kinds.Credited.Block, kinds.Credited.Ace, kinds.Credited.Other, kinds.OpponentError, kinds.Unattributed)
+            : null);
+
+    private static MemberPlaySummary MemberOf(MemberMatchStats member) => new(
+        Guid.Parse(member.MemberId),
+        SideOf(member.Side),
+        member.OnCourt,
+        member.PlusMinus,
+        member.Serves,
+        member.ServePointsWon,
+        member.PointsByKind is { } kinds ? new PointsByKindSummary(kinds.Attack, kinds.Block, kinds.Ace, kinds.Other) : null);
+
+    private static CourtSide SideOf(TeamSide side) => side == TeamSide.A ? CourtSide.A : CourtSide.B;
 }
 
 /// <summary>The domain summary as the contract carries it: ids become <see cref="Guid"/>, the codes become enums.</summary>
