@@ -20,7 +20,7 @@ export interface MatchRowFrameProps extends MatchRowProps {
   readonly trailing?: ReactNode;
 }
 
-/** The shared parts of a line of "Suas partidas": the result, the caption and the score. */
+/** The shared parts of a line of "Suas partidas": the result, the caption, the +/− and the score. */
 function MatchRowFrame({ line, last, children, trailing }: MatchRowFrameProps) {
   const { colors, tokens } = useTheme();
   return (
@@ -39,6 +39,11 @@ function MatchRowFrame({ line, last, children, trailing }: MatchRowFrameProps) {
           </Text>
         )}
       </View>
+      {line.balance === null ? null : (
+        <Text variant="caption" tabular>
+          {line.balance}
+        </Text>
+      )}
       <Text variant="title" tabular>
         {line.score}
       </Text>
