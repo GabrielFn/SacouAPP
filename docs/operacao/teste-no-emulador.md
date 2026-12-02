@@ -4,6 +4,10 @@ Pedido do Gabriel em 24/11/2026: **toda mudança de tela é conferida no emulado
 
 **Escopo: só o que a tarefa mexeu.** O roteiro cobre as telas e os estados que o PR alterou (e o caminho mínimo para chegar até eles), não o app inteiro. O resto já está coberto pelos testes e pela CI; a regressão geral fica para o percurso completo no fim do marco.
 
+## Ritmo (01/12/2026)
+
+Pedido do Gabriel ("adota as mudanças"): a conferência corre em paralelo com a revisão e pode juntar várias fatias num lote, desde que aconteça antes do merge da última fatia do lote e antes de qualquer EAS Update ou AAB. Para não montar grupo, pessoas e partidas à mão a cada vez (30 a 40 minutos por rodada), o testador usa a massa de dados pronta (seção "Massa de dados", quando existir).
+
 ## Quem faz
 
 O orquestrador manda a conferência a um `testador` (Sonnet) depois da revisão, com um roteiro curto: os passos da tela, o que tem de aparecer (texto exato) e o que capturar. O testador só usa o app e relata; não muda código.
