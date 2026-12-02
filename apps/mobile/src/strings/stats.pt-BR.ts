@@ -46,7 +46,7 @@ export const statsStrings = {
     /** "Você nesta partida" (R105 S3): only the person, never the numbers of other people (question 310). */
     you: {
       title: "Você nesta partida",
-      side: (team: string) => `Você jogou na ${team}`,
+      side: (team: string) => `Seu time: ${team}`,
       onCourt: "Em quadra",
       bench: "No banco",
       notPlayed: "Você não entrou em quadra",
@@ -54,8 +54,8 @@ export const statsStrings = {
       serves: "Saques",
       servePoints: "Pontos no seu saque",
       pointsByKind: "Seus pontos",
-      /** "Ataques 4 · Bloqueios 1 · Aces 2 · Outros 0". */
-      kinds: { attack: "Ataques", block: "Bloqueios", ace: "Aces", other: "Outros" },
+      /** "Ataques 4 · Bloqueios 1 · Aces 2". */
+      kinds: { attack: "Ataques", block: "Bloqueios", ace: "Aces" },
       kindFigure: (label: string, points: number) => `${label} ${String(points)}`,
     },
     kinds: {

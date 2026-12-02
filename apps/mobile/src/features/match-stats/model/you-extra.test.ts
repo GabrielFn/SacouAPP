@@ -40,3 +40,24 @@ describe("youOf extras (R105 S3, criterion 21)", () => {
     expect(figures({ ...PLAYED, plusMinus: 0 })["plusMinus"]).toBe("0");
   });
 });
+
+describe("youOf accessibility and serve lines (R105 S3 review)", () => {
+  test("names the team by color and says a bench player did not play", () => {
+    expect(youOf(PLAYED)?.accessibilityLabel).toContain("Seu time: Laranja");
+    expect(youOf(PLAYED)?.accessibilityLabel).not.toContain("jogou");
+    const bench = youOf({ ...PLAYED, onCourt: false });
+    expect(bench?.kind).toBe("bench");
+    expect(bench?.accessibilityLabel).toContain("Seu time: Laranja. Você não entrou em quadra.");
+  });
+
+  test("hides both serve lines when servePointsWon is null", () => {
+    const keys = youOf({ ...PLAYED, serves: 5, servePointsWon: null })?.lines.map((l) => l.key);
+    expect(keys).not.toContain("serves");
+    expect(keys).not.toContain("servePoints");
+  });
+
+  test("shows only attack, block and ace in the by-kind line", () => {
+    const line = youOf(PLAYED)?.lines.find((l) => l.key === "pointsByKind");
+    expect(line?.figure).not.toContain("Outros");
+  });
+});

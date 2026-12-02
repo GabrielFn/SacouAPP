@@ -54,15 +54,25 @@ export interface ScorePath extends TeamTag {
 }
 
 /** "You in this match" (R105 S3): the person only; `lines` is empty for who did not step on the court. */
-export interface YouModel {
+interface YouBase {
   readonly team: TeamTag;
-  /** "Em quadra" or "No banco". */
   readonly status: string;
-  /** "Você não entrou em quadra"; `null` for who played. */
-  readonly note: string | null;
-  readonly lines: readonly TeamListLine[];
   readonly accessibilityLabel: string;
 }
+
+export interface YouOnCourtModel extends YouBase {
+  readonly kind: "onCourt";
+  readonly note: null;
+  readonly lines: readonly TeamListLine[];
+}
+
+export interface YouBenchModel extends YouBase {
+  readonly kind: "bench";
+  readonly note: string;
+  readonly lines: readonly [];
+}
+
+export type YouModel = YouOnCourtModel | YouBenchModel;
 
 /** A set: "1º set", "25 × 21", and the evolution of the score drawn on a `width` by `height` grid. */
 export interface SetModel {
@@ -192,23 +202,28 @@ function pointsOf(stats: MatchStats): readonly TeamList[] | null {
   });
 }
 
-const POINT_KINDS = ["attack", "block", "ace", "other"] as const;
+const POINT_KINDS = ["attack", "block", "ace"] as const;
+
+function serveLinesOf(serves: number, servePointsWon: number): readonly TeamListLine[] {
+  const you = texts.you;
+  return [
+    { key: "serves", label: you.serves, figure: String(serves) },
+    {
+      key: "servePoints",
+      label: you.servePoints,
+      figure: tallyFigureOf({ won: servePointsWon, rallies: serves }),
+    },
+  ];
+}
 
 function youLinesOf(me: NonNullable<MatchStats["me"]>): readonly TeamListLine[] {
   const { serves, servePointsWon, pointsByKind } = me;
+  const serveLines =
+    serves === null || servePointsWon === null ? [] : serveLinesOf(serves, servePointsWon);
   const you = texts.you;
   return [
     { key: "plusMinus", label: you.plusMinus, figure: formatSigned(me.plusMinus) },
-    ...(serves === null
-      ? []
-      : [
-          { key: "serves", label: you.serves, figure: String(serves) },
-          {
-            key: "servePoints",
-            label: you.servePoints,
-            figure: tallyFigureOf({ won: servePointsWon ?? 0, rallies: serves }),
-          },
-        ]),
+    ...serveLines,
     ...(pointsByKind === null
       ? []
       : [
@@ -227,17 +242,30 @@ function youLinesOf(me: NonNullable<MatchStats["me"]>): readonly TeamListLine[] 
 export function youOf(me: MatchStats["me"]): YouModel | null {
   if (me === null) return null;
   const team = teamTagOf(me.side);
-  const status = me.onCourt ? texts.you.onCourt : texts.you.bench;
-  const lines = me.onCourt ? youLinesOf(me) : [];
+  const side = texts.you.side(sideLook(me.side).name);
+  if (!me.onCourt) {
+    return {
+      kind: "bench",
+      team,
+      status: texts.you.bench,
+      note: texts.you.notPlayed,
+      lines: [],
+      accessibilityLabel: [texts.you.title, `${side}. ${texts.you.notPlayed}.`].join(
+        texts.separator,
+      ),
+    };
+  }
+  const lines = youLinesOf(me);
   return {
+    kind: "onCourt",
     team,
-    status,
-    note: me.onCourt ? null : texts.you.notPlayed,
+    status: texts.you.onCourt,
+    note: null,
     lines,
     accessibilityLabel: [
       texts.you.title,
-      texts.you.side(team.label),
-      status,
+      side,
+      texts.you.onCourt,
       ...lines.map((line) => `${line.label} ${line.figure}`),
     ].join(texts.separator),
   };

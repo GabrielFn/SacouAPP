@@ -32,7 +32,7 @@ describe("youOf (R105 S3, criterion 21)", () => {
       plusMinus: "+4",
       serves: "6",
       servePoints: "4 de 6 · 67%",
-      pointsByKind: "Ataques 4 · Bloqueios 1 · Aces 2 · Outros 0",
+      pointsByKind: "Ataques 4 · Bloqueios 1 · Aces 2",
     });
   });
 
