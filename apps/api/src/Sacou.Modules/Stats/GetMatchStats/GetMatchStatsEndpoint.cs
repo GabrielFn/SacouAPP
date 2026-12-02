@@ -42,9 +42,15 @@ internal static class GetMatchStatsEndpoint
         var described = await courts.DescribeMatchAsync(stream, round.Summary, matchId, cancellationToken).ConfigureAwait(false);
         return described switch
         {
-            null => ProblemResults.From(CourtResultErrors.CourtBusy),
+            null => BusyAnswer(context),
             { Match: { } match } => TypedResults.Ok(MatchStatsReport.From(round, match, access.MemberId)),
             _ => ProblemResults.From(StatsErrors.MatchNotFound),
         };
+    }
+
+    private static ProblemHttpResult BusyAnswer(HttpContext context)
+    {
+        UnavailableRetry.Apply(context.Response, CourtResultErrors.CourtBusy);
+        return ProblemResults.From(CourtResultErrors.CourtBusy);
     }
 }

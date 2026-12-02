@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Sacou.Http;
 using Sacou.Modules.Groups.Contracts;
 using Sacou.Modules.Matches.Contracts;
 using Sacou.Modules.Sessions.Contracts;
@@ -33,6 +34,7 @@ public sealed class GetMatchStatsBusyTests
         var problem = Assert.IsType<ProblemHttpResult>(answered);
         Assert.Equal(StatusCodes.Status503ServiceUnavailable, problem.StatusCode);
         Assert.Equal("matches.court-busy", problem.ProblemDetails.Extensions["code"]?.ToString());
+        Assert.Equal(UnavailableRetry.RetryAfterSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture), context.Response.Headers.RetryAfter.ToString());
         Assert.Null(problem.ProblemDetails.Detail);
         Assert.DoesNotContain(MatchId.ToString(), JsonSerializer.Serialize(problem.ProblemDetails.Extensions), StringComparison.Ordinal);
     }
