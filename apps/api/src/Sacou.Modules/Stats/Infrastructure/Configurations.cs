@@ -49,6 +49,9 @@ internal sealed class RoundMemberStatsConfiguration : IEntityTypeConfiguration<R
         {
             table.HasCheckConstraint("ck_round_member_stats_counts", "matches_played >= 0 AND wins >= 0 AND losses >= 0 AND undecided >= 0");
             table.HasCheckConstraint("ck_round_member_stats_results", "results ~ '^[wlu]*$' AND length(results) = matches_played");
+            table.HasCheckConstraint("ck_round_member_stats_serves", "serve_points_won >= 0 AND serve_points_won <= serves");
+            table.HasCheckConstraint(
+                "ck_round_member_stats_coverage", "attributed_team_points_on_court >= 0 AND attributed_team_points_on_court <= team_points_on_court");
         });
         builder.HasKey(row => new { row.RoundId, row.MemberId }).HasName("pk_round_member_stats");
         builder.Property(row => row.RoundId).HasColumnName("round_id");
@@ -64,6 +67,10 @@ internal sealed class RoundMemberStatsConfiguration : IEntityTypeConfiguration<R
         builder.Property(row => row.LongestWinStreak).HasColumnName("longest_win_streak");
         builder.Property(row => row.Results).HasColumnName("results");
         builder.Property(row => row.WasMvp).HasColumnName("was_mvp");
+        builder.Property(row => row.Serves).HasColumnName("serves").HasDefaultValue(0);
+        builder.Property(row => row.ServePointsWon).HasColumnName("serve_points_won").HasDefaultValue(0);
+        builder.Property(row => row.TeamPointsOnCourt).HasColumnName("team_points_on_court").HasDefaultValue(0);
+        builder.Property(row => row.AttributedTeamPointsOnCourt).HasColumnName("attributed_team_points_on_court").HasDefaultValue(0);
 
         builder.HasOne<RoundProjectionRow>().WithMany().HasForeignKey(row => row.RoundId)
             .HasConstraintName("fk_round_member_stats_round_projections").OnDelete(DeleteBehavior.Cascade);

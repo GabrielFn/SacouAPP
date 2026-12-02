@@ -32,7 +32,19 @@ public sealed class MatchHistoryTests
 
         Assert.Equal((SummarySide.B, 12, 15, MyMatchResult.Loss), (line.Side, line.PointsFor, line.PointsAgainst, line.Result));
         Assert.Equal((match.MatchId, round.Facts.RoundId, "Racha", true, true), (line.MatchId, line.RoundId, line.GroupName, line.OnCourt, line.CanOpen));
-        Assert.Null(line.PlusMinus);
+        Assert.Null(line.PlusMinus); // a summary stored before R105 S4 has no line per member
+    }
+
+    /// <summary>R105 S4: the balance of the member in that match, "+3" on the row; 0 on the bench.</summary>
+    [Fact]
+    public void PlusMinus_IsTheMembersLineOfTheMatch()
+    {
+        var match = Match(teamA: [Bia, Ana], teamB: [AnaElsewhere], CourtSide.A, pointsA: 15, pointsB: 12) with
+        {
+            Members = [new MatchMemberSummary(Bia, OnCourt: true, -1), new MatchMemberSummary(Ana, OnCourt: true, 3), new MatchMemberSummary(AnaElsewhere, OnCourt: true, -3)],
+        };
+
+        Assert.Equal(3, Assert.Single(MatchHistory.Of([Of(Ana, [Round(At(11, 24), [match])])], Season)).PlusMinus);
     }
 
     [Fact]

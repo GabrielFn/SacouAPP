@@ -324,6 +324,41 @@ public sealed class StatsProjectorTests
         Assert.Single(store.Projections);
     }
 
+    /// <summary>
+    /// R105 S4, risk 1: a row of an older projection version that cannot be rebuilt now (busy court) is still served,
+    /// so the bump never takes a round out of a read; the next read rebuilds it to the current version.
+    /// </summary>
+    [Fact]
+    public async Task OlderVersionRow_ThatCannotBeRebuiltNow_IsServed_AndTheNextReadRebuildsIt()
+    {
+        rounds.Add(Round());
+        courts.Stream(StreamId, eventCount: 4);
+        _ = await Projector().ListRoundsAsync(GroupId, TestContext.Current.CancellationToken);
+        store.OlderVersion();
+        courts.Busy = true;
+
+        var served = Assert.Single(await Projector().ListRoundsAsync(GroupId, TestContext.Current.CancellationToken));
+        Assert.Equal(2, served.Summary.Players.Count);
+        Assert.Equal(ProjectionKeys.ProjectionVersion - 1, Assert.Single(store.Projections.Values).ProjectionVersion);
+
+        courts.Busy = false;
+        _ = await Projector().ListRoundsAsync(GroupId, TestContext.Current.CancellationToken);
+        Assert.Equal(ProjectionKeys.ProjectionVersion, Assert.Single(store.Projections.Values).ProjectionVersion);
+        Assert.Equal(3, courts.Summaries);
+    }
+
+    /// <summary>The serve and the coverage of each player land in the member row (R105 S4).</summary>
+    [Fact]
+    public async Task MemberRows_CarryTheServeAndTheCoverage()
+    {
+        rounds.Add(Round());
+        courts.Stream(StreamId, eventCount: 4);
+        _ = await Projector().ListRoundsAsync(GroupId, TestContext.Current.CancellationToken);
+
+        var ana = Assert.Single(store.Members, row => row.MemberId == Ana);
+        Assert.Equal((5, 3, 3, 2), (ana.Serves, ana.ServePointsWon, ana.TeamPointsOnCourt, ana.AttributedTeamPointsOnCourt));
+    }
+
     /// <summary>Two reads of a stale group at once: the second waits for the first's turn, then reads the row it stored: one rebuild.</summary>
     [Fact]
     public async Task TwoReadsOfAGroupAtOnce_RebuildEachRoundOnce()
@@ -376,7 +411,10 @@ public sealed class StatsProjectorTests
     private static SessionSummary OneMatch() => new(
         1,
         [new FinishedMatchSummary(Guid.NewGuid(), CourtSide.A, [Ana], [Bia], [Ana], [Bia], 3, 1)],
-        [Player(Ana, MatchOutcome.Win, 2, CourtSide.A), Player(Bia, MatchOutcome.Loss, -2, CourtSide.B)],
+        [
+            Player(Ana, MatchOutcome.Win, 2, CourtSide.A) with { Serves = 5, ServePointsWon = 3, TeamPointsOnCourt = 3, AttributedTeamPointsOnCourt = 2 },
+            Player(Bia, MatchOutcome.Loss, -2, CourtSide.B),
+        ],
         new SideHighlightsSummary(new MostWinsSummary(CourtSide.A, 1), new LongestStreakSummary(CourtSide.A, 1)),
         new MvpSummary(MvpKind.Player, [Ana], CourtSide.A, 1, 1, 2, 1),
         Ranking: null);

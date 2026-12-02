@@ -16,8 +16,11 @@ namespace Sacou.Modules.Stats.Projections;
 /// </summary>
 internal static class ProjectionKeys
 {
-    /// <summary>Bumped with any change of the rules of the summary or of the projection: every row then rebuilds.</summary>
-    public const int ProjectionVersion = 1;
+    /// <summary>
+    /// Bumped with any change of the rules of the summary or of the projection: every row then rebuilds. 2: the balance
+    /// of each member in each match, the serve and the coverage of "De quem foi?" (R105 S4).
+    /// </summary>
+    public const int ProjectionVersion = 2;
 
     private const char Separator = '|';
     private const string InstantFormat = "O";

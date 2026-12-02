@@ -50,11 +50,18 @@ internal sealed class StatsExportSection(IUserMemberships memberships, StatsProj
                 player.PlusMinus,
                 player.LongestWinStreak,
                 new StatsExportPoints(player.PointsByKind.Attack, player.PointsByKind.Block, player.PointsByKind.Ace, player.PointsByKind.Other),
+                player.Serves,
+                player.ServePointsWon,
+                player.TeamPointsOnCourt,
+                player.AttributedTeamPointsOnCourt,
                 group.WasMvp(round, membership.MemberId)));
     }
 }
 
-/// <summary>One round of the person: <see cref="Counts"/> is false for a canceled round, which is in no sum (rule 3.6).</summary>
+/// <summary>
+/// One round of the person: <see cref="Counts"/> is false for a canceled round, which is in no sum (rule 3.6). The
+/// serve and the coverage of "De quem foi?" come with R105 S4 (criterion 25).
+/// </summary>
 internal sealed record StatsExportEntry(
     Guid GroupId,
     Guid RoundId,
@@ -67,6 +74,10 @@ internal sealed record StatsExportEntry(
     int PlusMinus,
     int LongestWinStreak,
     StatsExportPoints PointsByKind,
+    int Serves,
+    int ServePointsWon,
+    int TeamPointsOnCourt,
+    int AttributedTeamPointsOnCourt,
     bool WasMvp);
 
 internal sealed record StatsExportPoints(int Attack, int Block, int Ace, int Other);
