@@ -6,7 +6,7 @@
     <title>Sacou · O app do racha de vôlei</title>
     <meta
       name="description"
-      content="Lista com espera, sorteio equilibrado, placar com rotação e a fila de quem perde sai. O Sacou organiza o racha de vôlei do convite ao último ponto."
+      content="Chega de bagunça no racha. Lista com espera, sorteio equilibrado, placar com rotação e a fila de quem perde sai, tudo no Sacou."
     />
     <meta name="theme-color" content="#FF5A1F" />
     <link rel="canonical" href="https://sacou.vercel.app/" />
@@ -52,17 +52,21 @@
     <a class="skip" href="#recursos">Ir para os recursos</a>
 
     <header class="hero">
+      <svg class="hero__court" viewBox="0 0 800 400" aria-hidden="true" focusable="false">
+        <rect x="40" y="40" width="720" height="320" rx="6" />
+        <line x1="400" y1="40" x2="400" y2="360" />
+        <line x1="250" y1="40" x2="250" y2="360" />
+        <line x1="550" y1="40" x2="550" y2="360" />
+        <circle cx="400" cy="200" r="64" />
+      </svg>
       <div class="wrap hero__grid">
         <div class="hero__copy">
           <p class="brand">
             <img src="/assets/img/icon-96.webp" width="48" height="48" alt="" />
             <span>Sacou</span>
           </p>
-          <h1>O racha de vôlei, do convite ao último ponto.</h1>
-          <p class="lead">
-            Lista com espera, sorteio equilibrado, placar com rotação e a fila de quem perde sai.
-            Tudo no mesmo app, para você chegar na quadra e só jogar.
-          </p>
+          <h1>Chega de bagunça no racha.</h1>
+          <p class="lead">Lista, times, placar e fila de quem sai. Você só joga.</p>
           <a
             class="btn"
             href="https://play.google.com/store/apps/details?id=com.sacou.app"
@@ -75,143 +79,160 @@
             </svg>
             Baixar no Google Play
           </a>
-          <p class="note">Para Android. Quem joga confirma pelo link, até no iPhone.</p>
+          <p class="note">App para Android. Quem joga confirma pelo link, até no iPhone.</p>
         </div>
         <div class="hero__shot">
-          <img
-            class="phone phone--wide"
-            src="/assets/img/quadra.webp"
-            width="1400"
-            height="584"
-            alt="Tela do Sacou na quadra: placar 15 a 18, os dois times nas posições da rotação e a fila de reservas embaixo."
-          />
+          <div class="device">
+            <img
+              src="/assets/img/quadra.webp"
+              width="1400"
+              height="584"
+              alt="Tela do Sacou na quadra: placar 15 a 18, os dois times nas posições da rotação e a fila de reservas embaixo."
+            />
+          </div>
         </div>
       </div>
     </header>
 
     <main>
-      <section class="section" id="recursos" aria-labelledby="recursos-titulo">
+      <section class="section pains" aria-labelledby="dores-titulo">
         <div class="wrap">
-          <h2 id="recursos-titulo">Tudo que o racha precisa</h2>
-          <p class="section__lead">
-            Feito para vôlei de quadra e de areia. Placar e rotação de verdade, sem planilha e sem
-            discussão.
-          </p>
-
-          <article class="feature">
-            <div class="feature__text">
-              <h3>Quem perde sai. O app diz quem entra.</h3>
-              <p>
-                Ao fim da partida, o Sacou mostra quem sai e quem entra, inclusive na saída parcial,
-                quando sobram poucos reservas. Acabou a conversa de "quem sai agora?".
-              </p>
-            </div>
-            <img
-              class="phone phone--wide"
-              src="/assets/img/fila.webp"
-              width="1400"
-              height="537"
-              loading="lazy"
-              alt="Tela de fim de partida: Laranja venceu por 25 a 15, com Léo saindo do Azul e Lipe entrando."
-            />
-          </article>
-
-          <article class="feature feature--flip">
-            <div class="feature__text">
-              <h3>Times equilibrados em um toque</h3>
-              <p>
-                Sorteio que mostra a diferença de nota entre os times, deixa travar uma dupla,
-                trocar jogador na hora e sortear de novo. Quem não fechou time vira reserva na fila.
-                As notas ficam só com os admins.
-              </p>
-            </div>
-            <img
-              class="phone"
-              src="/assets/img/sorteio.webp"
-              width="640"
-              height="1224"
-              loading="lazy"
-              alt="Tela de sorteio: Laranja e Azul com seis jogadores cada, diferença de nota 0,0 e uma reserva na fila."
-            />
-          </article>
-
-          <article class="feature">
-            <div class="feature__text">
-              <h3>O resumo do dia, pronto pro grupo</h3>
-              <p>
-                Time que mais venceu e maior sequência, calculados pelo placar. É só mandar no grupo
-                do WhatsApp.
-              </p>
-            </div>
-            <img
-              class="phone"
-              src="/assets/img/resumo.webp"
-              width="640"
-              height="587"
-              loading="lazy"
-              alt="Tela do resumo da rodada com o time que mais venceu, a maior sequência e o botão de mandar pelo WhatsApp."
-            />
-          </article>
-
-          <article class="feature feature--flip">
-            <div class="feature__text">
-              <h3>Sua cartinha, com os números do jogo</h3>
-              <p>
-                Partidas, vitórias, saldo, maior sequência, vezes MVP e presença. A cartinha
-                atualiza a cada rodada e você decide se mostra as estatísticas.
-              </p>
-            </div>
-            <img
-              class="phone"
-              src="/assets/img/cartinha.webp"
-              width="640"
-              height="1043"
-              loading="lazy"
-              alt="Cartinha da jogadora Ana, levantadora, com 4 partidas, 75% de vitórias e saldo de +13."
-            />
-          </article>
-
-          <article class="feature">
-            <div class="feature__text">
-              <h3>Cada partida, ponto a ponto</h3>
-              <p>
-                O gráfico do placar, seus saques, ataques, bloqueios e aces, e a maior sequência de
-                pontos de cada time. Os números vêm do placar, não de opinião.
-              </p>
-            </div>
-            <img
-              class="phone"
-              src="/assets/img/stats.webp"
-              width="640"
-              height="1336"
-              loading="lazy"
-              alt="Tela da partida com o gráfico de pontos do set, seus saques e a maior sequência de cada time."
-            />
-          </article>
+          <h2 id="dores-titulo">Racha organizado no WhatsApp?</h2>
+          <ul class="pains__list">
+            <li>
+              <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <path d="M10 10h28v20H22l-8 8v-8h-4z" />
+                <path d="M17 18h14M17 24h9" />
+              </svg>
+              <p class="pains__before">Lista perdida no meio das mensagens.</p>
+              <p class="pains__after">No Sacou, confirma pelo link e a espera se ajeita sozinha.</p>
+            </li>
+            <li>
+              <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <path d="M8 18h26M28 11l7 7-7 7" />
+                <path d="M40 32H14M20 25l-7 7 7 7" />
+              </svg>
+              <p class="pains__before">“Quem sai agora?” de novo.</p>
+              <p class="pains__after">A fila decide. Perdeu, saiu. Sem discussão.</p>
+            </li>
+            <li>
+              <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <path d="M24 8v32M10 40h28" />
+                <path d="M10 14h28M10 14l-6 14a6 6 0 0 0 12 0zM38 14l-6 14a6 6 0 0 0 12 0z" />
+              </svg>
+              <p class="pains__before">Time forte demais, time fraco demais.</p>
+              <p class="pains__after">Sorteio equilibrado pela nota, com os admins no controle.</p>
+            </li>
+          </ul>
         </div>
       </section>
 
-      <section class="section section--steps" aria-labelledby="passos-titulo">
+      <section class="section features" id="recursos" aria-labelledby="recursos-titulo">
         <div class="wrap">
-          <h2 id="passos-titulo">Como funciona</h2>
+          <h2 id="recursos-titulo">Tudo que o racha precisa</h2>
+          <div class="bento">
+            <article class="card card--tall">
+              <h3>Times no equilíbrio</h3>
+              <p>Trava dupla, troca e sorteia de novo. Notas só com os admins.</p>
+              <div class="peek">
+                <img
+                  src="/assets/img/sorteio.webp"
+                  width="640"
+                  height="1224"
+                  loading="lazy"
+                  alt="Tela de sorteio: Laranja e Azul com seis jogadores cada, diferença de nota 0,0 e uma reserva na fila."
+                />
+              </div>
+            </article>
+
+            <article class="card card--dark card--wide">
+              <h3>Placar com rotação de verdade</h3>
+              <p>Quadra ou areia. O app gira os jogadores a cada ponto.</p>
+              <ul class="chips" aria-label="Formações disponíveis">
+                <li>5x1</li>
+                <li>6x2</li>
+                <li>4x2</li>
+                <li>Livre</li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <h3>Quem perde sai</h3>
+              <p>O app mostra quem entra, até na saída parcial.</p>
+              <div class="peek peek--wide">
+                <img
+                  src="/assets/img/fila.webp"
+                  width="1400"
+                  height="537"
+                  loading="lazy"
+                  alt="Tela de fim de partida: Laranja venceu por 25 a 15, com Léo saindo do Azul e Lipe entrando."
+                />
+              </div>
+            </article>
+
+            <article class="card card--tall card--accent">
+              <h3>Sua cartinha</h3>
+              <p>Vitórias, saldo e sequência. Mostre se quiser.</p>
+              <div class="peek">
+                <img
+                  src="/assets/img/cartinha.webp"
+                  width="640"
+                  height="1043"
+                  loading="lazy"
+                  alt="Cartinha da jogadora Ana, levantadora, com 4 partidas, 75% de vitórias e saldo de +13."
+                />
+              </div>
+            </article>
+
+            <article class="card">
+              <h3>Resumo pro grupo</h3>
+              <p>Um toque e vai pro WhatsApp.</p>
+              <div class="peek">
+                <img
+                  src="/assets/img/resumo.webp"
+                  width="640"
+                  height="587"
+                  loading="lazy"
+                  alt="Tela do resumo da rodada com o time que mais venceu, a maior sequência e o botão de mandar pelo WhatsApp."
+                />
+              </div>
+            </article>
+
+            <article class="card">
+              <h3>Ponto a ponto</h3>
+              <p>Gráfico do set e números de cada jogador.</p>
+              <div class="peek">
+                <img
+                  src="/assets/img/stats.webp"
+                  width="640"
+                  height="1336"
+                  loading="lazy"
+                  alt="Tela da partida com o gráfico de pontos do set, seus saques e a maior sequência de cada time."
+                />
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--deep" aria-labelledby="como-titulo">
+        <div class="wrap">
+          <h2 id="como-titulo">Como funciona</h2>
           <ol class="steps">
             <li>
               <span class="steps__n" aria-hidden="true">1</span>
               <h3>Crie o grupo</h3>
-              <p>Escolha o modelo do seu racha e mande o link da rodada para a galera.</p>
+              <p>Abra a rodada e mande o link.</p>
             </li>
             <li>
               <span class="steps__n" aria-hidden="true">2</span>
-              <h3>A galera confirma pelo link</h3>
-              <p>
-                Cada um responde VOU ou NÃO VOU sem instalar nada. Lotou, vai para a espera; alguém
-                desistiu, o próximo sobe.
-              </p>
+              <h3>Todo mundo confirma</h3>
+              <p>Sem instalar nada. Passou do limite, vai pra espera.</p>
             </li>
             <li>
               <span class="steps__n" aria-hidden="true">3</span>
-              <h3>Sorteie e jogue</h3>
-              <p>Times sorteados, placar com rotação, fila de quem perde sai e resumo no fim.</p>
+              <h3>Sorteia e joga</h3>
+              <p>Times, placar e fila no mesmo lugar.</p>
             </li>
           </ol>
         </div>
@@ -220,7 +241,7 @@
       <section class="cta" aria-labelledby="cta-titulo">
         <div class="wrap">
           <h2 id="cta-titulo">Sacou?</h2>
-          <p>Leve o racha do seu grupo para o app.</p>
+          <p>Chama a galera e bota a bola pra rolar.</p>
           <a
             class="btn"
             href="https://play.google.com/store/apps/details?id=com.sacou.app"
