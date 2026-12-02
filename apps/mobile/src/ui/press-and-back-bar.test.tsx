@@ -53,10 +53,10 @@ describe("press scale", () => {
 });
 
 describe("BackBar with a 60 character title", () => {
-  const title = "Racha da turma do predio azul com nome muito comprido mesmo!!";
+  const title = "Racha da turma do predio azul com nome muito comprido mesmo!";
 
   test.each(["heading", "label"] as const)("the %s look breaks in 2 lines and shrinks", (look) => {
-    expect(title).toHaveLength(61);
+    expect(title).toHaveLength(60);
     const [text] = find(BackBar({ title, fallbackHref: "/", look }), "Text");
     expect(text?.numberOfLines).toBe(TITLE_MAX_LINES);
     expect(TITLE_MAX_LINES).toBe(2);

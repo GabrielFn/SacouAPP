@@ -51,6 +51,11 @@ describe("Por grupo", () => {
     expect(rows[1]?.modalityLabel).toBe("Areia 4x4");
   });
 
+  test("a single match reads in the singular, with 1 win", () => {
+    const [row] = groupRowsOf(report([group({ matchesPlayed: 1, wins: 1 })]));
+    expect(row?.summary).toBe("1 partida · 100% (1 vitória)");
+  });
+
   test("a group without a match is not listed", () => {
     expect(groupRowsOf(report([group({ matchesPlayed: 0, wins: 0 })]))).toEqual([]);
   });
