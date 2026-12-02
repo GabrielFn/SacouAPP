@@ -383,3 +383,13 @@ Plano em `.specs/features/R105/plan.md` (recomendação do analista entre parên
 319. Subir a versão mínima do app junto da S6: não; sim (recomendação: não, o EAS Update já atualiza).
 
 Nota do orquestrador (01/12, S1): a chave do cache do histórico no app ficou `["me","matches"]` sem o ano, como a de `myStats` (o plano aprovado dizia com ano). Só muda o app e volta fácil; registrado no Landing do plano.
+
+## 02/12/2026 · R107 (círculos sobrepostos na quadra) e R108 (revisão do layout com as skills de Emil Kowalski)
+
+320. (R107, bloqueia o merge do #333) Afastar só o desenho dos círculos do mesmo time que se cobrem (metade cada um, mantendo frente/trás e esquerda/direita, e o desenho passando no `validateOverlap`), revendo a regra do ADR 0052 "o círculo nunca é afastado": aprova (recomendação); não aprova.
+321. (R108 Q1) Adotar Reanimated 4 e gesture-handler (dependência nativa, AAB novo): não agora (recomendação); sim.
+322. (R108 Q2) Vibração no passo dos steppers e controles segmentados: sim, só ali (recomendação); não.
+323. (R108 Q3) Aparência de toque (escala 0,97/0,98, fundo nas linhas), que o canvas não desenha: sim (recomendação); não.
+324. (R108 Q4) Piso de fonte de 11 dp em telas estreitas (ADR que muda `frontend.md` §2): sim (recomendação); não.
+325. (R108 Q5) Animar a entrada do cartão do MVP: sim, prioridade baixa (recomendação); não.
+326. (R108 Q6) Linha fina acima do rodapé fixo quando há conteúdo por baixo: sim (recomendação); não.
