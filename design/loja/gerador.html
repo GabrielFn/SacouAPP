@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Sacou · peças da loja</title>
+<style>
+@font-face{font-family:"Barlow Condensed";font-weight:800;src:url("fontes/BarlowCondensed-ExtraBold.ttf")}
+@font-face{font-family:"Inter";font-weight:500;src:url("fontes/Inter-Medium.ttf")}
+@font-face{font-family:"Inter";font-weight:600;src:url("fontes/Inter-SemiBold.ttf")}
+@font-face{font-family:"Inter";font-weight:700;src:url("fontes/Inter-Bold.ttf")}
+:root{
+  --navy:#0F1B2D;--orange:#FF5A1F;--cream:#F6F1E7;--yellow:#FFC83D;
+  /* spacing scale: 8 16 24 32 48 64 96 */
+  --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--cream)}
+body{font-family:Inter,sans-serif;font-variant-numeric:tabular-nums}
+#art{position:relative;overflow:hidden}
+#art.piece{width:1080px;height:1920px}
+#art.orange{background:linear-gradient(180deg,#FF6428 0%,#FF5A1F 35%,#FF5A1F 70%,#F25219 100%)}
+#art.cream{background:linear-gradient(180deg,#FBF8F1 0%,#F6F1E7 40%,#F6F1E7 75%,#EDE5D5 100%)}
+.pill{position:absolute;left:var(--s7);top:var(--s6);width:var(--s7);height:var(--s2);border-radius:var(--s1);background:var(--yellow)}
+.caption{position:absolute;left:var(--s7);right:var(--s7);top:calc(var(--s6) + var(--s2) + var(--s3));
+  font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:124px;line-height:1.05;letter-spacing:-.02em;
+  color:var(--navy);text-wrap:balance;max-height:260px;overflow:hidden}
+.phone{position:absolute;background:var(--navy);padding:var(--s2);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 2px 4px rgba(15,27,45,.10),0 8px 16px rgba(15,27,45,.12),0 24px 48px rgba(15,27,45,.16),0 48px 96px rgba(15,27,45,.20)}
+.phone.portrait{left:152px;top:416px;width:792px;height:1600px;border-radius:72px}
+.phone.landscape{left:40px;top:928px;width:1000px;height:auto;border-radius:56px}
+.phone.peek{-webkit-mask-image:linear-gradient(to bottom,#000 60%,transparent 92%)}
+.screen{overflow:hidden;position:relative}
+.portrait .screen{width:760px;height:1568px;border-radius:56px;display:flex;flex-direction:column}
+.landscape .screen{width:968px;height:411px;border-radius:40px}
+.status{flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 var(--s4);color:var(--navy);font-weight:600;font-size:21px}
+.status .right{display:flex;gap:var(--s1);align-items:center}
+.shot{overflow:hidden;position:relative}
+.portrait .shot{flex:1 1 auto}
+.portrait .shot.fixed{flex:none}
+.shot img{display:block;width:100%}
+.fade{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 72px),transparent 100%)}
+/* hero */
+#art.hero{width:1024px;height:500px;background:#FF5A1F}
+.hero .icon{position:absolute;left:32px;top:0;width:500px;height:500px;
+  -webkit-mask-image:radial-gradient(closest-side,#000 88%,transparent 100%)}
+.hero .title{position:absolute;left:520px;top:128px;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:184px;line-height:1.05;letter-spacing:-.02em;color:var(--navy)}
+.hero .sub{position:absolute;left:528px;top:324px;font-weight:700;font-size:36px;line-height:1.2;letter-spacing:-.01em;color:var(--navy)}
+.hero .pill{left:528px;top:112px;width:96px;height:16px}
+</style>
+</head>
+<body>
+<div id="art"></div>
+<script>
+const SCALE_P = 760 / 1080;   // portrait: capture px -> screen px
+const SCALE_L = 968 / 2400;   // landscape
+const STATUS_SRC = 80;        // real status bar height in the captures (px), replaced by a clean one
+// crop = [top, bottom|null] in source px; fade = soft cut at the bottom; topBg = colour behind the clean status bar.
+// To swap a capture, replace the file in capturas/ (same name) and run exportar.mjs.
+const PIECES = {
+  "01": {bg:"orange", cap:"Placar, rotação e fila na mesma tela", file:"01-quadra.png", land:true, crop:[0,1020], screenBg:"#fff"},
+  "02": {bg:"cream",  cap:"Quem perde sai.<br>O app diz quem entra", file:"02-fim-partida.png", land:true, crop:[0,940], screenBg:"#fff"},
+  "03": {bg:"orange", cap:"Times equilibrados em um toque", file:"03-sorteio.png", crop:[220,null], topBg:"#F5F0E6"},
+  "04": {bg:"cream",  cap:"Seus números em cada partida", file:"08-partida-stats.png", crop:[80,null], topBg:"#F5F0E6"},
+  "05": {bg:"orange", cap:"Presença e times num só lugar", file:"04b-rodada-rolada.png", crop:[80,null], topBg:"#F5F0E6"},
+  "06": {bg:"cream",  cap:"Resumo pronto pra mandar no grupo", file:"05-resumo.png", crop:[80,1160], fade:true, phoneFade:true, topBg:"#F5F0E6"},
+  "07": {bg:"orange", cap:"Sua cartinha com os números do jogo", file:"06-cartinha.png", crop:[80,1880], fade:true, topBg:"#F5F0E6"},
+  "08": {bg:"cream",  cap:"Seu racha, suas regras", file:"07-criar-grupo.png", crop:[80,1490], fade:true, phoneFade:true, topBg:"#F5F0E6"},
+  "reserva-eu": {bg:"orange", cap:"Todos os seus números num só lugar", file:"09-eu.png", crop:[80,null], topBg:"#F5F0E6"}
+};
+const STATUS_SVG = `<svg width="28" height="22" viewBox="0 0 28 22" fill="none"><path d="M14 20.5l-3.2-3.4a4.6 4.6 0 016.4 0L14 20.5z" fill="#0F1B2D"/><path d="M6.8 13.1a10.2 10.2 0 0114.4 0" stroke="#0F1B2D" stroke-width="2.4" stroke-linecap="round"/><path d="M2.4 8.6a16.4 16.4 0 0123.2 0" stroke="#0F1B2D" stroke-width="2.4" stroke-linecap="round"/></svg>
+<svg width="44" height="22" viewBox="0 0 44 22" fill="none"><rect x="1" y="1" width="38" height="20" rx="6" stroke="#0F1B2D" stroke-width="2" opacity=".45"/><rect x="4" y="4" width="32" height="14" rx="3.5" fill="#0F1B2D"/><rect x="41" y="7" width="3" height="8" rx="1.5" fill="#0F1B2D" opacity=".45"/></svg>`;
+
+const id = new URLSearchParams(location.search).get("id");
+const art = document.getElementById("art");
+if (id === "destaque") {
+  art.className = "hero";
+  art.innerHTML = `<img class="icon" src="icone-loja-512.png" alt=""><div class="pill"></div><div class="title">Sacou</div><div class="sub">O app do racha de vôlei.</div>`;
+} else {
+  const p = PIECES[id];
+  art.className = `piece ${p.bg}`;
+  const [top, bottom] = p.crop;
+  let screen;
+  if (p.land) {
+    const h = (bottom - top) * SCALE_L;
+    screen = `<div class="screen" style="background:${p.screenBg}"><div class="shot" style="height:${h}px"><img src="capturas/${p.file}" style="margin-top:${-top * SCALE_L}px" alt=""></div></div>`;
+  } else {
+    const statusH = STATUS_SRC * SCALE_P;
+    const shotStyle = bottom ? `height:${(bottom - top) * SCALE_P}px` : "";
+    screen = `<div class="screen" style="background:${p.topBg}">
+      <div class="status" style="height:${statusH}px;background:${p.topBg}"><span>19:00</span><span class="right">${STATUS_SVG}</span></div>
+      <div class="shot ${p.fade ? "fade" : ""} ${bottom ? "fixed" : ""}" style="${shotStyle}"><img src="capturas/${p.file}" style="margin-top:${-top * SCALE_P}px" alt=""></div></div>`;
+  }
+  art.innerHTML = `<div class="pill"></div><div class="caption">${p.cap}</div><div class="phone ${p.land ? "landscape" : "portrait"} ${p.phoneFade ? "peek" : ""}">${screen}</div>`;
+}
+</script>
+</body>
+</html>
