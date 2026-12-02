@@ -6,8 +6,8 @@ import {
   blockSummary,
   fieldValueText,
   isBlockEnabled,
-  isProLeaf,
   liberoNote,
+  showsProBadge,
 } from "../model/group-settings.selectors";
 import { queueRuleSummary } from "../model/queue-rule";
 import { scheduleText } from "../model/schedule-text";
@@ -16,7 +16,7 @@ import { enabledPathOf, visibleRows, type BlockSpec, type RowSpec } from "../mod
 import { BlockFrame, BlockHeader } from "./BlockParts";
 import { ChoiceRow, HelpLine, QueueRuleRow, SwitchRow, ValueRow } from "./SettingRows";
 
-const { blocks, fields, regularsHelp, rotationHelp } = strings.settings;
+const { blocks, fields, regularsHelp, rotationHelp, statsHelp } = strings.settings;
 
 export interface SettingsBlockViewProps {
   readonly spec: BlockSpec;
@@ -74,6 +74,7 @@ export function SettingsBlockView(props: SettingsBlockViewProps) {
         : null}
       {showRows && spec.block === "regulars" ? <HelpLine text={regularsHelp} /> : null}
       {showRows && spec.block === "rotation" ? <HelpLine text={rotationNote(settings)} /> : null}
+      {spec.block === "stats" ? <HelpLine text={statsHelp} /> : null}
     </BlockFrame>
   );
 }
@@ -106,7 +107,7 @@ function RowView({
           path={row.path}
           label={fields[row.path]}
           checked={leafOf(settings, row.path) === true}
-          pro={isProLeaf(row.path)}
+          pro={showsProBadge(row.path)}
           editable={editable}
           onChange={onLeafChange}
         />

@@ -140,6 +140,7 @@ export const settingsStrings = {
     attendance: { title: "Presença e vagas" },
     regulars: { title: "Mensalistas" },
     scoring: { title: "Jogo" },
+    stats: { title: "Estatísticas", caption: "quem fez cada ponto" },
     queue: { title: "Fila", caption: "quem joga a próxima" },
     draw: { title: "Sorteio", caption: "times na hora" },
     rotation: { title: "Rotação", caption: "cada time tem a sua" },
@@ -189,6 +190,9 @@ export const settingsStrings = {
   },
   /** The line under the title of "Mensalistas" while it is open. */
   regularsHelp: "Mensalistas entram sozinhos na lista toda rodada.",
+  /** The line under the header of "Estatísticas", on or off (R109). */
+  statsHelp:
+    "Depois de cada ponto, o placar pergunta quem fez e como. Assim cada um vê de onde vieram seus pontos.",
   rotationHelp: {
     libero: "Líbero só vale nos sistemas 5x1 e 6x2.",
     now: (note: string) => `Agora: ${note}.`,

@@ -345,7 +345,8 @@
         "rotation.system": "livre",
         "draw.enabled": true,
         "mvp.enabled": true,
-        "mvp.byStats": true
+        "mvp.byStats": true,
+        "mvp.individualPoints": true
       }
     },
     "racha-organizado": {
@@ -368,6 +369,7 @@
         "draw.balanceByLevel": true,
         "mvp.enabled": true,
         "mvp.byStats": true,
+        "mvp.individualPoints": true,
         "money.enabled": true
       }
     },
@@ -377,7 +379,8 @@
         "attendance.enabled": true,
         "scoring.enabled": true,
         "rotation.enabled": true,
-        "rotation.system": "5x1"
+        "rotation.system": "5x1",
+        "mvp.individualPoints": true
       }
     },
     "areia-rei-da-quadra": {
@@ -392,7 +395,8 @@
         "queue.exitMode": "whole-team",
         "draw.enabled": true,
         "mvp.enabled": true,
-        "mvp.byStats": true
+        "mvp.byStats": true,
+        "mvp.individualPoints": true
       }
     },
     "do-zero": {

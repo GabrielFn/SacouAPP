@@ -5,6 +5,7 @@ import {
   SETTINGS_CATALOG,
   type GroupSettings,
   type SettingsPath,
+  type SettingsTemplateKey,
 } from "@sacou/match-engine";
 import { describe, expect, test } from "vitest";
 
@@ -18,15 +19,18 @@ import {
   canManageSettings,
   choiceOptions,
   fieldValueText,
+  isBlockEnabled,
+  isProLeaf,
   liberoNote,
   parseFieldText,
   settingsError,
   sheetChanges,
   sheetErrorText,
+  showsProBadge,
   visibleSettings,
 } from "./group-settings.selectors";
 import { settingsStrings } from "../../../strings/settings.pt-BR";
-import { SETTINGS_SCREEN, visibleRows, type BlockSpec } from "./settings-layout";
+import { enabledPathOf, SETTINGS_SCREEN, visibleRows, type BlockSpec } from "./settings-layout";
 import { leafLayer, settingsPatch, withLeaf } from "./settings-patch";
 import { templateLabel, toSettingsView } from "./settings-document";
 
@@ -240,19 +244,81 @@ describe("the layout of the screen", () => {
     expect(kinds(off)).not.toContain("attendance.capacity");
   });
 
-  test('R105: "Todo ponto precisa de autor" sits under "Pontos individuais" and shows only with it on', () => {
+  describe('R109: the block "Estatísticas"', () => {
+    const stats = SETTINGS_SCREEN.find((spec) => spec.block === "stats");
     const mvp = SETTINGS_SCREEN.find((spec) => spec.block === "mvp");
-    if (mvp === undefined) throw new Error("no block");
-    const kinds = (settings: GroupSettings) =>
-      visibleRows(mvp, settings).map((row) => ("path" in row ? row.path : row.kind));
+    if (stats === undefined || mvp === undefined) throw new Error("no block");
+    const pathsOf = (spec: BlockSpec) =>
+      spec.rows.flatMap(({ row }) => ("path" in row ? [row.path] : []));
+    /** What the card draws under its header: rows only while the header switch is on. */
+    const shown = (spec: BlockSpec, settings: GroupSettings) =>
+      isBlockEnabled(enabledPathOf(spec), settings)
+        ? visibleRows(spec, settings).map((row) => ("path" in row ? row.path : row.kind))
+        : [];
     const on = withLeaf(racha, "mvp.individualPoints", true);
-    const shown = kinds(on);
-    expect(shown.indexOf("mvp.individualPointsRequired")).toBe(
-      shown.indexOf("mvp.individualPoints") + 1,
-    );
-    expect(kinds(withLeaf(racha, "mvp.individualPoints", false))).not.toContain(
-      "mvp.individualPointsRequired",
-    );
+    const off = withLeaf(racha, "mvp.individualPoints", false);
+
+    test("its header writes mvp.individualPoints and it is always open", () => {
+      expect(enabledPathOf(stats)).toBe("mvp.individualPoints");
+      expect(stats.accordion).toBe(false);
+      expect(settingsStrings.blocks.stats).toEqual({
+        title: "Estatísticas",
+        caption: "quem fez cada ponto",
+      });
+      expect(settingsStrings.statsHelp).toBe(
+        "Depois de cada ponto, o placar pergunta quem fez e como. Assim cada um vê de onde vieram seus pontos.",
+      );
+    });
+
+    test('"Todo ponto precisa de autor" shows only with the header on', () => {
+      expect(shown(stats, on)).toEqual(["mvp.individualPointsRequired"]);
+      expect(shown(stats, off)).toEqual([]);
+    });
+
+    test("MVP keeps only its two ways and each leaf appears once on the screen", () => {
+      expect(pathsOf(mvp)).toEqual(["mvp.byStats", "mvp.voting"]);
+      const everyPath = SETTINGS_SCREEN.flatMap((spec) => [
+        ...(spec.enabledPath === undefined ? [] : [spec.enabledPath]),
+        ...pathsOf(spec),
+      ]);
+      expect(everyPath.filter((path) => path === "mvp.individualPoints")).toHaveLength(1);
+      expect(everyPath.filter((path) => path === "mvp.individualPointsRequired")).toHaveLength(1);
+    });
+
+    test("with MVP off the block still shows the stored value and its row", () => {
+      const noMvp = withLeaf(on, "mvp.enabled", false);
+      expect(shown(mvp, noMvp)).toEqual([]);
+      expect(isBlockEnabled(enabledPathOf(stats), noMvp)).toBe(true);
+      expect(shown(stats, noMvp)).toEqual(["mvp.individualPointsRequired"]);
+    });
+
+    test("turning it off writes only mvp.individualPoints and keeps the required value", () => {
+      const required = withLeaf(on, "mvp.individualPointsRequired", true);
+      const turnedOff = withLeaf(required, "mvp.individualPoints", false);
+      expect(turnedOff.mvp.individualPointsRequired).toBe(true);
+    });
+
+    test("no Pro mark in the pilot, while the catalog keeps the leaves Pro", () => {
+      expect(isProLeaf("mvp.individualPoints")).toBe(true);
+      expect(showsProBadge("mvp.individualPoints")).toBe(false);
+      expect(showsProBadge("mvp.individualPointsRequired")).toBe(false);
+    });
+
+    test('R109 Q5: the ready templates mark who made each point, "do-zero" does not', () => {
+      const marks = (key: SettingsTemplateKey) =>
+        applyTemplate(defaultGroupSettings(), getSettingsTemplate(key)).mvp;
+      const ready: readonly SettingsTemplateKey[] = [
+        "pelada",
+        "racha-organizado",
+        "treino",
+        "areia-rei-da-quadra",
+      ];
+      for (const key of ready) {
+        expect(marks(key).individualPoints).toBe(true);
+        expect(marks(key).individualPointsRequired).toBe(false);
+      }
+      expect(marks("do-zero").individualPoints).toBe(false);
+    });
   });
 
   test("R101 item 5: regulars and the window of the drop-ins are not in 'Presença e vagas'", () => {
@@ -295,6 +361,7 @@ describe("the layout of the screen", () => {
       "attendance",
       "regulars",
       "scoring",
+      "stats",
       "queue",
       "draw",
       "rotation",
