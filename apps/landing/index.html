@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sacou · O app do racha de vôlei</title>
+    <meta
+      name="description"
+      content="Lista com espera, sorteio equilibrado, placar com rotação e a fila de quem perde sai. O Sacou organiza o racha de vôlei do convite ao último ponto."
+    />
+    <meta name="theme-color" content="#FF5A1F" />
+    <link rel="canonical" href="https://sacou.vercel.app/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Sacou" />
+    <meta property="og:title" content="Sacou · O app do racha de vôlei" />
+    <meta
+      property="og:description"
+      content="Lista com espera, sorteio equilibrado, placar com rotação e a fila de quem perde sai."
+    />
+    <meta property="og:url" content="https://sacou.vercel.app/" />
+    <meta property="og:image" content="https://sacou.vercel.app/assets/img/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Sacou, o app do racha de vôlei, com a tela do placar ao lado do ícone do app."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
+
+    <link
+      rel="preload"
+      href="/assets/fonts/barlow-condensed-800.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/inter-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#recursos">Ir para os recursos</a>
+
+    <header class="hero">
+      <div class="wrap hero__grid">
+        <div class="hero__copy">
+          <p class="brand">
+            <img src="/assets/img/icon-96.webp" width="48" height="48" alt="" />
+            <span>Sacou</span>
+          </p>
+          <h1>O racha de vôlei, do convite ao último ponto.</h1>
+          <p class="lead">
+            Lista com espera, sorteio equilibrado, placar com rotação e a fila de quem perde sai.
+            Tudo no mesmo app, para você chegar na quadra e só jogar.
+          </p>
+          <a
+            class="btn"
+            href="https://play.google.com/store/apps/details?id=com.sacou.app"
+            rel="noopener"
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path
+                d="M5 3.2v17.6a1 1 0 0 0 1.5.86l14-8.8a1 1 0 0 0 0-1.7l-14-8.8A1 1 0 0 0 5 3.2Z"
+              />
+            </svg>
+            Baixar no Google Play
+          </a>
+          <p class="note">Para Android. Quem joga confirma pelo link, até no iPhone.</p>
+        </div>
+        <div class="hero__shot">
+          <img
+            class="phone"
+            src="/assets/img/quadra.webp"
+            width="520"
+            height="1127"
+            alt="Tela do Sacou na quadra: placar 18 a 15, jogadores nas posições da rotação e a fila de reservas embaixo."
+          />
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="section" id="recursos" aria-labelledby="recursos-titulo">
+        <div class="wrap">
+          <h2 id="recursos-titulo">Tudo que o racha precisa</h2>
+          <p class="section__lead">
+            Feito para vôlei de quadra e de areia. Placar e rotação de verdade, sem planilha e sem
+            discussão.
+          </p>
+
+          <article class="feature">
+            <div class="feature__text">
+              <h3>Quem perde sai. O app diz quem entra.</h3>
+              <p>
+                Ao fim da partida, o Sacou mostra quem sai e quem entra, mesmo quando só tem 2 ou 3
+                de fora. Acabou a conversa de "quem sai agora?".
+              </p>
+            </div>
+            <img
+              class="phone"
+              src="/assets/img/fila.webp"
+              width="520"
+              height="1000"
+              loading="lazy"
+              alt="Tela de fim de partida: Laranja venceu por 25 a 21, com as listas de quem sai e de quem entra."
+            />
+          </article>
+
+          <article class="feature feature--flip">
+            <div class="feature__text">
+              <h3>Times equilibrados em um toque</h3>
+              <p>
+                Sorteio que olha o equilíbrio dos times, deixa travar uma dupla e troca jogador na
+                hora. Quem não fechou time vira reserva na fila. As notas ficam só com os admins.
+              </p>
+            </div>
+            <img
+              class="phone"
+              src="/assets/img/sorteio.webp"
+              width="520"
+              height="847"
+              loading="lazy"
+              alt="Tela de sorteio: dois times de seis jogadores, medidor de equilíbrio e reservas na fila."
+            />
+          </article>
+
+          <article class="feature">
+            <div class="feature__text">
+              <h3>O resumo do dia, pronto pro grupo</h3>
+              <p>
+                MVP do dia, time que mais venceu e maior sequência, calculados pelo placar. É só
+                mandar no grupo do WhatsApp.
+              </p>
+            </div>
+            <img
+              class="phone"
+              src="/assets/img/resumo.webp"
+              width="520"
+              height="680"
+              loading="lazy"
+              alt="Tela do resumo da rodada com o MVP do dia, o time que mais venceu e a maior sequência."
+            />
+          </article>
+
+          <article class="feature feature--flip">
+            <div class="feature__text">
+              <h3>Sua cartinha, com os números do jogo</h3>
+              <p>
+                Partidas, vitórias, saldo, maior sequência e vezes MVP. A cartinha atualiza a cada
+                rodada e você decide se mostra as estatísticas.
+              </p>
+            </div>
+            <img
+              class="phone"
+              src="/assets/img/cartinha.webp"
+              width="520"
+              height="907"
+              loading="lazy"
+              alt="Cartinha do jogador João com 48 partidas, 62% de vitórias e saldo de 112 pontos."
+            />
+          </article>
+        </div>
+      </section>
+
+      <section class="section section--steps" aria-labelledby="passos-titulo">
+        <div class="wrap">
+          <h2 id="passos-titulo">Como funciona</h2>
+          <ol class="steps">
+            <li>
+              <span class="steps__n" aria-hidden="true">1</span>
+              <h3>Crie o grupo</h3>
+              <p>Escolha o modelo do seu racha e mande o link da rodada para a galera.</p>
+            </li>
+            <li>
+              <span class="steps__n" aria-hidden="true">2</span>
+              <h3>A galera confirma pelo link</h3>
+              <p>
+                Cada um responde VOU ou NÃO VOU sem instalar nada. Lotou, vai para a espera; alguém
+                desistiu, o próximo sobe.
+              </p>
+            </li>
+            <li>
+              <span class="steps__n" aria-hidden="true">3</span>
+              <h3>Sorteie e jogue</h3>
+              <p>Times sorteados, placar com rotação, fila de quem perde sai e resumo no fim.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="cta" aria-labelledby="cta-titulo">
+        <div class="wrap">
+          <h2 id="cta-titulo">Sacou?</h2>
+          <p>Leve o racha do seu grupo para o app.</p>
+          <a
+            class="btn"
+            href="https://play.google.com/store/apps/details?id=com.sacou.app"
+            rel="noopener"
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path
+                d="M5 3.2v17.6a1 1 0 0 0 1.5.86l14-8.8a1 1 0 0 0 0-1.7l-14-8.8A1 1 0 0 0 5 3.2Z"
+              />
+            </svg>
+            Baixar no Google Play
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer__row">
+        <p>© 2026 Sacou</p>
+        <nav aria-label="Documentos legais">
+          <a href="https://sacou-api-804880427435.us-east4.run.app/privacidade" rel="noopener"
+            >Política de privacidade</a
+          >
+          <a href="https://sacou-api-804880427435.us-east4.run.app/termos" rel="noopener"
+            >Termos de uso</a
+          >
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
