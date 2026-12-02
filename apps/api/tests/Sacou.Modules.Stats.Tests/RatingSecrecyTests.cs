@@ -23,6 +23,7 @@ public sealed partial class RatingSecrecyTests
         typeof(RoundSummaryReport).Namespace!,
         "Sacou.Modules.Stats.GetMyStats",
         "Sacou.Modules.Stats.GetMyMatches",
+        "Sacou.Modules.Stats.GetMatchStats",
         "Sacou.Modules.Stats.AccountData",
     ];
 

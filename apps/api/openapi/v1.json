@@ -7307,6 +7307,138 @@
         }
       }
     },
+    "/v1/groups/{groupId}/rounds/{roundId}/matches/{matchId}/stats": {
+      "get": {
+        "tags": [
+          "GetMatchStatsEndpoint"
+        ],
+        "operationId": "GetMatchStats",
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "roundId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "matchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchStatsReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the ID token was refused.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this user (code api.rate-limited): try again after Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The ID token cannot be checked now: try again after Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The app's native build is below the minimum (code api.app-outdated, ADR 0084).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is over the route's limit."
+          }
+        }
+      }
+    },
     "/v1/groups/{groupId}/rounds/{roundId}/mvp-voting": {
       "get": {
         "tags": [
@@ -8751,6 +8883,312 @@
           "eventCount": {
             "type": "integer",
             "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MatchMemberPointsReport": {
+        "required": [
+          "attack",
+          "block",
+          "ace",
+          "other"
+        ],
+        "type": "object",
+        "properties": {
+          "attack": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "block": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ace": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "other": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MatchMemberReport": {
+        "required": [
+          "side",
+          "onCourt",
+          "plusMinus",
+          "serves",
+          "servePointsWon",
+          "pointsByKind"
+        ],
+        "type": "object",
+        "properties": {
+          "side": {
+            "$ref": "#/components/schemas/SummarySide"
+          },
+          "onCourt": {
+            "type": "boolean"
+          },
+          "plusMinus": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "serves": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "servePointsWon": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "pointsByKind": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MatchMemberPointsReport"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "MatchRotationReport": {
+        "required": [
+          "index",
+          "rallies",
+          "won"
+        ],
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rallies": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "won": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MatchSetReport": {
+        "required": [
+          "pointsA",
+          "pointsB",
+          "rallies"
+        ],
+        "type": "object",
+        "properties": {
+          "pointsA": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pointsB": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rallies": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "a",
+                "b"
+              ],
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "MatchStatsReport": {
+        "required": [
+          "matchId",
+          "roundId",
+          "modality",
+          "winner",
+          "individualPoints",
+          "sets",
+          "teams",
+          "me"
+        ],
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "roundId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "modality": {
+            "type": "string"
+          },
+          "winner": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SummarySide"
+              }
+            ]
+          },
+          "individualPoints": {
+            "type": "boolean"
+          },
+          "sets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MatchSetReport"
+            }
+          },
+          "teams": {
+            "$ref": "#/components/schemas/MatchTeamsReport"
+          },
+          "me": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MatchMemberReport"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "MatchTallyReport": {
+        "required": [
+          "rallies",
+          "won"
+        ],
+        "type": "object",
+        "properties": {
+          "rallies": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "won": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MatchTeamPointsReport": {
+        "required": [
+          "attack",
+          "block",
+          "ace",
+          "other",
+          "opponentError",
+          "unattributed"
+        ],
+        "type": "object",
+        "properties": {
+          "attack": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "block": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ace": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "other": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "opponentError": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unattributed": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MatchTeamReport": {
+        "required": [
+          "points",
+          "longestRun",
+          "serve",
+          "reception",
+          "rotations",
+          "pointsByKind"
+        ],
+        "type": "object",
+        "properties": {
+          "points": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "longestRun": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "serve": {
+            "$ref": "#/components/schemas/MatchTallyReport"
+          },
+          "reception": {
+            "$ref": "#/components/schemas/MatchTallyReport"
+          },
+          "rotations": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/MatchRotationReport"
+            }
+          },
+          "pointsByKind": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MatchTeamPointsReport"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "MatchTeamsReport": {
+        "required": [
+          "a",
+          "b"
+        ],
+        "type": "object",
+        "properties": {
+          "a": {
+            "$ref": "#/components/schemas/MatchTeamReport"
+          },
+          "b": {
+            "$ref": "#/components/schemas/MatchTeamReport"
           }
         },
         "additionalProperties": false
@@ -10877,6 +11315,7 @@
     "sessions.round-teams-invalid",
     "sessions.series-limit",
     "sessions.series-not-found",
+    "stats.match-not-found",
     "stats.mvp-already-voted",
     "stats.mvp-candidate-invalid",
     "stats.mvp-self-vote",

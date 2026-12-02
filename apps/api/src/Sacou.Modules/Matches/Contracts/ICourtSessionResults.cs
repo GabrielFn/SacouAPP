@@ -22,6 +22,13 @@ public interface ICourtSessionResults
     /// build busy): the caller leaves the round as it was, or answers 503 <c>matches.court-busy</c>.
     /// </summary>
     Task<CourtSessionResults?> SummarizeAsync(CourtStreamHead stream, SummaryRules rules, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The general data of one match of the stored stream (R105 S2), from the snapshot of the stream like
+    /// <see cref="SummarizeAsync"/>, never stored. Its match is null when the match is open or not of this stream; the
+    /// result is null when the snapshot cannot be built now (503 <c>matches.court-busy</c>).
+    /// </summary>
+    Task<MatchStatsResult?> DescribeMatchAsync(CourtStreamHead stream, SummaryRules rules, Guid matchId, CancellationToken cancellationToken);
 }
 
 /// <summary>A stream of a round and how many events it has: with the round's facts, the key of a fresh projection.</summary>
