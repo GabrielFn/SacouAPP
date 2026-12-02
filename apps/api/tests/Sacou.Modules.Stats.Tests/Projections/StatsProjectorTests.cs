@@ -451,6 +451,10 @@ public sealed class StatsProjectorTests
 
             return Busy ? null : new CourtSessionResults(stream.EventCount, OneMatch());
         }
+
+        /// <summary>The projector never describes one match: only the route of the match does (R105 S2).</summary>
+        public Task<MatchStatsResult?> DescribeMatchAsync(CourtStreamHead stream, SummaryRules rules, Guid matchId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
     }
 
     private sealed class FakeStore : IStatsStore
