@@ -48,8 +48,9 @@ internal sealed class Seeder(SeedApi api, string subject, TextWriter output)
         var players = new List<Guid>([group.AdminMember, .. guests]);
 
         await PlayClosedRoundAsync(group, [
-            new MatchPlan([.. players.Take(TeamSize)], [.. players.Skip(TeamSize).Take(TeamSize)], 25, 21, true),
-            new MatchPlan([.. players.Skip(1).Take(TeamSize)], [.. players.Skip(TeamSize + 1).Take(TeamSize)], 17, 25, true),
+            // The account's member plays both; one guest waits on the bench in each match (team A of the first, team B of the second).
+            new MatchPlan([.. players.Take(TeamSize + 1)], [.. players.Skip(TeamSize + 1).Take(TeamSize)], 25, 21, true, WithRotation: true),
+            new MatchPlan([.. players.Take(TeamSize)], [.. players.Skip(TeamSize).Take(TeamSize + 1)], 17, 25, true, WithRotation: true),
         ]);
         await OpenRoundWithTeamsAsync(group, players);
         output.WriteLine("seed: group 1 ready (closed round with 2 matches, open round with teams)");

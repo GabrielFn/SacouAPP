@@ -9,7 +9,8 @@ internal sealed record MatchPlan(
     IReadOnlyList<Guid> TeamB,
     int PointsA,
     int PointsB,
-    bool AttributePoints);
+    bool AttributePoints,
+    bool WithRotation = false);
 
 /// <summary>
 /// Writes one court stream as the scorekeeper's phone does: envelopes of <c>MatchStarted</c>, <c>PointScored</c>,
@@ -21,6 +22,9 @@ internal sealed class CourtScribe(Guid courtSessionId)
     private const int PointsToWin = 25;
     private const int TieBreakPoints = 15;
     private const int WinMargin = 2;
+    private const int LineupSize = 6;
+    private const int SetterZone = 1;
+    private const string FiveOneSystem = "5x1";
     private const int SkippedEvery = 4;
     private const int OpponentErrorEvery = 9;
     private static readonly string[] AuthoredKinds = ["attack", "attack", "block", "attack", "other"];
@@ -42,7 +46,7 @@ internal sealed class CourtScribe(Guid courtSessionId)
         {
             var aScores = ShouldTeamAScore(scoredA, scoredB, plan);
             var team = aScores ? "a" : "b";
-            var members = aScores ? plan.TeamA : plan.TeamB;
+            var members = (aScores ? plan.TeamA : plan.TeamB).Take(LineupSize).ToArray();
             scoredA += aScores ? 1 : 0;
             scoredB += aScores ? 0 : 1;
             var pointId = Guid.NewGuid();
@@ -77,10 +81,10 @@ internal sealed class CourtScribe(Guid courtSessionId)
         return lastOfTheWinner ? !aWins : scoredA * plan.PointsB <= scoredB * plan.PointsA;
     }
 
-    private static string Attribution(Guid matchId, Guid pointId, IReadOnlyList<Guid> members, int rally)
+    private static string Attribution(Guid matchId, Guid pointId, Guid[] members, int rally)
     {
         var opponentError = rally % OpponentErrorEvery == OpponentErrorEvery - 1;
-        var author = opponentError ? "null" : JsonValue.Create(members[(rally * rally + rally / 3) % members.Count]).ToJsonString();
+        var author = opponentError ? "null" : JsonValue.Create(members[(rally * rally + rally / 3) % members.Length]).ToJsonString();
         var kind = opponentError ? "opponent-error" : AuthoredKinds[rally % AuthoredKinds.Length];
         return $$"""{"author":{{author}},"kind":"{{kind}}","matchId":"{{matchId}}","pointEventId":"{{pointId}}"}""";
     }
@@ -91,7 +95,11 @@ internal sealed class CourtScribe(Guid courtSessionId)
         ["formationsVersion"] = 1,
         ["matchId"] = matchId,
         ["queue"] = new JsonObject { ["players"] = new JsonArray(), ["teams"] = new JsonArray() },
-        ["rotations"] = new JsonObject { ["a"] = null, ["b"] = null },
+        ["rotations"] = new JsonObject
+        {
+            ["a"] = plan.WithRotation ? Rotation(plan.TeamA) : null,
+            ["b"] = plan.WithRotation ? Rotation(plan.TeamB) : null,
+        },
         ["scoring"] = new JsonObject { ["bestOf"] = 1, ["pointsPerSet"] = PointsToWin, ["tieBreakPoints"] = TieBreakPoints, ["winMargin"] = WinMargin },
         ["teams"] = new JsonObject
         {
@@ -100,6 +108,16 @@ internal sealed class CourtScribe(Guid courtSessionId)
         },
         ["rulesVersion"] = 1,
     }.ToJsonString();
+
+    /// <summary>The first six start on court (setter in zone 1), the rest wait on the bench, as the app sends it.</summary>
+    private static JsonObject Rotation(IReadOnlyList<Guid> team) => new()
+    {
+        ["bench"] = Ids(team.Skip(LineupSize)),
+        ["libero"] = null,
+        ["lineup"] = Ids(team.Take(LineupSize)),
+        ["setterZone"] = SetterZone,
+        ["system"] = FiveOneSystem,
+    };
 
     private static JsonArray Ids(IEnumerable<Guid> ids) => new([.. ids.Select(id => (JsonNode)JsonValue.Create(id))]);
 

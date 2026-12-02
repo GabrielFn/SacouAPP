@@ -33,10 +33,10 @@ Sem argumento ele usa a conta mais recente do banco (a que você acabou de criar
 
 **O que cria**, com a conta como admin:
 
-- **Vôlei de Quinta**: "Pontos individuais" e rotação (5x1) ligados; 12 convidados (Léo, Duda, Gui, Bia, Pedrão, Tati, Rafa, Jú, Careca, Mari, Dudu, Lipe); uma rodada **encerrada** com 2 partidas finalizadas (25 a 21 e 17 a 25), com pontos atribuídos, alguns sem autor (pulados) e 7 erros do adversário; e uma rodada **aberta** hoje, daqui a 2 horas, com os 13 confirmados e os times sorteados e publicados, pronta para iniciar partida.
-- **Racha do Domingo**: pontos individuais e rotação desligados; 8 convidados; uma rodada encerrada com 1 partida finalizada (25 a 18), sem atribuição.
+- **Vôlei de Quinta**: "Pontos individuais" e rotação (5x1) ligados; 12 convidados (Léo, Duda, Gui, Bia, Pedrão, Tati, Rafa, Jú, Careca, Mari, Dudu, Lipe); uma rodada **encerrada** com 2 partidas finalizadas (25 a 21 e 17 a 25) **iniciadas com rotação 5x1** (6 em quadra, levantadora na zona 1; um convidado no banco em cada partida; o membro da conta joga nas duas, então "Por rotação", saques e "Você nesta partida" têm números), com pontos atribuídos (só a quem está em quadra), alguns sem autor (pulados) e 7 erros do adversário; e uma rodada **aberta** hoje, daqui a 2 horas, com os 13 confirmados e os times sorteados e publicados, pronta para iniciar partida.
+- **Racha do Domingo**: pontos individuais e rotação desligados; 8 convidados; uma rodada encerrada com 1 partida finalizada (25 a 18), sem atribuição e sem rotação.
 
-**Limites:** as rodadas encerradas ficam datadas de hoje (a API não cria rodada no passado); as partidas gravadas não usam formação de rotação (mesmo com a rotação ligada no grupo, as escalações por zona aparecem só nas partidas iniciadas no app). Rodar duas vezes na mesma conta é recusado (o grupo "Vôlei de Quinta" já existe); para repetir, recrie o banco (`docker compose down -v`). Se o comando parar no meio, recrie o banco também.
+**Limites:** as rodadas encerradas ficam datadas de hoje (a API não cria rodada no passado). Rodar duas vezes na mesma conta é recusado (o grupo "Vôlei de Quinta" já existe); para repetir, recrie o banco (`docker compose down -v`). Se o comando parar no meio, recrie o banco também.
 
 **Segurança:** o comando recusa rodar se `ASPNETCORE_ENVIRONMENT` não for exatamente `Development` ou se o banco não estiver em `localhost`/`127.0.0.1` (nunca o Neon de teste nem o de produção); a recusa não imprime a conexão. Não é rota HTTP: a API roda dentro do próprio processo do comando, sem abrir porta, com tokens assinados por uma chave gerada em memória. Código em `apps/api/tools/Sacou.DevSeed`; o teste da recusa é `SeedGuardTests`.
 
