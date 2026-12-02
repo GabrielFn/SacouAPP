@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- Seed data for the emulator checks (docs/operacao/teste-no-emulador.md). Development only: see SeedGuard. -->
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <RootNamespace>Sacou.DevSeed</RootNamespace>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+        <PackageReference Include="Npgsql" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="../../src/Sacou.Api/Sacou.Api.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+        <!-- The same token minting and signing-key stub the integration tests use. -->
+        <Compile Include="../../tests/TestSupport/TestIdTokens.cs" LinkBase="TestSupport" />
+        <Compile Include="../../tests/TestSupport/TestSigningKeys.cs" LinkBase="TestSupport" />
+        <Compile Include="../../tests/TestSupport/StubHttpHandler.cs" LinkBase="TestSupport" />
+    </ItemGroup>
+</Project>
