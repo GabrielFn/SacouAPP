@@ -162,7 +162,7 @@ New: `MEMBER_MATCH_LINE` no jsonb; 4 colunas em `round_member_stats`; chave de c
 27. Cada linha de `GET /v1/me/matches` SHALL ter `plusMinus`, e o app SHALL mostrar "+3" na linha.
 28. IF uma rodada ainda tem projeção v1 THEN a leitura SHALL refazê-la (integração: v1 guardada → v2, uma linha).
 
-### S5: Pontos fortes (P1, depende das perguntas 306, 308 e 309)
+### S5: Pontos fortes (CANCELADA pelo Gabriel em 02/12/2026: "nao vamos fazer a S5"; critérios abaixo ficam só como registro)
 
 29. WHEN a temporada tem ao menos 10 partidas terminadas THEN a aba Eu SHALL mostrar "Seus pontos fortes" com até 3 cartões, em ordem de força (maior distância relativa da referência), cada um com título, número e base ("em 34 partidas").
 30. Candidatos:
