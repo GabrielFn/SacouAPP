@@ -139,7 +139,8 @@ const UP = -1;
 
 /**
  * A round badge of `size` whose right edge and top (or bottom) edge stand `badgeOffsetX` out of the
- * box of the circle, as `PlayerMarker` draws it.
+ * box of the circle, as `PlayerMarker` draws it. Yoga places absolute children inside the border, so
+ * the drawn badge sits `borderWidths.thick` inward of this model: the safe side.
  */
 function cornerBadge(size: number, vertical: number, tokens: ScaledTokens): CirclePart {
   const center = markerRadius(tokens) + tokens.court.spacing.badgeOffsetX - size / HALF;

@@ -8,6 +8,7 @@ import {
   LIBERO_SYSTEMS,
   PHASES,
   SETTER_ZONES,
+  LONG_NAMES,
   SHORT_NAMES,
   airBetween,
   panelOf,
@@ -112,13 +113,12 @@ interface Sweep {
   readonly shifts: readonly number[];
 }
 
-function sweepOf(screen: Screen): Sweep {
+function sweepOf(screen: Screen, names: readonly string[] = SHORT_NAMES): Sweep {
   const runs = LANDSCAPE_ENDS.flatMap((end) =>
     PHASES.flatMap((phase) =>
       FORMATION_SYSTEMS.flatMap((system) =>
         SETTER_ZONES.flatMap((setterZone) =>
           (LIBERO_SYSTEMS.includes(system) ? [false, true] : [false]).map((withLibero) => {
-            const names = SHORT_NAMES;
             const panel = panelOf({
               names,
               phase,
@@ -156,5 +156,11 @@ describe("every formation, rotation, phase and end, with and without the libero"
     const { problems, shifts } = sweepOf(screen);
     expect(problems).toEqual([]);
     expect(Math.max(...shifts)).toBeLessThanOrEqual(MAX_SHIFT_METRES);
+  });
+});
+
+describe("the same sweep with long names and the libero on court", () => {
+  test("on the emulator nothing covers anything and the order holds", () => {
+    expect(sweepOf(EMULATOR, LONG_NAMES).problems).toEqual([]);
   });
 });
