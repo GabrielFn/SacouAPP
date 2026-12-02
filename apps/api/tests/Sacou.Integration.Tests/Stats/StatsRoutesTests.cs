@@ -286,7 +286,7 @@ public sealed partial class StatsRoutesTests(IntegrationDatabase database) : IAs
         var document = JsonNode.Parse(text)!.AsObject();
         var entry = Assert.Single(document["stats"]!.AsArray())!.AsObject();
         Assert.Equal(
-            ["groupId", "roundId", "date", "counts", "matchesPlayed", "wins", "losses", "undecided", "plusMinus", "longestWinStreak", "pointsByKind", "wasMvp"],
+            ["groupId", "roundId", "date", "counts", "matchesPlayed", "wins", "losses", "undecided", "plusMinus", "longestWinStreak", "pointsByKind", "serves", "servePointsWon", "teamPointsOnCourt", "attributedTeamPointsOnCourt", "wasMvp"],
             entry.Select(pair => pair.Key));
         Assert.Equal(Guid.Parse(round), entry["roundId"]!.GetValue<Guid>());
         Assert.True(entry["wasMvp"]!.GetValue<bool>());

@@ -48,7 +48,7 @@ public sealed class StatsProjectionTests(IntegrationDatabase database) : IAsyncL
 
         Assert.Single(api.Logs.EntriesSince(logsBefore), entry => entry.Contains(RoundRebuilt, StringComparison.Ordinal));
         Assert.Equal(1, await CountAsync(
-            "SELECT count(*) FROM stats.round_projections WHERE round_id = @id AND event_count = 6 AND finished_matches = 1 AND counts AND projection_version = 1 AND summary->'finishedMatches'->0->>'winner' = 'a'",
+            "SELECT count(*) FROM stats.round_projections WHERE round_id = @id AND event_count = 6 AND finished_matches = 1 AND counts AND projection_version = 2 AND summary->'finishedMatches'->0->>'winner' = 'a'",
             Guid.Parse(round)));
         Assert.Equal("w", await MemberResultsAsync(round, world.MemberIds[A.Admin]));
         Assert.Equal("l", await MemberResultsAsync(round, world.MemberIds[A.Player]));

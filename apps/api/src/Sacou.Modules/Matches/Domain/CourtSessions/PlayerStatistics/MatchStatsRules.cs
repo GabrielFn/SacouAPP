@@ -93,7 +93,7 @@ internal static class MatchStatsRules
             return CourtCoverage.None;
         }
 
-        var answered = attributions.Select(attribution => attribution.PointEventId).ToHashSet(StringComparer.Ordinal);
+        var answered = attributions.Select(attribution => attribution.PointEventId).ToImmutableHashSet(StringComparer.Ordinal);
         var won = rallies.Where(rally => rally.Team == side && rally.OnCourt.Of(side).Contains(memberId, StringComparer.Ordinal)).ToList();
         return new CourtCoverage(won.Count, won.Count(rally => answered.Contains(rally.PointEventId)));
     }
