@@ -29,7 +29,7 @@ internal static class MatchStatsRules
             return null;
         }
 
-        ImmutableArray<MatchRally> rallies = [.. entries.SelectMany((entry, index) => index == 0 ? [] : RallyOf(matchId, entries[index - 1], entry))];
+        ImmutableArray<MatchRally> rallies = [.. RalliesOf(timeline).Where(rally => string.Equals(rally.MatchId, matchId, StringComparison.Ordinal))];
         ImmutableArray<PointAttribution> attributions =
             [.. PointAttributionResolver.Resolve(timeline).Where(attribution => string.Equals(attribution.MatchId, matchId, StringComparison.Ordinal))];
         var sets = SetsOf(rallies);
@@ -41,15 +41,67 @@ internal static class MatchStatsRules
             finished.Winner,
             sets,
             new BySide<TeamMatchStats>(TeamOf(TeamSide.A), TeamOf(TeamSide.B)),
-            [.. TeamSide.All.SelectMany(side => match.Teams.Of(side).MemberIds.Select(memberId =>
-                MemberOf(memberId, side, rallies, attributions, match.Rotations.Of(side) is not null, individualPoints)))]);
+            [.. MembersOf(match, (memberId, side) =>
+                MemberOf(memberId, side, rallies, attributions, match.Rotations.Of(side) is not null, individualPoints))]);
+    }
+
+    /// <summary>
+    /// The line of each member in each finished match, with the court coverage of "De quem foi?", by match id
+    /// (R105 S4): the same rules as <see cref="GetMatchStats"/>, the rallies worked out once for the whole round.
+    /// </summary>
+    public static ImmutableDictionary<string, ImmutableArray<MemberMatchDetail>> GetMemberMatchDetails(
+        ReplayedTimeline<CourtSessionState> timeline, bool individualPoints)
+    {
+        var ralliesByMatch = RalliesOf(timeline).GroupBy(rally => rally.MatchId, StringComparer.Ordinal)
+            .ToImmutableDictionary(group => group.Key, group => group.ToImmutableArray(), StringComparer.Ordinal);
+        var attributionsByMatch = PointAttributionResolver.Resolve(timeline).GroupBy(attribution => attribution.MatchId, StringComparer.Ordinal)
+            .ToImmutableDictionary(group => group.Key, group => group.ToImmutableArray(), StringComparer.Ordinal);
+        return StatisticsRules.FinishedMatchesOf(timeline).ToImmutableDictionary(
+            finished => finished.Match.MatchId,
+            finished =>
+            {
+                var match = finished.Match;
+                var rallies = ralliesByMatch.GetValueOrDefault(match.MatchId, []);
+                var attributions = attributionsByMatch.GetValueOrDefault(match.MatchId, []);
+                return MembersOf(match, (memberId, side) => new MemberMatchDetail(
+                    MemberOf(memberId, side, rallies, attributions, match.Rotations.Of(side) is not null, individualPoints),
+                    CoverageOf(memberId, side, rallies, attributions, individualPoints)));
+            },
+            StringComparer.Ordinal);
+    }
+
+    /// <summary>Every active rally of the timeline, in order, the open match too: one pass over the entries.</summary>
+    private static IEnumerable<MatchRally> RalliesOf(ReplayedTimeline<CourtSessionState> timeline)
+    {
+        var entries = timeline.Entries;
+        return entries.SelectMany((entry, index) => index == 0 ? [] : RallyOf(entries[index - 1], entry));
+    }
+
+    /// <summary>The members of both teams, <c>teams.a</c> then <c>teams.b</c>, each in its order.</summary>
+    private static ImmutableArray<T> MembersOf<T>(MatchScore match, Func<string, TeamSide, T> lineOf) =>
+        [.. TeamSide.All.SelectMany(side => match.Teams.Of(side).MemberIds.Select(memberId => lineOf(memberId, side)))];
+
+    /// <summary>
+    /// The points the member's team won while the member stood on the court, and how many have a resolved answer to
+    /// "De quem foi?", an error of the opponent too (R105 S4). Both 0 with "Pontos individuais" off.
+    /// </summary>
+    private static CourtCoverage CoverageOf(
+        string memberId, TeamSide side, ImmutableArray<MatchRally> rallies, ImmutableArray<PointAttribution> attributions, bool individualPoints)
+    {
+        if (!individualPoints)
+        {
+            return CourtCoverage.None;
+        }
+
+        var answered = attributions.Select(attribution => attribution.PointEventId).ToHashSet(StringComparer.Ordinal);
+        var won = rallies.Where(rally => rally.Team == side && rally.OnCourt.Of(side).Contains(memberId, StringComparer.Ordinal)).ToList();
+        return new CourtCoverage(won.Count, won.Count(rally => answered.Contains(rally.PointEventId)));
     }
 
     /// <summary>An active rally of the match, from the state right before its point (rule 2 of the statistics).</summary>
-    private static IEnumerable<MatchRally> RallyOf(string matchId, TimelineEntry<CourtSessionState> before, TimelineEntry<CourtSessionState> entry)
+    private static IEnumerable<MatchRally> RallyOf(TimelineEntry<CourtSessionState> before, TimelineEntry<CourtSessionState> entry)
     {
-        if (MatchTallies.RallyMomentOf(before, entry) is not { } moment
-            || !string.Equals(moment.Match.MatchId, matchId, StringComparison.Ordinal))
+        if (MatchTallies.RallyMomentOf(before, entry) is not { } moment)
         {
             return [];
         }
@@ -59,6 +111,8 @@ internal static class MatchStatsRules
         return
         [
             new MatchRally(
+                match.MatchId,
+                entry.Event.EventId,
                 set.SetNumber,
                 team,
                 set.ServingTeam,
@@ -166,6 +220,8 @@ internal static class MatchStatsRules
 
     /// <summary>An active rally of one match: the set, the serve and its server, the rotations and the court of that moment.</summary>
     private sealed record MatchRally(
+        string MatchId,
+        string PointEventId,
         int SetNumber,
         TeamSide Team,
         TeamSide ServingTeam,

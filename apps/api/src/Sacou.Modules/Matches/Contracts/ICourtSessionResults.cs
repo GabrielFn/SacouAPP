@@ -59,7 +59,8 @@ public sealed record SessionSummary(
 
 /// <summary>
 /// A finished match: the teams as started, who of them stood on the court in a rally (the bench that never came
-/// in is only in the team), and the rallies each side won.
+/// in is only in the team), the rallies each side won and the balance of each member of the teams (R105 S4).
+/// <see cref="Members"/> is null in a summary stored before <c>ProjectionVersion</c> 2.
 /// </summary>
 public sealed record FinishedMatchSummary(
     Guid MatchId,
@@ -69,9 +70,17 @@ public sealed record FinishedMatchSummary(
     IReadOnlyList<Guid> OnCourtA,
     IReadOnlyList<Guid> OnCourtB,
     int PointsA,
-    int PointsB);
+    int PointsB,
+    IReadOnlyList<MatchMemberSummary>? Members = null);
 
-/// <summary>The round of a member; <see cref="Results"/> has one entry per finished match they played, in order.</summary>
+/// <summary>A member of a team of a finished match: on the court in a rally or not, and the +/− of that match (0 if not).</summary>
+public sealed record MatchMemberSummary(Guid MemberId, bool OnCourt, int PlusMinus);
+
+/// <summary>
+/// The round of a member; <see cref="Results"/> has one entry per finished match they played, in order. The serve
+/// (only with the rotation of the team on) and the points of the team while on the court, with how many have an
+/// answer to "De quem foi?" (both 0 with "pontos individuais" off), come with R105 S4: 0 in an older stored summary.
+/// </summary>
 public sealed record PlayerSummary(
     Guid MemberId,
     int MatchesPlayed,
@@ -85,7 +94,11 @@ public sealed record PlayerSummary(
     int CurrentWinStreak,
     IReadOnlyList<MatchOutcome> Results,
     PointsByKindSummary PointsByKind,
-    CourtSide? MainSide);
+    CourtSide? MainSide,
+    int Serves = 0,
+    int ServePointsWon = 0,
+    int TeamPointsOnCourt = 0,
+    int AttributedTeamPointsOnCourt = 0);
 
 /// <summary>Points a member scored by "De quem foi?"; all zero with "pontos individuais" off.</summary>
 public sealed record PointsByKindSummary(int Attack, int Block, int Ace, int Other);
