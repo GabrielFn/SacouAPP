@@ -10,7 +10,7 @@ node design/loja/exportar.mjs
 
 Usa o Chrome ou o Edge instalado em modo headless (`CHROME_PATH` aponta outro navegador) e não tem dependência nova. O gabarito é `gerador.html` (`?id=01` ... `?id=08`, `reserva-eu`, `destaque`); legendas, recorte e fundo de cada peça ficam no objeto `PIECES` do arquivo.
 
-Para trocar uma captura (por exemplo a `01-quadra.png`, que tem nomes sobrepostos no time Azul): substituir o arquivo em `capturas/` com o mesmo nome (2400 x 1080, paisagem) e rodar o script. Se o tamanho mudar, ajustar `crop` em `PIECES`.
+Para trocar uma captura (a `01-quadra.png` já é a v2, sem círculos sobrepostos): substituir o arquivo em `capturas/` com o mesmo nome (2400 x 1080, paisagem) e rodar o script. Se o tamanho mudar, ajustar `crop` em `PIECES`.
 
 ## Capturas
 
@@ -20,8 +20,8 @@ Tiradas no emulador Android com a massa de dados fictícia (grupo "Vôlei de Qui
 
 | Peça | Legenda | Texto alternativo |
 |---|---|---|
-| 01 | Placar, rotação e fila na mesma tela | Modo quadra do Sacou com placar 18 a 15, os dois times em quadra, time sacando e fila de reservas. |
-| 02 | Quem perde sai, o app diz quem entra | Fim de partida: Laranja venceu por 25 a 15 e o app mostra quem sai e quem entra na próxima partida. |
+| 01 | Placar, rotação e fila na mesma tela | Modo quadra do Sacou com placar 15 a 18, os dois times em quadra, time sacando e fila de reservas. Dois cartões ampliados (placar do Laranja e do Azul) ligados ao celular. |
+| 02 | Quem perde sai, o app diz quem entra | Fim de partida: Laranja venceu por 25 a 15 e o app mostra quem sai e quem entra na próxima partida. Cartão ampliado com "Saem: Léo / Entram: Lipe" e a frase de troca. |
 | 03 | Times equilibrados em um toque | Sorteio de times com diferença 0,0 ("ótimo"), dois times de seis jogadores e a fila de reservas. |
 | 04 | Seus números em cada partida | Tela da partida com a evolução do placar e o bloco "Você nesta partida": saldo, saques e pontos. |
 | 05 | Presença e times num só lugar | Rodada com 13 de 20 confirmados, botão de mandar o link e os times Laranja e Azul já sorteados. |

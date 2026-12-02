@@ -30,6 +30,12 @@ body{font-family:Inter,sans-serif;font-variant-numeric:tabular-nums}
 .phone.landscape{left:40px;top:928px;width:1000px;height:auto;border-radius:56px}
 .phone.peek{-webkit-mask-image:linear-gradient(to bottom,#000 60%,transparent 92%)}
 .screen{overflow:hidden;position:relative}
+/* zoomed detail cards: same shadow stack as the phone, app screen background */
+.card{position:absolute;background:#fff;padding:var(--s3);border-radius:56px;
+  box-shadow:0 2px 4px rgba(15,27,45,.10),0 8px 16px rgba(15,27,45,.12),0 24px 48px rgba(15,27,45,.16),0 48px 96px rgba(15,27,45,.20)}
+.card .view{overflow:hidden;position:relative;border-radius:var(--s2)}
+.card img{position:absolute;display:block;max-width:none}
+.link{position:absolute;width:2px;background:var(--navy);opacity:.3;border-radius:1px}
 .portrait .screen{width:760px;height:1568px;border-radius:56px;display:flex;flex-direction:column}
 .landscape .screen{width:968px;height:411px;border-radius:40px}
 .status{flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 var(--s4);color:var(--navy);font-weight:600;font-size:21px}
@@ -57,8 +63,10 @@ const STATUS_SRC = 80;        // real status bar height in the captures (px), re
 // crop = [top, bottom|null] in source px; fade = soft cut at the bottom; topBg = colour behind the clean status bar.
 // To swap a capture, replace the file in capturas/ (same name) and run exportar.mjs.
 const PIECES = {
-  "01": {bg:"orange", cap:"Placar, rotação e fila na mesma tela", file:"01-quadra.png", land:true, crop:[0,1020], phoneTop:540, screenBg:"#fff"},
-  "02": {bg:"cream",  cap:"Quem perde sai, o app diz quem entra", file:"02-fim-partida.png", land:true, crop:[0,940], phoneTop:540, screenBg:"#fff"},
+  "01": {bg:"orange", cap:"Placar, rotação e fila na mesma tela", file:"01-quadra.png", land:true, crop:[0,1020], phoneTop:540, screenBg:"#fff",
+    details:[{src:[0,240,298,520],scale:1.28,left:96,top:1088},{src:[2110,360,290,520],scale:1.28,left:565,top:1088}]},
+  "02": {bg:"cream",  cap:"Quem perde sai, o app diz quem entra", file:"02-fim-partida.png", land:true, crop:[0,940], phoneTop:600, screenBg:"#fff",
+    details:[{src:[1200,180,1160,755],scale:.724,left:96,top:1139}]},
   "03": {bg:"orange", cap:"Times equilibrados em um toque", file:"03-sorteio.png", crop:[220,null], topBg:"#F5F0E6"},
   "04": {bg:"cream",  cap:"Seus números em cada partida", file:"08-partida-stats.png", crop:[80,null], topBg:"#F5F0E6"},
   "05": {bg:"orange", cap:"Presença e times num só lugar", file:"04b-rodada-rolada.png", crop:[80,null], topBg:"#F5F0E6"},
@@ -90,7 +98,13 @@ if (id === "destaque") {
       <div class="status" style="height:${statusH}px;background:${p.topBg}"><span>19:00</span><span class="right">${STATUS_SVG}</span></div>
       <div class="shot ${p.fade ? "fade" : ""} ${bottom ? "fixed" : ""}" style="${shotStyle}"><img src="capturas/${p.file}" style="margin-top:${-top * SCALE_P}px" alt=""></div></div>`;
   }
-  art.innerHTML = `<div class="pill"></div><div class="caption">${p.cap}</div><div class="phone ${p.land ? "landscape" : "portrait"} ${p.phoneFade ? "peek" : ""}" ${p.phoneTop ? `style="top:${p.phoneTop}px"` : ""}>${screen}</div>`;
+  const PHONE_H = (p.land ? (bottom - top) * SCALE_L + 32 : 0);
+  const cards = (p.details || []).map(d => {
+    const [sx, sy, sw, sh] = d.src, k = d.scale, w = sw * k, h = sh * k;
+    return `<div class="card" style="left:${d.left}px;top:${d.top}px"><div class="view" style="width:${w}px;height:${h}px"><img src="capturas/${p.file}" style="width:${2400 * k}px;left:${-sx * k}px;top:${-sy * k}px" alt=""></div></div>`
+      + `<div class="link" style="left:${d.left + (w + 48) / 2 - 1}px;top:${p.phoneTop + PHONE_H}px;height:${d.top - p.phoneTop - PHONE_H}px"></div>`;
+  }).join("");
+  art.innerHTML = cards + `<div class="pill"></div><div class="caption">${p.cap}</div><div class="phone ${p.land ? "landscape" : "portrait"} ${p.phoneFade ? "peek" : ""}" ${p.phoneTop ? `style="top:${p.phoneTop}px"` : ""}>${screen}</div>`;
 }
 document.fonts.ready.then(()=>{const c=document.querySelector(".caption");if(c)art.dataset.lines=Math.round(c.getBoundingClientRect().height/(124*1.05))});
 </script>
