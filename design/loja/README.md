@@ -21,14 +21,14 @@ Tiradas no emulador Android com a massa de dados fictícia (grupo "Vôlei de Qui
 | Peça | Legenda | Texto alternativo |
 |---|---|---|
 | 01 | Placar, rotação e fila na mesma tela | Modo quadra do Sacou com placar 18 a 15, os dois times em quadra, time sacando e fila de reservas. |
-| 02 | Quem perde sai. O app diz quem entra | Fim de partida: Laranja venceu por 25 a 15 e o app mostra quem sai e quem entra na próxima partida. |
+| 02 | Quem perde sai, o app diz quem entra | Fim de partida: Laranja venceu por 25 a 15 e o app mostra quem sai e quem entra na próxima partida. |
 | 03 | Times equilibrados em um toque | Sorteio de times com diferença 0,0 ("ótimo"), dois times de seis jogadores e a fila de reservas. |
 | 04 | Seus números em cada partida | Tela da partida com a evolução do placar e o bloco "Você nesta partida": saldo, saques e pontos. |
 | 05 | Presença e times num só lugar | Rodada com 13 de 20 confirmados, botão de mandar o link e os times Laranja e Azul já sorteados. |
 | 06 | Resumo pronto pra mandar no grupo | Resumo da rodada com o time que mais venceu, a maior sequência e o botão para mandar ao grupo. |
 | 07 | Sua cartinha com os números do jogo | Cartinha do jogador com avatar, posição e estatísticas: partidas, vitórias, saldo, sequência e presença. |
 | 08 | Seu racha, suas regras | Escolha do jeito de começar o grupo: do zero, pelada descontraída ou racha organizado. |
-| reserva-eu | Todos os seus números num só lugar | Aba Eu com estatísticas do jogador, desempenho por grupo e a lista das suas partidas. |
+| reserva-eu | Seus números num só lugar | Aba Eu com estatísticas do jogador, desempenho por grupo e a lista das suas partidas. |
 | destaque | (sem legenda: "Sacou" e "O app do racha de vôlei.") | Sacou, o app do racha de vôlei: silhueta de jogadora sacando sobre fundo laranja. |
 
 ## Decisões de design
