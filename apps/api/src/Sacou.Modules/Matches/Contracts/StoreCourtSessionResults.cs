@@ -135,24 +135,32 @@ internal static class SessionSummaryMapping
     public static SessionSummary ToContract(RoundSummary summary) => new(
         summary.MvpFormulaVersion,
         [.. summary.FinishedMatches.Select(MatchOf)],
-        [.. summary.Players.Select(player => PlayerOf(player, summary.FinishedMatches))],
+        [.. summary.Players.Select(player => PlayerOf(player, [.. summary.FinishedMatches.Select(match => match.Result)]))],
         new SideHighlightsSummary(
             summary.Sides.MostWins is { } mostWins ? new MostWinsSummary(SideOf(mostWins.Side), mostWins.Wins) : null,
             summary.Sides.LongestStreak is { } streak ? new LongestStreakSummary(SideOf(streak.Side), streak.LongestWinStreak) : null),
         summary.Mvp is { } mvp ? MvpOf(mvp) : null,
         summary.Ranking is { } ranking ? [.. ranking.Select(StandingOf)] : null);
 
-    private static FinishedMatchSummary MatchOf(FinishedMatchResult match) => new(
-        Guid.Parse(match.MatchId),
-        match.Winner is { } winner ? SideOf(winner) : null,
-        Ids(match.Teams.A),
-        Ids(match.Teams.B),
-        Ids(match.OnCourt.A),
-        Ids(match.OnCourt.B),
-        match.Points.A,
-        match.Points.B);
+    private static FinishedMatchSummary MatchOf(RoundFinishedMatch finished)
+    {
+        var match = finished.Result;
+        return new(
+            Guid.Parse(match.MatchId),
+            match.Winner is { } winner ? SideOf(winner) : null,
+            Ids(match.Teams.A),
+            Ids(match.Teams.B),
+            Ids(match.OnCourt.A),
+            Ids(match.OnCourt.B),
+            match.Points.A,
+            match.Points.B,
+            [.. finished.Members.Select(member => new MatchMemberSummary(Guid.Parse(member.MemberId), member.OnCourt, member.PlusMinus))]);
+    }
 
-    private static PlayerSummary PlayerOf(PlayerStats player, ImmutableArray<FinishedMatchResult> finishedMatches) => new(
+    private static PlayerSummary PlayerOf(RoundPlayerStats round, ImmutableArray<FinishedMatchResult> finishedMatches)
+    {
+        var player = round.Stats;
+        return new(
         Guid.Parse(player.MemberId),
         player.MatchesPlayed,
         player.Wins,
@@ -165,7 +173,12 @@ internal static class SessionSummaryMapping
         player.CurrentWinStreak,
         [.. player.Results.Select(OutcomeOf)],
         new PointsByKindSummary(player.PointsByKind.Attack, player.PointsByKind.Block, player.PointsByKind.Ace, player.PointsByKind.Other),
-        MvpByStats.MainSideOf(player.MemberId, finishedMatches) is { } side ? SideOf(side) : null);
+        MvpByStats.MainSideOf(player.MemberId, finishedMatches) is { } side ? SideOf(side) : null,
+        round.Serves,
+        round.ServePointsWon,
+        round.TeamPointsOnCourt,
+        round.AttributedTeamPointsOnCourt);
+    }
 
     private static MvpSummary MvpOf(DayMvp mvp) => new(
         mvp.Kind == DomainMvpKind.Team ? MvpKind.Team : MvpKind.Player,

@@ -189,6 +189,12 @@ namespace Sacou.Modules.Stats.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("member_id");
 
+                    b.Property<int>("AttributedTeamPointsOnCourt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("attributed_team_points_on_court");
+
                     b.Property<Guid>("GroupId")
                         .HasColumnType("uuid")
                         .HasColumnName("group_id");
@@ -218,9 +224,27 @@ namespace Sacou.Modules.Stats.Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("results");
 
+                    b.Property<int>("ServePointsWon")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("serve_points_won");
+
+                    b.Property<int>("Serves")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("serves");
+
                     b.Property<DateTimeOffset>("StartsAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("starts_at");
+
+                    b.Property<int>("TeamPointsOnCourt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("team_points_on_court");
 
                     b.Property<int>("Undecided")
                         .HasColumnType("integer")
@@ -247,7 +271,11 @@ namespace Sacou.Modules.Stats.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("ck_round_member_stats_counts", "matches_played >= 0 AND wins >= 0 AND losses >= 0 AND undecided >= 0");
 
+                            t.HasCheckConstraint("ck_round_member_stats_coverage", "attributed_team_points_on_court >= 0 AND attributed_team_points_on_court <= team_points_on_court");
+
                             t.HasCheckConstraint("ck_round_member_stats_results", "results ~ '^[wlu]*$' AND length(results) = matches_played");
+
+                            t.HasCheckConstraint("ck_round_member_stats_serves", "serve_points_won >= 0 AND serve_points_won <= serves");
                         });
                 });
 

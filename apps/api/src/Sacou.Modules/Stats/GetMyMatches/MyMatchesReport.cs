@@ -20,7 +20,8 @@ internal sealed record MyMatchesReport(int Year, IReadOnlyList<MyMatchReport> Ma
 /// One match of the person. <see cref="Side"/> is the team they started in; <see cref="PointsFor"/> are that team's
 /// rallies. <see cref="OnCourt"/> is false when they never stood on the court in a rally ("No banco").
 /// <see cref="GroupName"/> is null and <see cref="CanOpen"/> false for a group the person left (question 311).
-/// <see cref="PlusMinus"/> stays null until the summary keeps the balance of each match (R105 S4).
+/// <see cref="PlusMinus"/> is the balance of the match (R105 S4): null only while its round is served from a summary
+/// stored before <c>ProjectionVersion</c> 2.
 /// </summary>
 internal sealed record MyMatchReport(
     Guid GroupId,

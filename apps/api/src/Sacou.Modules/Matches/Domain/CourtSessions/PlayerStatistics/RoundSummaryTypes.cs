@@ -93,11 +93,28 @@ internal sealed record DayMvp(
     int PlusMinus,
     int LongestWinStreak);
 
+/// <summary>The balance of a member of a team in one finished match (R105 S4): 0 for who never came in.</summary>
+internal sealed record MatchMemberBalance(string MemberId, bool OnCourt, int PlusMinus);
+
+/// <summary>A finished match of the summary: <c>Members</c> in the order of <c>teams.a</c>, then <c>teams.b</c> (R105 S4).</summary>
+internal sealed record RoundFinishedMatch(FinishedMatchResult Result, ImmutableArray<MatchMemberBalance> Members);
+
+/// <summary>
+/// The round of a member with the serve and the coverage of "De quem foi?" (R105 S4): the serve adds only the matches
+/// with the rotation of the team on. Key order of the TypeScript contract: the fields of <c>Stats</c>, then these.
+/// </summary>
+internal sealed record RoundPlayerStats(
+    PlayerStats Stats,
+    int Serves,
+    int ServePointsWon,
+    int TeamPointsOnCourt,
+    int AttributedTeamPointsOnCourt);
+
 /// <summary>The after-game of a court session (E3.9): screens 12, 12b, 14 and 15 read it. <c>Ranking</c> only on the sand.</summary>
 internal sealed record RoundSummary(
     int MvpFormulaVersion,
-    ImmutableArray<FinishedMatchResult> FinishedMatches,
-    ImmutableArray<PlayerStats> Players,
+    ImmutableArray<RoundFinishedMatch> FinishedMatches,
+    ImmutableArray<RoundPlayerStats> Players,
     SideHighlights Sides,
     DayMvp? Mvp,
     ImmutableArray<BeachTeamStanding>? Ranking);

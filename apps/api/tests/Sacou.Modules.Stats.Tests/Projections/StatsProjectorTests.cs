@@ -11,7 +11,7 @@ using Xunit;
 namespace Sacou.Modules.Stats.Tests.Projections;
 
 /// <summary>3.9 of E3.9 without a database: a projection is rebuilt only when its key changes, and a pool only when its inputs do.</summary>
-public sealed class StatsProjectorTests
+public sealed partial class StatsProjectorTests
 {
     private static readonly Guid GroupId = Guid.Parse("00000000-0000-4000-8000-000000000001");
     private static readonly Guid RoundId = Guid.Parse("00000000-0000-4000-8000-000000000002");
@@ -376,7 +376,10 @@ public sealed class StatsProjectorTests
     private static SessionSummary OneMatch() => new(
         1,
         [new FinishedMatchSummary(Guid.NewGuid(), CourtSide.A, [Ana], [Bia], [Ana], [Bia], 3, 1)],
-        [Player(Ana, MatchOutcome.Win, 2, CourtSide.A), Player(Bia, MatchOutcome.Loss, -2, CourtSide.B)],
+        [
+            Player(Ana, MatchOutcome.Win, 2, CourtSide.A) with { Serves = 5, ServePointsWon = 3, TeamPointsOnCourt = 3, AttributedTeamPointsOnCourt = 2 },
+            Player(Bia, MatchOutcome.Loss, -2, CourtSide.B),
+        ],
         new SideHighlightsSummary(new MostWinsSummary(CourtSide.A, 1), new LongestStreakSummary(CourtSide.A, 1)),
         new MvpSummary(MvpKind.Player, [Ana], CourtSide.A, 1, 1, 2, 1),
         Ranking: null);

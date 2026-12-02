@@ -11,7 +11,7 @@ namespace Sacou.Modules.Matches.Tests.CourtSessions.PlayerStatistics;
 /// <summary>Port of <c>round-summary.golden.test.ts</c>, reading the same file. Equal exactly, key order included.</summary>
 public sealed class RoundSummaryGoldenTests
 {
-    private const int GoldenCaseCount = 19;
+    private const int GoldenCaseCount = 21;
 
     private static readonly string[] GoldenIds =
     [
@@ -34,6 +34,8 @@ public sealed class RoundSummaryGoldenTests
         "r17-tied-highlights-are-null",
         "r18-main-side-is-the-side-of-most-matches",
         "r19-main-side-on-a-tie-is-the-last-match",
+        "r20-serve-and-balance-of-each-match-libero-never-serves",
+        "r21-coverage-counts-the-opponent-error",
     ];
 
     private static readonly IReadOnlyList<JsonElement> Cases = GoldenFile.ReadEmbeddedCases("round-summary.json");
@@ -110,7 +112,7 @@ internal static class RoundSummaryWriter
         writer.WriteStartArray("players");
         foreach (var player in summary.Players)
         {
-            StatsEventsGoldenTests.WritePlayer(writer, player);
+            WritePlayer(writer, player);
         }
 
         writer.WriteEndArray();
@@ -122,8 +124,20 @@ internal static class RoundSummaryWriter
         writer.WriteEndObject();
     }
 
-    private static void WriteMatch(Utf8JsonWriter writer, FinishedMatchResult match)
+    private static void WritePlayer(Utf8JsonWriter writer, RoundPlayerStats player)
     {
+        writer.WriteStartObject();
+        StatsEventsGoldenTests.WritePlayerFields(writer, player.Stats);
+        writer.WriteNumber("serves", player.Serves);
+        writer.WriteNumber("servePointsWon", player.ServePointsWon);
+        writer.WriteNumber("teamPointsOnCourt", player.TeamPointsOnCourt);
+        writer.WriteNumber("attributedTeamPointsOnCourt", player.AttributedTeamPointsOnCourt);
+        writer.WriteEndObject();
+    }
+
+    private static void WriteMatch(Utf8JsonWriter writer, RoundFinishedMatch finished)
+    {
+        var match = finished.Result;
         writer.WriteStartObject();
         writer.WriteString("matchId", match.MatchId);
         writer.WritePropertyName("winner");
@@ -140,6 +154,17 @@ internal static class RoundSummaryWriter
         writer.WriteNumber("a", match.Points.A);
         writer.WriteNumber("b", match.Points.B);
         writer.WriteEndObject();
+        writer.WriteStartArray("members");
+        foreach (var member in finished.Members)
+        {
+            writer.WriteStartObject();
+            writer.WriteString("memberId", member.MemberId);
+            writer.WriteBoolean("onCourt", member.OnCourt);
+            writer.WriteNumber("plusMinus", member.PlusMinus);
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndArray();
         writer.WriteEndObject();
     }
 

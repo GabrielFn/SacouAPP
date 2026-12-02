@@ -1,6 +1,7 @@
 import type { MyMatch, MyMatches } from "../../../services/api/sacou-api";
 import { strings } from "../../../strings/pt-BR";
 import { isoWeekdayOf, parseIsoDate } from "../../rounds/model/round-dates";
+import { formatSigned } from "./player-card";
 
 const texts = strings.profile.me.matches;
 
@@ -23,6 +24,8 @@ export interface MatchLineModel {
   readonly group: string;
   /** "No banco" when the person never stood on the court in a rally; `null` otherwise. */
   readonly bench: string | null;
+  /** The +/− of the person in the match, "+3" or "−2" (R105 S4); `null` on the bench or while unknown. */
+  readonly balance: string | null;
   /** A group the person left: no arrow, no tap (question 311). */
   readonly locked: boolean;
   /** What screen "Partida" opens (R105 S2): only ids. */
@@ -60,6 +63,7 @@ export function matchLineOf(match: MyMatch): MatchLineModel {
   const group = match.groupName ?? texts.formerGroup;
   const bench = match.onCourt ? null : texts.bench;
   const day = matchDayOf(match.localDate);
+  const balance = match.onCourt && match.plusMinus !== null ? formatSigned(match.plusMinus) : null;
   return {
     key: `${match.roundId}:${match.matchId}`,
     result: match.result,
@@ -68,11 +72,13 @@ export function matchLineOf(match: MyMatch): MatchLineModel {
     day,
     group,
     bench,
+    balance,
     locked: !match.canOpen,
     target: { groupId: match.groupId, roundId: match.roundId, matchId: match.matchId },
     accessibilityLabel: [
       resultLabel,
       texts.scoreLabel(match.pointsFor, match.pointsAgainst),
+      balance === null ? null : texts.balanceLabel(balance),
       day,
       group,
       bench,

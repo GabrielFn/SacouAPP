@@ -57,7 +57,7 @@ public sealed class MyMatchesRoutesTests(IntegrationDatabase database) : IAsyncL
             (loss["groupId"]!.GetValue<Guid>(), loss["groupName"]!.GetValue<string>(), loss["roundId"]!.GetValue<string>(),
                 loss["side"]!.GetValue<string>(), loss["pointsFor"]!.GetValue<int>(), loss["pointsAgainst"]!.GetValue<int>(),
                 loss["result"]!.GetValue<string>(), loss["onCourt"]!.GetValue<bool>(), loss["canOpen"]!.GetValue<bool>()));
-        Assert.Null(loss["plusMinus"]);
+        Assert.Equal(-2, loss["plusMinus"]!.GetValue<int>());
         Assert.StartsWith(year, loss["localDate"]!.GetValue<string>(), StringComparison.Ordinal);
         Assert.Equal(("undecided", 0, 0), (lines[0]!["result"]!.GetValue<string>(), lines[0]!["pointsFor"]!.GetValue<int>(), lines[0]!["pointsAgainst"]!.GetValue<int>()));
         Assert.Equal("win", (await StatsCalls.MyMatchesAsync(world, A.Admin, year))["matches"]![1]!["result"]!.GetValue<string>());
@@ -83,6 +83,36 @@ public sealed class MyMatchesRoutesTests(IntegrationDatabase database) : IAsyncL
         var line = Single(await StatsCalls.MyMatchesAsync(world, A.Player, year));
 
         Assert.Equal(("win", 2, 1), (line["result"]!.GetValue<string>(), line["pointsFor"]!.GetValue<int>(), line["pointsAgainst"]!.GetValue<int>()));
+    }
+
+    /// <summary>
+    /// R105 S4, criterion 28: a round whose stored projection is of version 1 (written here by hand: no line per member)
+    /// is rebuilt by the next read to the current version, in its one row, and the line gets its +/− back.
+    /// </summary>
+    [Fact]
+    public async Task AVersionOneProjection_IsRebuiltByTheNextRead_InOneRow()
+    {
+        using var client = api.CreateClient();
+        var world = await GroupWorld.CreateAsync(api, client);
+        var (round, year) = await RoundAsync(world);
+        var phone = CourtPhone.New();
+        _ = await CourtCalls.AcceptedAsync(world, A.Scorekeeper, round, phone, Played(world, phone));
+        Assert.Equal(-1, Single(await StatsCalls.MyMatchesAsync(world, A.Player, year))["plusMinus"]!.GetValue<int>());
+        var roundId = ("id", (object)Guid.Parse(round));
+
+        await CourtCalls.ExecuteAsync(api.ConnectionString,
+            """
+            UPDATE stats.round_projections
+            SET projection_version = 1,
+                summary = jsonb_set(summary, '{finishedMatches}',
+                    (SELECT jsonb_agg(match - 'members') FROM jsonb_array_elements(summary->'finishedMatches') AS match))
+            WHERE round_id = @id
+            """, roundId);
+
+        Assert.Equal(-1, Single(await StatsCalls.MyMatchesAsync(world, A.Player, year))["plusMinus"]!.GetValue<int>());
+        Assert.Equal(1, await CourtCalls.CountAsync(api.ConnectionString,
+            "SELECT count(*) FROM stats.round_projections WHERE round_id = @id AND projection_version = 2 AND summary->'finishedMatches'->0->'members' IS NOT NULL",
+            Guid.Parse(round)));
     }
 
     /// <summary>Criterion 4: a canceled round gives no line; criterion 6: a year outside the seasons is a 400; no token is a 401.</summary>

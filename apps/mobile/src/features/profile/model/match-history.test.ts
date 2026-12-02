@@ -48,6 +48,18 @@ describe("a line of 'Suas partidas' (R105, criterion 3)", () => {
     expect(line.accessibilityLabel).toBe("Derrota, 12 a 15, ter., 24 de nov., Racha de terça");
   });
 
+  test("R105 S4, criterion 27: the +/− of the match on the line, '+3' and '−2'; none on the bench", () => {
+    const won = matchLineOf(match({ plusMinus: 3 }));
+    expect(won.balance).toBe("+3");
+    expect(won.accessibilityLabel).toBe(
+      "Derrota, 12 a 15, saldo +3, ter., 24 de nov., Racha de terça",
+    );
+    expect(matchLineOf(match({ plusMinus: -2 })).balance).toBe("−2");
+    expect(matchLineOf(match({ plusMinus: 0 })).balance).toBe("0");
+    expect(matchLineOf(match({ plusMinus: 0, onCourt: false })).balance).toBeNull();
+    expect(matchLineOf(match({ plusMinus: null })).balance).toBeNull();
+  });
+
   test("a manual end without a rally: 'Sem vencedor', '0 × 0'; a win: 'Vitória'", () => {
     const undecided = matchLineOf(match({ result: "undecided", pointsFor: 0, pointsAgainst: 0 }));
     expect([undecided.resultLabel, undecided.score]).toEqual(["Sem vencedor", "0 × 0"]);

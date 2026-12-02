@@ -72,6 +72,17 @@ internal sealed class RoundMemberStatsRow
 
     public required bool WasMvp { get; init; }
 
+    /// <summary>Rallies served (R105 S4): only with the rotation of the team on.</summary>
+    public required int Serves { get; init; }
+
+    public required int ServePointsWon { get; init; }
+
+    /// <summary>Points of the team while on the court, with "pontos individuais" on: the base of the coverage (R105 S4).</summary>
+    public required int TeamPointsOnCourt { get; init; }
+
+    /// <summary>Of <see cref="TeamPointsOnCourt"/>, the ones with an answer to "De quem foi?", an error of the opponent too.</summary>
+    public required int AttributedTeamPointsOnCourt { get; init; }
+
     public override string ToString() => nameof(RoundMemberStatsRow);
 }
 

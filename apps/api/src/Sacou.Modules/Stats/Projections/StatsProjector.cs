@@ -148,6 +148,8 @@ internal sealed class StatsProjector(
                 projection = await RebuildAsync(groupId, round, head, cancellationToken).ConfigureAwait(false);
             }
 
+            projection ??= OfOlderVersion(round, head, row);
+
             if (projection is not null)
             {
                 fresh.Add(projection);
@@ -175,11 +177,31 @@ internal sealed class StatsProjector(
             : null;
     }
 
-    /// <summary>A row built from more events than the head read is fresh too: the stream grew between the two reads.</summary>
+    /// <summary>
+    /// A row of the same stream and facts, built by an older <see cref="ProjectionKeys.ProjectionVersion"/>, while it
+    /// cannot be rebuilt now (no turn, no budget, court busy): served as it is, so a bump of the version never takes a
+    /// round out of a read (R105 S4, risk 1). Its integers are right; the fields the older version did not have are
+    /// absent (null balance of each match, zeros). It stays stale, and a later read rebuilds it.
+    /// </summary>
+    private static RoundProjection? OfOlderVersion(RoundFacts facts, CourtStreamHead? head, RoundProjectionRow? row)
+    {
+        var factsHash = ProjectionKeys.FactsHashOf(facts);
+        return head is not null
+            && row is not null
+            && row.ProjectionVersion < ProjectionKeys.ProjectionVersion
+            && IsCurrent(row, head, factsHash)
+            && SummaryJson.Read(row.Summary) is { } summary
+                ? new RoundProjection(facts, head, row.EventCount, factsHash, summary)
+                : null;
+    }
+
     private static bool IsFresh(RoundProjectionRow row, CourtStreamHead head, string factsHash) =>
+        row.ProjectionVersion == ProjectionKeys.ProjectionVersion && IsCurrent(row, head, factsHash);
+
+    /// <summary>A row built from more events than the head read is current too: the stream grew between the two reads.</summary>
+    private static bool IsCurrent(RoundProjectionRow row, CourtStreamHead head, string factsHash) =>
         row.CourtSessionId == head.CourtSessionId
         && row.EventCount >= head.EventCount
-        && row.ProjectionVersion == ProjectionKeys.ProjectionVersion
         && string.Equals(row.FactsHash, factsHash, StringComparison.Ordinal);
 
     /// <summary>Null when the court cannot be summarized now (every build of a snapshot busy): the round stays stale.</summary>
@@ -242,6 +264,10 @@ internal sealed class StatsProjector(
             LongestWinStreak = player.LongestWinStreak,
             Results = ResultLetters.Of(player.Results),
             WasMvp = mvps.Contains(player.MemberId),
+            Serves = player.Serves,
+            ServePointsWon = player.ServePointsWon,
+            TeamPointsOnCourt = player.TeamPointsOnCourt,
+            AttributedTeamPointsOnCourt = player.AttributedTeamPointsOnCourt,
         })];
     }
 }

@@ -67,6 +67,8 @@ export const profileStrings = {
       scoreLabel: (pointsFor: number, pointsAgainst: number) =>
         `${String(pointsFor)} a ${String(pointsAgainst)}`,
       bench: "No banco",
+      /** The +/− of the person in that match (R105 S4), "saldo +3". */
+      balanceLabel: (signed: string) => `saldo ${signed}`,
       formerGroup: "Grupo que você saiu",
       separator: " · ",
       /** "ter., 24 de nov." (ISO weekday 1 = Monday; month 1 = January). */

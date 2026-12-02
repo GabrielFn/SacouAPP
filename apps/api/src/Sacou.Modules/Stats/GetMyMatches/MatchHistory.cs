@@ -54,9 +54,13 @@ internal static class MatchHistory
             isA ? match.PointsB : match.PointsA,
             ResultOf(match.Winner, side),
             (isA ? match.OnCourtA : match.OnCourtB).Contains(membership.MemberId),
-            PlusMinus: null,
+            PlusMinusOf(match, membership.MemberId),
             CanOpen: membership.Active);
     }
+
+    /// <summary>The +/− of the member in the match; null while the round still has a summary older than R105 S4.</summary>
+    private static int? PlusMinusOf(FinishedMatchSummary match, Guid memberId) =>
+        match.Members?.FirstOrDefault(member => member.MemberId == memberId)?.PlusMinus;
 
     private static CourtSide? SideOf(FinishedMatchSummary match, Guid memberId) =>
         match.TeamA.Contains(memberId) ? CourtSide.A

@@ -50,3 +50,16 @@ internal sealed record MatchStats(
     ImmutableArray<SetStats> Sets,
     BySide<TeamMatchStats> Teams,
     ImmutableArray<MemberMatchStats> Members);
+
+/// <summary>
+/// The points the team of a member won while the member stood on the court, and how many of them have an answer
+/// to "De quem foi?", an error of the opponent too: the coverage of the question (R105 S4). Both 0 with "Pontos
+/// individuais" off.
+/// </summary>
+internal sealed record CourtCoverage(int TeamPointsOnCourt, int AttributedTeamPointsOnCourt)
+{
+    public static readonly CourtCoverage None = new(0, 0);
+}
+
+/// <summary>The line of a member in a finished match and the coverage of "De quem foi?" while on the court.</summary>
+internal sealed record MemberMatchDetail(MemberMatchStats Line, CourtCoverage Coverage);

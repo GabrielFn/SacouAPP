@@ -9,20 +9,23 @@ internal static class RoundSummaryRules
 {
     /// <summary>
     /// The after-game of a court session, computed from the timeline and the options of the round, never
-    /// recorded: the finished matches, the statistics of each member, the highlights by side, the MVP of
-    /// the day from the scoreboard and, on the sand only, the ranking of the day. The open match counts
-    /// nothing. The rallies are worked out once and shared (part 1, condition 1).
+    /// recorded: the finished matches with the balance of each member, the statistics of each member with
+    /// the serve and the coverage of "De quem foi?" (R105 S4), the highlights by side, the MVP of the day
+    /// from the scoreboard and, on the sand only, the ranking of the day. The open match counts nothing.
+    /// The rallies are worked out once and shared (part 1, condition 1).
     /// </summary>
     public static RoundSummary GetRoundSummary(ReplayedTimeline<CourtSessionState> timeline, RoundSummaryOptions options)
     {
         var rallies = MatchTallies.PlayedRallies(timeline);
+        var details = MatchStatsRules.GetMemberMatchDetails(timeline, options.IndividualPoints);
         var finishedMatches = MatchResults.Of(StatisticsRules.FinishedMatchesOf(timeline), rallies);
         var players = PlayersOf(StatisticsRules.GetPlayerStats(timeline, rallies), options.IndividualPoints);
         ImmutableArray<BeachTeamStanding>? ranking = options.Modality.IsBeach ? BeachRanking.Of(finishedMatches) : null;
         return new RoundSummary(
             MvpByStats.FormulaVersion,
-            finishedMatches,
-            players,
+            [.. finishedMatches.Select(match => new RoundFinishedMatch(match, BalancesOf(details.GetValueOrDefault(match.MatchId, []))))],
+            [.. players.Select(player => WithExtras(player, [.. details.Values.SelectMany(lines => lines)
+                .Where(detail => string.Equals(detail.Line.MemberId, player.MemberId, StringComparison.Ordinal))]))],
             HighlightsOf(StatisticsRules.GetSideStats(timeline)),
             MvpOf(options, players, finishedMatches, ranking),
             ranking);
@@ -50,6 +53,17 @@ internal static class RoundSummaryRules
     /// </summary>
     private static ImmutableArray<PlayerStats> PlayersOf(ImmutableArray<PlayerStats> players, bool individualPoints) =>
         individualPoints ? players : [.. players.Select(player => player with { PointsByKind = PointsByKind.None })];
+
+    private static ImmutableArray<MatchMemberBalance> BalancesOf(ImmutableArray<MemberMatchDetail> details) =>
+        [.. details.Select(detail => new MatchMemberBalance(detail.Line.MemberId, detail.Line.OnCourt, detail.Line.PlusMinus))];
+
+    /// <summary>The serve is known only with the rotation of the team on: a <c>null</c> adds nothing.</summary>
+    private static RoundPlayerStats WithExtras(PlayerStats player, ImmutableArray<MemberMatchDetail> details) => new(
+        player,
+        details.Sum(detail => detail.Line.Serves ?? 0),
+        details.Sum(detail => detail.Line.ServePointsWon ?? 0),
+        details.Sum(detail => detail.Coverage.TeamPointsOnCourt),
+        details.Sum(detail => detail.Coverage.AttributedTeamPointsOnCourt));
 
     private static DayMvp? MvpOf(
         RoundSummaryOptions options,

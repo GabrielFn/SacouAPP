@@ -47,6 +47,8 @@ const EXPECTED_IDS: readonly string[] = [
   "r17-tied-highlights-are-null",
   "r18-main-side-is-the-side-of-most-matches",
   "r19-main-side-on-a-tie-is-the-last-match",
+  "r20-serve-and-balance-of-each-match-libero-never-serves",
+  "r21-coverage-counts-the-opponent-error",
 ];
 
 function parseEnvelopes(events: readonly unknown[]): readonly EventEnvelope[] {
@@ -77,6 +79,43 @@ describe("round summary golden", () => {
     expect(outcome).toStrictEqual(goldenCase.expected);
     // Key order is part of the contract with the C# port.
     expect(JSON.stringify(outcome)).toBe(JSON.stringify(goldenCase.expected));
+  });
+
+  // R105 S4: the new fields agree with the ones derived by hand before them.
+  test.each(CASES)("$id: the balance of each match adds up to the round", (goldenCase) => {
+    const { courtSessionId, initialState, options, events } = goldenCase;
+    const timeline = replayTimeline(
+      { courtSessionId, initialState, appliers: SCORE_APPLIERS },
+      parseEnvelopes(events),
+    );
+    expect(timeline.ok).toBe(true);
+    if (!timeline.ok) {
+      return;
+    }
+    const { finishedMatches, players } = getRoundSummary(timeline.value, options);
+    const lines = finishedMatches.flatMap(({ members }) => members);
+    for (const player of players) {
+      const own = lines.filter(({ memberId }) => memberId === player.memberId);
+      const credited = Object.values(player.pointsByKind).reduce((sum, points) => sum + points, 0);
+      expect(own.reduce((sum, { plusMinus }) => sum + plusMinus, 0)).toBe(player.plusMinus);
+      expect(own).toHaveLength(player.matchesPlayed);
+      expect(credited).toBeLessThanOrEqual(player.teamPointsOnCourt);
+      expect(player.attributedTeamPointsOnCourt).toBeLessThanOrEqual(player.teamPointsOnCourt);
+      expect(player.servePointsWon).toBeLessThanOrEqual(player.serves);
+      expect(player.teamPointsOnCourt).toBe(
+        goldenCase.options.individualPoints ? player.pointsFor : 0,
+      );
+    }
+    for (const match of finishedMatches) {
+      const onCourt = [...match.onCourt.a, ...match.onCourt.b];
+      expect(
+        match.members.filter((line) => line.onCourt).map(({ memberId }) => memberId),
+      ).toStrictEqual(onCourt);
+      expect(match.members.map(({ memberId }) => memberId)).toStrictEqual([
+        ...match.teams.a,
+        ...match.teams.b,
+      ]);
+    }
   });
 
   test("has exactly the expected cases", () => {

@@ -90,6 +90,13 @@ public sealed class StatsEventsGoldenTests
     internal static void WritePlayer(Utf8JsonWriter writer, PlayerStats stats)
     {
         writer.WriteStartObject();
+        WritePlayerFields(writer, stats);
+        writer.WriteEndObject();
+    }
+
+    /// <summary>The keys of a player in the order of the TypeScript contract, inside an object the caller opened.</summary>
+    internal static void WritePlayerFields(Utf8JsonWriter writer, PlayerStats stats)
+    {
         writer.WriteString("memberId", stats.MemberId);
         writer.WriteNumber("matchesPlayed", stats.MatchesPlayed);
         writer.WriteNumber("wins", stats.Wins);
@@ -106,7 +113,6 @@ public sealed class StatsEventsGoldenTests
         writer.WriteNumber("block", stats.PointsByKind.Block);
         writer.WriteNumber("ace", stats.PointsByKind.Ace);
         writer.WriteNumber("other", stats.PointsByKind.Other);
-        writer.WriteEndObject();
         writer.WriteEndObject();
     }
 
