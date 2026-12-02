@@ -1,6 +1,6 @@
 # R109 - Bloco próprio "Estatísticas" nos ajustes do grupo
 
-**Approved**: <pendente - escrito só com as palavras do Gabriel>
+**Approved**: Gabriel, 02/12/2026: "segue" (Q1 a Q4 com as recomendações) e "na Q5 pode ligar a marcação de estatisticas em todos os grupos pre prontos".
 **Settled mid-build:** none
 **Review:** <written when the review is sent>
 **Fix pass:** <written when the fix pass is made>

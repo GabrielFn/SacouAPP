@@ -398,8 +398,8 @@ Nota do orquestrador (01/12, S1): a chave do cache do histórico no app ficou `[
 
 Pedido do Gabriel: "acho que ta muito escondido, marcar estatisticas é algo importante na minha visão tinha que ter destaque, tambem deve ter uma breve explicação". Plano em `.specs/features/R109/plan.md`.
 
-327. (R109 Q1, bloqueia) Onde fica: bloco próprio "Estatísticas" abaixo de "Jogo" (recomendação); dentro do MVP só com explicação; no topo.
-328. (R109 Q2) Textos: título "Estatísticas", legenda "quem fez cada ponto", explicação "Depois de cada ponto, o placar pergunta quem fez e como. Assim cada um vê de onde vieram seus pontos." (recomendação); ou título "Marcar quem fez cada ponto" sem legenda.
-329. (R109 Q3) Selo Pro: sem selo no piloto (recomendação); manter.
-330. (R109 Q4) Atalho em outro lugar: nenhum agora (recomendação); card ao criar grupo do zero; aviso na primeira rodada.
+327. (R109 Q1, bloqueia) Onde fica: bloco próprio "Estatísticas" abaixo de "Jogo" (recomendação); dentro do MVP só com explicação; no topo. **Aprovada com a recomendação (Gabriel, 02/12: "segue").**
+328. (R109 Q2) Textos: título "Estatísticas", legenda "quem fez cada ponto", explicação "Depois de cada ponto, o placar pergunta quem fez e como. Assim cada um vê de onde vieram seus pontos." (recomendação); ou título "Marcar quem fez cada ponto" sem legenda. **Aprovada com a recomendação (Gabriel, 02/12: "segue").**
+329. (R109 Q3) Selo Pro: sem selo no piloto (recomendação); manter. **Aprovada com a recomendação (Gabriel, 02/12: "segue").**
+330. (R109 Q4) Atalho em outro lugar: nenhum agora (recomendação); card ao criar grupo do zero; aviso na primeira rodada. **Aprovada com a recomendação (Gabriel, 02/12: "segue").**
 331. (R109 Q5) Ligar a marcação por padrão nos modelos prontos. **Resposta do Gabriel (02/12): "pode ligar a marcação de estatisticas em todos os grupos pre prontos"** (opcional, nos 4 modelos prontos; "do zero" desligado; só grupos novos).
