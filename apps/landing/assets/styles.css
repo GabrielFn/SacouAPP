@@ -235,6 +235,11 @@ a {
   background: #fff;
 }
 
+.phone--wide {
+  width: 100%;
+  max-width: 38rem;
+}
+
 /* Sections */
 .section {
   padding-block: var(--s-8);
@@ -398,11 +403,15 @@ a {
     padding-block: var(--s-7) var(--s-9);
   }
   .hero__grid {
-    grid-template-columns: 1.1fr 0.9fr;
+    grid-template-columns: 0.8fr 1.2fr;
     gap: var(--s-8);
   }
   .phone {
     width: min(100%, 20rem);
+  }
+  .phone--wide {
+    width: 100%;
+    max-width: 38rem;
   }
   .section,
   .cta {
