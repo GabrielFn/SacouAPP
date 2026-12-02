@@ -70,7 +70,7 @@ function pointsOf(rallies: readonly PlayedRally[], side: TeamSide): number {
   return rallies.filter(({ team }) => team === side).length;
 }
 
-function bySide<T>(valueOf: (side: TeamSide) => T): BySide<T> {
+export function bySide<T>(valueOf: (side: TeamSide) => T): BySide<T> {
   return { a: valueOf("a"), b: valueOf("b") };
 }
 

@@ -1,7 +1,7 @@
 # R105 · Estatísticas do jogador, dados gerais da partida e "De quem foi?" obrigatório
 
 **Approved**: Gabriel, 01/12/2026: "Aprovo com as recomendações" (perguntas 306 a 319 com a recomendação do analista).
-**Settled mid-build:** S1: a chave do app é `["me", "matches"]` sem ano, como a dos números (o app nunca manda `year`); a linha da S1 ainda não abre a "Partida" (o toque e a seta entram com a S2b, que cria a tela).
+**Settled mid-build:** S1: a chave do app é `["me", "matches"]` sem ano, como a dos números (o app nunca manda `year`); a linha da S1 ainda não abre a "Partida" (o toque e a seta entram com a S2b, que cria a tela). S2a: `getMatchStats` devolve `null` para partida aberta ou de outra sessão; `sets` só com set que teve rali; `rotations` em ordem crescente de `index` (lista vazia com rotação ligada e nenhum rali); o motor já calcula a linha de cada membro (`members[]`: `memberId`, `side`, `onCourt`, `plusMinus`, `serves`, `servePointsWon`, `pointsByKind`), e a S2b filtra o `me`; no C#, `MatchStatsRules.GetMatchStats(timeline, matchId, individualPoints)` (regras 37 a 42 de `estatisticas.md`).
 **Review:** pendente
 **Fix pass:** pendente
 
