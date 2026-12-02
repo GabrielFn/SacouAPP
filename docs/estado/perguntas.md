@@ -383,3 +383,23 @@ Plano em `.specs/features/R105/plan.md` (recomendação do analista entre parên
 319. Subir a versão mínima do app junto da S6: não; sim (recomendação: não, o EAS Update já atualiza).
 
 Nota do orquestrador (01/12, S1): a chave do cache do histórico no app ficou `["me","matches"]` sem o ano, como a de `myStats` (o plano aprovado dizia com ano). Só muda o app e volta fácil; registrado no Landing do plano.
+
+## 02/12/2026 · R107 (círculos sobrepostos na quadra) e R108 (revisão do layout com as skills de Emil Kowalski)
+
+320. (R107) Afastar só o desenho dos círculos do mesmo time que se cobrem (metade cada um, mantendo frente/trás e esquerda/direita, e o desenho passando no `validateOverlap`), revendo a regra do ADR 0052 "o círculo nunca é afastado": aprova (recomendação); não aprova. **Resposta do Gabriel (02/12): "sim", depois da análise de impacto (deitado: máximo 1 m, nenhuma rotação errada).**
+321. (R108 Q1) Adotar Reanimated 4 e gesture-handler (dependência nativa, AAB novo): não agora (recomendação); sim. **Aprovada com a recomendação (Gabriel, 02/12: "321 a 326 aprovo com as recomendações").**
+322. (R108 Q2) Vibração no passo dos steppers e controles segmentados: sim, só ali (recomendação); não. **Aprovada com a recomendação (Gabriel, 02/12: "321 a 326 aprovo com as recomendações").**
+323. (R108 Q3) Aparência de toque (escala 0,97/0,98, fundo nas linhas), que o canvas não desenha: sim (recomendação); não. **Aprovada com a recomendação (Gabriel, 02/12: "321 a 326 aprovo com as recomendações").**
+324. (R108 Q4) Piso de fonte de 11 dp em telas estreitas (ADR que muda `frontend.md` §2): sim (recomendação); não. **Aprovada com a recomendação (Gabriel, 02/12: "321 a 326 aprovo com as recomendações").**
+325. (R108 Q5) Animar a entrada do cartão do MVP: sim, prioridade baixa (recomendação); não. **Aprovada com a recomendação (Gabriel, 02/12: "321 a 326 aprovo com as recomendações").**
+326. (R108 Q6) Linha fina acima do rodapé fixo quando há conteúdo por baixo: sim (recomendação); não. **Aprovada com a recomendação (Gabriel, 02/12: "321 a 326 aprovo com as recomendações").**
+
+## 02/12/2026 · R109 (bloco "Estatísticas" nos ajustes do grupo)
+
+Pedido do Gabriel: "acho que ta muito escondido, marcar estatisticas é algo importante na minha visão tinha que ter destaque, tambem deve ter uma breve explicação". Plano em `.specs/features/R109/plan.md`.
+
+327. (R109 Q1, bloqueia) Onde fica: bloco próprio "Estatísticas" abaixo de "Jogo" (recomendação); dentro do MVP só com explicação; no topo. **Aprovada com a recomendação (Gabriel, 02/12: "segue").**
+328. (R109 Q2) Textos: título "Estatísticas", legenda "quem fez cada ponto", explicação "Depois de cada ponto, o placar pergunta quem fez e como. Assim cada um vê de onde vieram seus pontos." (recomendação); ou título "Marcar quem fez cada ponto" sem legenda. **Aprovada com a recomendação (Gabriel, 02/12: "segue").**
+329. (R109 Q3) Selo Pro: sem selo no piloto (recomendação); manter. **Aprovada com a recomendação (Gabriel, 02/12: "segue").**
+330. (R109 Q4) Atalho em outro lugar: nenhum agora (recomendação); card ao criar grupo do zero; aviso na primeira rodada. **Aprovada com a recomendação (Gabriel, 02/12: "segue").**
+331. (R109 Q5) Ligar a marcação por padrão nos modelos prontos. **Resposta do Gabriel (02/12): "pode ligar a marcação de estatisticas em todos os grupos pre prontos"** (opcional, nos 4 modelos prontos; "do zero" desligado; só grupos novos).
