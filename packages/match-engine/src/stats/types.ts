@@ -1,3 +1,5 @@
+import type { SetterZone } from "@sacou/volley-rules";
+
 import type { MemberId, TeamSide } from "../score/types.js";
 import type { SettingsModality } from "../settings/types.js";
 import type { CREDITED_POINT_KINDS, MATCH_RESULTS, MVP_KINDS } from "./constants.data.js";
@@ -130,4 +132,76 @@ export interface RoundSummary {
   readonly mvp: DayMvp | null;
   /** Only on the sand; `null` on the court. */
   readonly ranking: readonly BeachTeamStanding[] | null;
+}
+
+/** Rallies a team played in some situation (serving, receiving, a rotation) and how many it won. */
+export interface RallyTally {
+  readonly rallies: number;
+  readonly won: number;
+}
+
+/** A rotation of a team, by the zone of its setter (in the free system, of the first of the lineup). */
+export interface RotationTally {
+  readonly index: SetterZone;
+  readonly rallies: number;
+  readonly won: number;
+}
+
+/**
+ * Where the points of a team came from, by "De quem foi?": the resolved answers of its active points,
+ * and `unattributed` for the points nobody answered, so the six always add up to the points.
+ */
+export interface TeamPointsByKind extends PointsByKind {
+  readonly opponentError: number;
+  readonly unattributed: number;
+}
+
+/** A set as it was played: each active rally in order, by the side that won it. */
+export interface SetStats {
+  readonly pointsA: number;
+  readonly pointsB: number;
+  readonly rallies: readonly TeamSide[];
+}
+
+/** A side of a finished match. `rotations` is `null` with the rotation of the team off. */
+export interface TeamMatchStats {
+  readonly points: number;
+  readonly longestRun: number;
+  readonly serve: RallyTally;
+  readonly reception: RallyTally;
+  readonly rotations: readonly RotationTally[] | null;
+  /** `null` with "Pontos individuais" off in the round. */
+  readonly pointsByKind: TeamPointsByKind | null;
+}
+
+/**
+ * A member of a team of the match. `onCourt` tells whether the member stood on the court in an active
+ * rally; `serves` is known only with the rotation of the team on, and the libero never serves.
+ */
+export interface MemberMatchStats {
+  readonly memberId: MemberId;
+  readonly side: TeamSide;
+  readonly onCourt: boolean;
+  readonly plusMinus: number;
+  readonly serves: number | null;
+  readonly servePointsWon: number | null;
+  readonly pointsByKind: PointsByKind | null;
+}
+
+/**
+ * The general data of one finished match (R105 S2), computed from the timeline and never recorded.
+ * Only IDs and integers; the key order is the contract with the C# port.
+ */
+export interface MatchStats {
+  readonly matchId: string;
+  readonly winner: TeamSide | null;
+  readonly sets: readonly SetStats[];
+  readonly teams: BySide<TeamMatchStats>;
+  /** `teams.a` then `teams.b`, each in the order of its team. */
+  readonly members: readonly MemberMatchStats[];
+}
+
+/** The option of the round that changes the statistics of a match. */
+export interface MatchStatsOptions {
+  readonly individualPoints: boolean;
 }
