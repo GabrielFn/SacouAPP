@@ -1,10 +1,20 @@
 import { HALF } from "../court.data";
 
-/** A circle of one team, in pixels, with the room of its badges. */
+/**
+ * One round piece of a marker, in pixels from its center: the circle itself (at 0, 0) or a badge
+ * that sticks out of a corner of it (the L of the setter, the ball of the server, the Lí).
+ */
+export interface CirclePart {
+  readonly dx: number;
+  readonly dy: number;
+  readonly radius: number;
+}
+
+/** A marker of one team, in pixels: its center and the round pieces it is drawn with. */
 export interface SeparableCircle {
   readonly x: number;
   readonly y: number;
-  readonly reach: number;
+  readonly parts: readonly CirclePart[];
 }
 
 /** Where a circle would stand on the formation alone: it gives the way two circles move apart. */
@@ -18,6 +28,8 @@ export interface SeparationRules<T extends SeparableCircle> {
   readonly anchors: readonly CircleAnchor[];
   /** Puts a moved circle back where it may stand (inside the zone, out of the column). */
   readonly settle: (circle: T) => T;
+  /** The air kept between two markers once apart, in pixels. */
+  readonly gap: number;
 }
 
 /** Enough to close a gap of a few pixels; the deficit halves at worst on each pass. */
@@ -55,16 +67,50 @@ function waysApart(
   return [line, { x: 0, y: along }, { x: across, y: 0 }];
 }
 
-/** How far apart along `way` the two centers must still go so the circles only touch. */
-function missingSpread(first: SeparableCircle, second: SeparableCircle, way: CircleAnchor) {
-  const needed = first.reach + second.reach;
-  const dx = first.x - second.x;
-  const dy = first.y - second.y;
+interface PartPair {
+  readonly dx: number;
+  readonly dy: number;
+  readonly needed: number;
+}
+
+/** Every piece of `first` against every piece of `second`: how far apart they are and must be. */
+function partPairs(first: SeparableCircle, second: SeparableCircle, gap: number): PartPair[] {
+  return first.parts.flatMap((a) =>
+    second.parts.map((b) => ({
+      dx: first.x + a.dx - (second.x + b.dx),
+      dy: first.y + a.dy - (second.y + b.dy),
+      needed: a.radius + b.radius + gap,
+    })),
+  );
+}
+
+/** Two markers cover one another (or stand closer than the gap) through some of their pieces. */
+function covering(first: SeparableCircle, second: SeparableCircle, gap: number): boolean {
+  return partPairs(first, second, gap).some(
+    ({ dx, dy, needed }) => Math.hypot(dx, dy) < needed - TOUCH,
+  );
+}
+
+/** How far apart along `way` one pair of pieces must still go so they only keep the gap. */
+function pairSpread({ dx, dy, needed }: PartPair, way: CircleAnchor): number {
   if (Math.hypot(dx, dy) >= needed - TOUCH) {
     return 0;
   }
   const along = dx * way.x + dy * way.y;
   return -along + Math.sqrt(along * along - (dx * dx + dy * dy) + needed * needed);
+}
+
+/** How far apart along `way` the two centers must still go so no piece covers another. */
+function missingSpread(
+  first: SeparableCircle,
+  second: SeparableCircle,
+  way: CircleAnchor,
+  gap: number,
+): number {
+  return partPairs(first, second, gap).reduce(
+    (most, pair) => Math.max(most, pairSpread(pair, way)),
+    0,
+  );
 }
 
 function moved<T extends SeparableCircle>(circle: T, way: CircleAnchor, distance: number): T {
@@ -76,7 +122,7 @@ function moved<T extends SeparableCircle>(circle: T, way: CircleAnchor, distance
  * left or right of whom still is, so the overlap rule of the rotation still reads (ADR 0052). A pair
  * that the zone already put out of that order (a circle brought in from an edge) is left free.
  */
-function keepsOrder(
+export function keepsOrder(
   circles: readonly SeparableCircle[],
   anchors: readonly CircleAnchor[],
   start: readonly SeparableCircle[],
@@ -105,14 +151,15 @@ interface PairMove<T extends SeparableCircle> {
 /** The two circles moved apart, each half the way, by the first way that keeps every order. */
 function pushedApart<T extends SeparableCircle>(
   { circles, i, j }: PairMove<T>,
-  { anchors, settle }: SeparationRules<T>,
+  { anchors, settle, gap }: SeparationRules<T>,
   start: readonly T[],
 ): readonly T[] | null {
   const first = circles[i] as T;
   const second = circles[j] as T;
+  if (!covering(first, second, gap)) return null;
   const pair = [anchors[i] as CircleAnchor, anchors[j] as CircleAnchor] as const;
   const tries = waysApart(first, second, pair).flatMap((way) => {
-    const spread = missingSpread(first, second, way);
+    const spread = missingSpread(first, second, way, gap);
     if (spread <= TOUCH) return [];
     return [
       circles.map((circle, index) => {

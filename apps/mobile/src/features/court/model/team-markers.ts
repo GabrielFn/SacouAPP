@@ -1,3 +1,4 @@
+import { strings } from "../../../strings/pt-BR";
 import type { ScaledTokens } from "../../../theme/scale";
 import {
   COLUMN_LINE_HEIGHT_EM,
@@ -17,6 +18,7 @@ import {
   type PlacementFrame,
   type Rect,
 } from "./marker-placement";
+import type { CirclePart } from "./circle-separation";
 import type { CourtEnd } from "./court-geometry";
 import type { CourtLayout } from "./court-layout";
 import type { PlayerChipModel, TeamPanelModel } from "./court-screen.types";
@@ -131,6 +133,45 @@ function hasBadge(chip: PlayerChipModel): boolean {
   return chip.isServer || chip.isSetter || chip.isLibero;
 }
 
+/** Down the screen (positive) or up it (negative), from the center of the circle. */
+const DOWN = 1;
+const UP = -1;
+
+/**
+ * A round badge of `size` whose right edge and top (or bottom) edge stand `badgeOffsetX` out of the
+ * box of the circle, as `PlayerMarker` draws it.
+ */
+function cornerBadge(size: number, vertical: number, tokens: ScaledTokens): CirclePart {
+  const center = markerRadius(tokens) + tokens.court.spacing.badgeOffsetX - size / HALF;
+  return { dx: center, dy: vertical * center, radius: size / HALF };
+}
+
+/**
+ * The pill of the libero ("Lí") at the top right corner: as wide as its text, its padding and its
+ * border, never narrower than a round badge. It counts as round badges at both ends and the middle.
+ */
+function liberoPill(tokens: ScaledTokens): readonly CirclePart[] {
+  const { sizes, fontSizes, spacing } = tokens.court;
+  const text = textWidthInEm(strings.court.zone.liberoBadge) * fontSizes.badge;
+  const width = Math.max(
+    sizes.badge,
+    text + spacing.badgeOffsetX + tokens.borderWidths.thick * HALF,
+  );
+  const right = cornerBadge(sizes.badge, UP, tokens);
+  const left = { ...right, dx: right.dx - (width - sizes.badge) };
+  return [right, { ...right, dx: (right.dx + left.dx) / HALF }, left];
+}
+
+/** The badges that stick out of the circle of a chip, as `PlayerMarker` draws them. */
+export function markerBadges(chip: PlayerChipModel, tokens: ScaledTokens): readonly CirclePart[] {
+  const { sizes } = tokens.court;
+  return [
+    ...(chip.isServer ? [cornerBadge(sizes.ballIcon, DOWN, tokens)] : []),
+    ...(chip.isSetter ? [cornerBadge(sizes.badge, UP, tokens)] : []),
+    ...(chip.isLibero ? liberoPill(tokens) : []),
+  ];
+}
+
 /** The height of the team column, from its lines: it is the part of the zone the chips keep clear of. */
 export function columnHeight({ panel, layout, tokens }: Omit<TeamMarkersInput, "end">): number {
   const { sizes, spacing } = tokens.court;
@@ -231,6 +272,7 @@ export function layoutTeamMarkers(input: TeamMarkersInput): readonly DrawnMarker
     point: chip.point,
     radius: markerRadius(tokens),
     reach: hasBadge(chip) ? reach : markerRadius(tokens),
+    badges: markerBadges(chip, tokens),
     names: nameOptions(chip.displayName, tokens),
     nameHeight: nameFontSize(tokens) * LABEL_LINE_HEIGHT_EM,
   }));
