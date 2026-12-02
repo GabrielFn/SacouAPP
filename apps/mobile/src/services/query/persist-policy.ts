@@ -45,7 +45,9 @@ function isPersistedRoundKey(key: SacouQueryKey): boolean {
   if (key[2] !== "rounds" || typeof key[3] !== "string") return false;
   if (key.length === ROUND_KEY_LENGTH) return true;
   if (key.length === ROUND_CHILD_KEY_LENGTH) return key[4] === "summary";
-  return key.length === ROUND_MATCH_KEY_LENGTH && key[4] === "matches" && typeof key[5] === "string";
+  return (
+    key.length === ROUND_MATCH_KEY_LENGTH && key[4] === "matches" && typeof key[5] === "string"
+  );
 }
 
 function isPersistedGroupKey(key: SacouQueryKey): boolean {
