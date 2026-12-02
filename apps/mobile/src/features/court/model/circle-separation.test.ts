@@ -6,6 +6,9 @@ const REACH = 10;
 const TOUCHING = REACH * 2;
 const PRECISION = 3;
 const LOW_EDGE = 0;
+const FAR_RIGHT = 100;
+/** Rounding room when a distance is compared with the touching distance. */
+const TOLERANCE = 1e-3;
 
 interface TestCircle extends SeparableCircle {
   readonly id: string;
@@ -43,7 +46,7 @@ describe("separateCircles", () => {
     const circles = [circle("a", 0, 0), circle("b", 8, 4), circle("c", 12, 60)];
     const separated = separateCircles(circles, { anchors: circles, settle: free });
     const [a, b, c] = separated as [TestCircle, TestCircle, TestCircle];
-    expect(distance(a, b)).toBeGreaterThanOrEqual(TOUCHING - 1e-3);
+    expect(distance(a, b)).toBeGreaterThanOrEqual(TOUCHING - TOLERANCE);
     expect(b.x).toBeLessThan(c.x);
     expect(a.x).toBeLessThan(b.x);
   });
@@ -54,5 +57,27 @@ describe("separateCircles", () => {
     const twice = separateCircles(circles, { anchors: circles, settle: free });
     expect(distance(once[0] as TestCircle, once[1] as TestCircle)).toBeCloseTo(TOUCHING, PRECISION);
     expect(once).toEqual(twice);
+  });
+});
+
+describe("separateCircles when no way works", () => {
+  test("takes the first way when none of them keeps the order of the points", () => {
+    // The zone always puts "a" right of "b", so no way keeps "a" left of "b".
+    const circles = [circle("a", 0, 0), circle("b", 5, 0)];
+    const pastB = (moved: TestCircle) => (moved.id === "a" ? { ...moved, x: FAR_RIGHT } : moved);
+    const [a, b] = separateCircles(circles, { anchors: circles, settle: pastB }) as [
+      TestCircle,
+      TestCircle,
+    ];
+    expect(a.x).toBeGreaterThan(b.x);
+    expect(distance(a, b)).toBeGreaterThanOrEqual(TOUCHING - TOLERANCE);
+  });
+
+  test("gives up after the passes, circles still covering, when the zone undoes every move", () => {
+    const circles = [circle("a", 0, 0), circle("b", 0, 4)];
+    const back = (moved: TestCircle) => circles.find(({ id }) => id === moved.id) as TestCircle;
+    const separated = separateCircles(circles, { anchors: circles, settle: back });
+    expect(separated).toEqual(circles);
+    expect(distance(...(separated as [TestCircle, TestCircle]))).toBeLessThan(TOUCHING);
   });
 });

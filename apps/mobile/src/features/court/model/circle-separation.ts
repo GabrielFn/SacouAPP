@@ -25,6 +25,8 @@ const MAX_PASSES = 60;
 /** Below this, in pixels, two circles count as touching and two points as the same. */
 const TOUCH = 1e-6;
 const FALLBACK_WAY: CircleAnchor = { x: 0, y: 1 };
+/** Direction taken when two points are the same on an axis: the first circle goes the positive way. */
+const DEFAULT_DIRECTION = 1;
 
 function unit(x: number, y: number): CircleAnchor | null {
   const length = Math.hypot(x, y);
@@ -48,8 +50,8 @@ function waysApart(
 ): readonly CircleAnchor[] {
   const line =
     unit(a.x - b.x, a.y - b.y) ?? unit(first.x - second.x, first.y - second.y) ?? FALLBACK_WAY;
-  const across = signOf(a.x - b.x) || signOf(first.x - second.x) || 1;
-  const along = signOf(a.y - b.y) || signOf(first.y - second.y) || 1;
+  const across = signOf(a.x - b.x) || signOf(first.x - second.x) || DEFAULT_DIRECTION;
+  const along = signOf(a.y - b.y) || signOf(first.y - second.y) || DEFAULT_DIRECTION;
   return [line, { x: 0, y: along }, { x: across, y: 0 }];
 }
 
@@ -121,6 +123,8 @@ function pushedApart<T extends SeparableCircle>(
     ];
   });
   if (tries.length === 0) return null;
+  // When no way keeps the order, the first one (the line) is taken anyway: ending the cover matters
+  // more than an order that the zone itself has already broken in that case.
   return tries.find((tried) => keepsOrder(tried, anchors, start)) ?? (tries[0] as readonly T[]);
 }
 
@@ -158,5 +162,7 @@ export function separateCircles<T extends SeparableCircle>(
     const next = passesLeft === 0 ? null : separationPass(current, rules, circles);
     return next === null ? current : settleFrom(next, passesLeft - 1);
   };
+  // After MAX_PASSES the circles come back as they are, even if the zone keeps some covering: a
+  // bounded loop that ends with an overlap is better than one that never ends.
   return settleFrom(circles, MAX_PASSES);
 }

@@ -10,7 +10,7 @@ import {
 import { describe, expect, test } from "vitest";
 
 import { createScaledTokens, shortSide, type ScaledTokens } from "../../../theme/scale";
-import { MARKER_ZONE_MARGIN } from "../court.data";
+import { HALF, MARKER_ZONE_MARGIN } from "../court.data";
 import { placeOnHalfCourt, type CourtEnd } from "./court-geometry";
 import { computeCourtLayout, type CourtLayout } from "./court-layout";
 import type { PlayerChipModel, TeamPanelModel } from "./court-screen.types";
@@ -113,10 +113,9 @@ function panelOf({ names, phase, system, setterZone, hasSetPoint }: PanelOptions
 }
 
 const PERCENT = 100;
-const HALF = 2;
 
-/** Circles whose points are closer than this many times their reaches may push each other aside. */
-const CROWD_FACTOR = 2;
+/** Half-width of the test circles, in pixels. */
+const CIRCLE_REACH = 15;
 
 function distanceOf(a: { x: number; y: number }, b: { x: number; y: number }): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
@@ -190,7 +189,7 @@ function problemsOf(input: TeamMarkersInput, squeezed = true): readonly string[]
       (other, otherIndex) =>
         otherIndex !== index &&
         distanceOf(wantedOf(other, input, frame.side), { x, y }) <
-          CROWD_FACTOR * (radius + reachOf(other, input.tokens)),
+          radius + reachOf(other, input.tokens),
     );
     if (insideZone && moved && !crowded) {
       found.push(`${who}: the circle is not on the point of the formation`);
@@ -458,15 +457,15 @@ describe("two circles on nearly the same point (R107)", () => {
     const spec = (id: string, x: number) => ({
       id,
       point: { x, y: 0.5 },
-      radius: 15,
-      reach: 15,
+      radius: CIRCLE_REACH,
+      reach: CIRCLE_REACH,
       names: [{ text: id, width: 60 }],
       nameHeight: 16,
     });
     const [first, second] = placeMarkers(frame, [spec("one", 0.5), spec("two", 0.52)]);
     const wanted = (x: number) => placeOnHalfCourt({ x, y: 0.5 }, "left");
     const middle = ((wanted(0.5).y + wanted(0.52).y) / HALF / PERCENT) * frame.side;
-    const touching = 30;
+    const touching = CIRCLE_REACH * HALF;
     expect(first?.x).toBeCloseTo((wanted(0.5).x / PERCENT) * frame.side, 6);
     expect(second?.x).toBeCloseTo((wanted(0.52).x / PERCENT) * frame.side, 6);
     expect(first?.y).toBeCloseTo(middle - touching / HALF, 3);
