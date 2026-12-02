@@ -4,9 +4,8 @@ import { resolvePointAttributions } from "../attributions/resolve.js";
 import type { PointAttribution } from "../attributions/types.js";
 import type { CourtSessionTimeline } from "../corrections/types.js";
 import type { TimelineEntry } from "../event-log/types.js";
-import { POINT_SCORED_EVENT_TYPE, TEAM_SIDES } from "../score/constants.data.js";
+import { TEAM_SIDES } from "../score/constants.data.js";
 import { onCourtInTheRally } from "../score/on-court.js";
-import { parsePointScoredPayload } from "../score/parse-payloads.js";
 import { getCurrentServingPlayer } from "../score/rotation-rules.js";
 import type {
   CourtSessionState,
@@ -16,6 +15,7 @@ import type {
   TeamSide,
 } from "../score/types.js";
 import { bySide } from "./match-results.js";
+import { rallyMomentOf } from "./rally-balance.js";
 import type {
   BySide,
   MatchStats,
@@ -51,30 +51,17 @@ interface Run {
 
 const NO_RUN: Run = { longest: 0, current: 0 };
 
-function rallyOf(
-  matchId: string,
-  before: Entry | undefined,
-  { event }: Entry,
-): readonly MatchRally[] {
-  if (event.type !== POINT_SCORED_EVENT_TYPE) {
-    return [];
-  }
-  const parsed = parsePointScoredPayload(event.payload);
-  const match = before?.state.currentMatch ?? null;
-  const set = match?.currentSet ?? null;
-  if (!parsed.ok || match === null || set === null || match.matchId !== matchId) {
-    return [];
-  }
-  return [
-    {
+function rallyOf(matchId: string, before: Entry | undefined, entry: Entry): readonly MatchRally[] {
+  return rallyMomentOf(before, entry)
+    .filter(({ match }) => match.matchId === matchId)
+    .map(({ match, set, team }) => ({
       setNumber: set.setNumber,
-      team: parsed.value.team,
+      team,
       servingTeam: set.servingTeam,
       server: getCurrentServingPlayer(match),
       setterZones: bySide((side) => match.rotations[side]?.setterZone ?? null),
       onCourt: bySide((side) => onCourtInTheRally(match, set.servingTeam, side)),
-    },
-  ];
+    }));
 }
 
 function tallyOf(rallies: readonly MatchRally[], side: TeamSide): RallyTally {

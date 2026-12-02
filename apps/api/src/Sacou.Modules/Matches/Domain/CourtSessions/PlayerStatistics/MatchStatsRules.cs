@@ -3,7 +3,6 @@ using Sacou.Modules.Matches.Domain.CourtSessions.Attributions;
 using Sacou.Modules.Matches.Domain.CourtSessions.EventLog;
 using Sacou.Modules.Matches.Domain.CourtSessions.Rotation;
 using Sacou.Modules.Matches.Domain.CourtSessions.Score;
-using Sacou.Modules.Matches.Domain.CourtSessions.Score.PayloadParsers;
 
 namespace Sacou.Modules.Matches.Domain.CourtSessions.PlayerStatistics;
 
@@ -49,20 +48,19 @@ internal static class MatchStatsRules
     /// <summary>An active rally of the match, from the state right before its point (rule 2 of the statistics).</summary>
     private static IEnumerable<MatchRally> RallyOf(string matchId, TimelineEntry<CourtSessionState> before, TimelineEntry<CourtSessionState> entry)
     {
-        var match = before.State.CurrentMatch;
-        if (PointScoredParser.ReadStored(entry.Event) is not { } point
-            || match?.CurrentSet is not { } set
-            || !string.Equals(match.MatchId, matchId, StringComparison.Ordinal))
+        if (MatchTallies.RallyMomentOf(before, entry) is not { } moment
+            || !string.Equals(moment.Match.MatchId, matchId, StringComparison.Ordinal))
         {
             return [];
         }
 
+        var (match, set, team) = moment;
         var servingState = match.Rotations.Of(set.ServingTeam);
         return
         [
             new MatchRally(
                 set.SetNumber,
-                point.Team,
+                team,
                 set.ServingTeam,
                 servingState is null ? null : RotationRules.GetServingPlayer(servingState.Lineup, servingState.SetterZone),
                 new BySide<int?>(match.Rotations.A?.SetterZone, match.Rotations.B?.SetterZone),

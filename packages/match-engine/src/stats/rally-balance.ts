@@ -3,7 +3,13 @@ import type { TimelineEntry } from "../event-log/types.js";
 import { POINT_SCORED_EVENT_TYPE, TEAM_SIDES } from "../score/constants.data.js";
 import { onCourtInTheRally } from "../score/on-court.js";
 import { parsePointScoredPayload } from "../score/parse-payloads.js";
-import type { CourtSessionState, MemberId, TeamSide } from "../score/types.js";
+import type {
+  CourtSessionState,
+  MatchScore,
+  MatchSet,
+  MemberId,
+  TeamSide,
+} from "../score/types.js";
 import { groupByMatch, tally } from "./by-match.js";
 import type { CourtBalance } from "./types.js";
 
@@ -18,11 +24,18 @@ export interface PlayedRally {
 
 export const NO_BALANCE: CourtBalance = { pointsFor: 0, pointsAgainst: 0 };
 
+/** An active point with the match and the set right **before** it, and the side that won it. */
+export interface RallyMoment {
+  readonly match: MatchScore;
+  readonly set: MatchSet;
+  readonly team: TeamSide;
+}
+
 /**
- * The rally of an active point, from the state right **before** it: the court and the serve of that
- * moment, never the ones after the side-out (ADR 0032).
+ * The moment of an active point, from the state right **before** it: the court and the serve of that
+ * moment, never the ones after the side-out (ADR 0032). Empty for any other event.
  */
-function playedRallyOf(before: Entry | undefined, { event }: Entry): readonly PlayedRally[] {
+export function rallyMomentOf(before: Entry | undefined, { event }: Entry): readonly RallyMoment[] {
   if (event.type !== POINT_SCORED_EVENT_TYPE) {
     return [];
   }
@@ -32,14 +45,14 @@ function playedRallyOf(before: Entry | undefined, { event }: Entry): readonly Pl
   if (!parsed.ok || match === null || set === null || match.matchId !== parsed.value.matchId) {
     return [];
   }
-  const onCourtOf = (side: TeamSide) => onCourtInTheRally(match, set.servingTeam, side);
-  return [
-    {
-      matchId: match.matchId,
-      team: parsed.value.team,
-      onCourt: { a: onCourtOf("a"), b: onCourtOf("b") },
-    },
-  ];
+  return [{ match, set, team: parsed.value.team }];
+}
+
+function playedRallyOf(before: Entry | undefined, entry: Entry): readonly PlayedRally[] {
+  return rallyMomentOf(before, entry).map(({ match, set, team }) => {
+    const onCourtOf = (side: TeamSide) => onCourtInTheRally(match, set.servingTeam, side);
+    return { matchId: match.matchId, team, onCourt: { a: onCourtOf("a"), b: onCourtOf("b") } };
+  });
 }
 
 function credit(balance: CourtBalance, won: boolean): CourtBalance {

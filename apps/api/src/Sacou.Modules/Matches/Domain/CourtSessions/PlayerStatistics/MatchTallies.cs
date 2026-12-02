@@ -97,22 +97,37 @@ internal static class MatchTallies
         return current.ToImmutableDictionary();
     }
 
-    /// <summary>The rally of an active point, from the state right before it: the court and the serve of that moment.</summary>
-    private static IEnumerable<PlayedRally> PlayedRallyOf(TimelineEntry<CourtSessionState> before, TimelineEntry<CourtSessionState> entry)
+    /// <summary>
+    /// The moment of an active point, from the state right before it: the match and the set of that
+    /// moment, never the ones after the side-out, and the side that won it. <c>null</c> for any other event.
+    /// </summary>
+    public static RallyMoment? RallyMomentOf(TimelineEntry<CourtSessionState> before, TimelineEntry<CourtSessionState> entry)
     {
         var match = before.State.CurrentMatch;
         if (PointScoredParser.ReadStored(entry.Event) is not { } point
             || match?.CurrentSet is not { } set
             || !string.Equals(match.MatchId, point.MatchId, StringComparison.Ordinal))
         {
+            return null;
+        }
+
+        return new RallyMoment(match, set, point.Team);
+    }
+
+    /// <summary>The rally of an active point, from the state right before it: the court and the serve of that moment.</summary>
+    private static IEnumerable<PlayedRally> PlayedRallyOf(TimelineEntry<CourtSessionState> before, TimelineEntry<CourtSessionState> entry)
+    {
+        if (RallyMomentOf(before, entry) is not { } moment)
+        {
             return [];
         }
 
+        var (match, set, team) = moment;
         return
         [
             new PlayedRally(
                 match.MatchId,
-                point.Team,
+                team,
                 new BySide<ImmutableArray<string>>(
                     OnCourtInTheRally(match, set.ServingTeam, TeamSide.A),
                     OnCourtInTheRally(match, set.ServingTeam, TeamSide.B))),
@@ -166,6 +181,9 @@ internal static class MatchTallies
     }
 
 }
+
+/// <summary>An active point with the match and the set right before it, and the side that won it.</summary>
+internal sealed record RallyMoment(MatchScore Match, MatchSet Set, TeamSide Team);
 
 /// <summary>Who stood on each side of the court in a rally, and the side that won it.</summary>
 internal sealed record PlayedRally(string MatchId, TeamSide Team, BySide<ImmutableArray<string>> OnCourt);
