@@ -16,6 +16,7 @@ import {
 } from "@sacou/match-engine";
 import { describe, expect, test } from "vitest";
 
+import { courtEndStrings } from "../../../strings/court-end.pt-BR";
 import type { CourtRoster } from "../ports/court-roster";
 import { EMPTY_NEXT_MATCH_DRAFT, type NextMatchDraft } from "../ports/next-match-draft-store";
 import { exitRows, nextWith, planExplanation, resultView } from "./match-end-selectors";
@@ -165,6 +166,10 @@ describe("screen 11 in the scenario of the review (fila.md)", () => {
 });
 
 describe("one sentence per case of the queue", () => {
+  test("the winner sentence uses the singular after 1 win", () => {
+    expect(courtEndStrings.matchEnd.winnerLeft("Laranja", 1)).toBe("Laranja saiu após 1 vitória");
+  });
+
   test("the winner leaves too after 3 wins: Davi and Sofia go into Laranja", () => {
     const settings = settingsWith({ winnerExitEnabled: true, winnerExitWins: 3 });
     const state = reviewAt(6);

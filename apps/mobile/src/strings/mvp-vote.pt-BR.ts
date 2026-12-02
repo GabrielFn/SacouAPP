@@ -1,8 +1,6 @@
-const MINUS = "−";
+import { plural } from "./plural";
 
-function plural(amount: number, one: string, many: string): string {
-  return `${String(amount)} ${amount === 1 ? one : many}`;
-}
+const MINUS = "−";
 
 /**
  * Screen 12a, the MVP vote (VotarMvp.dc.html). No text here counts votes or voters (ADR 0048, item 2):

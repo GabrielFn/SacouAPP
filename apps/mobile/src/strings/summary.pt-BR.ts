@@ -1,9 +1,7 @@
+import { plural } from "./plural";
+
 const MINUS = "−";
 const MIN_STREAK_TO_SHOW = 2;
-
-function plural(amount: number, one: string, many: string): string {
-  return `${String(amount)} ${amount === 1 ? one : many}`;
-}
 
 /** Screen 12, the summary of the round (Resumo.dc.html). */
 export const summaryStrings = {

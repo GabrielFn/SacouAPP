@@ -15,6 +15,10 @@ export interface BackBarProps {
   readonly look?: "heading" | "label";
 }
 
+/** A long title breaks into at most 2 lines and never pushes past the right edge. */
+export const TITLE_MAX_LINES = 2;
+export const TITLE_FITS_ROW = { flexShrink: 1 } as const;
+
 /** The back button with the title of the screen beside it. */
 export function BackBar({ title, fallbackHref, look = "label" }: BackBarProps) {
   const router = useRouter();
@@ -31,11 +35,19 @@ export function BackBar({ title, fallbackHref, look = "label" }: BackBarProps) {
         <BackIcon />
       </IconButton>
       {look === "heading" ? (
-        <Text variant="display" displaySize="displayMedium" accessibilityRole="header">
+        <Text
+          variant="display"
+          displaySize="displayMedium"
+          accessibilityRole="header"
+          numberOfLines={TITLE_MAX_LINES}
+          style={TITLE_FITS_ROW}
+        >
           {title}
         </Text>
       ) : (
-        <Text variant="bodyStrong">{title}</Text>
+        <Text variant="bodyStrong" numberOfLines={TITLE_MAX_LINES} style={TITLE_FITS_ROW}>
+          {title}
+        </Text>
       )}
     </View>
   );
