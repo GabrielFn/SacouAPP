@@ -89,3 +89,42 @@ describe("separateCircles when no way works", () => {
     expect(distance(...(separated as [TestCircle, TestCircle]))).toBeLessThan(TOUCHING);
   });
 });
+
+describe("separateCircles with badges and a gap (R107)", () => {
+  const GAP = 4;
+  /** A badge of radius 5 at the top right corner, 8 px across and up from the center. */
+  const BADGE = { dx: 8, dy: -8, radius: 5 };
+  const badged = (id: string, x: number, y: number): TestCircle => ({
+    ...circle(id, x, y),
+    parts: [{ dx: 0, dy: 0, radius: REACH }, BADGE],
+  });
+  const air = (a: TestCircle, b: TestCircle) =>
+    Math.min(
+      ...a.parts.flatMap((p) =>
+        b.parts.map(
+          (q) => Math.hypot(a.x + p.dx - b.x - q.dx, a.y + p.dy - b.y - q.dy) - p.radius - q.radius,
+        ),
+      ),
+    );
+
+  test("circles that only touch move apart until the gap is between them", () => {
+    const circles = [circle("a", 0, 0), circle("b", TOUCHING, 0)];
+    const [a, b] = separateCircles(circles, { anchors: circles, settle: free, gap: GAP });
+    expect(distance(a as TestCircle, b as TestCircle)).toBeCloseTo(TOUCHING + GAP, PRECISION);
+  });
+
+  test("a badge pointing at the neighbor keeps off it, though the circles alone are apart", () => {
+    // The neighbor stands up and to the right, where the badge points: the circles alone keep the gap.
+    const circles = [badged("setter", 0, 0), circle("middle", 18, -18)];
+    expect(distance(circles[0] as TestCircle, circles[1] as TestCircle)).toBeGreaterThan(
+      TOUCHING + GAP,
+    );
+    const [setter, middle] = separateCircles(circles, { anchors: circles, settle: free, gap: GAP });
+    expect(air(setter as TestCircle, middle as TestCircle)).toBeGreaterThanOrEqual(GAP - TOLERANCE);
+  });
+
+  test("a badge pointing away lets the circles stand as close as the gap", () => {
+    const circles = [badged("setter", TOUCHING + GAP, 0), circle("middle", 0, 0)];
+    expect(separateCircles(circles, { anchors: circles, settle: free, gap: GAP })).toEqual(circles);
+  });
+});

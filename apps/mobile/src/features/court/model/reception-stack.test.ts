@@ -1,0 +1,160 @@
+import { FORMATION_SYSTEMS } from "@sacou/volley-rules";
+import { describe, expect, test } from "vitest";
+
+import type { CourtEnd } from "./court-geometry";
+import { computeCourtLayout } from "./court-layout";
+import {
+  LANDSCAPE_ENDS,
+  LIBERO_SYSTEMS,
+  PHASES,
+  SETTER_ZONES,
+  SHORT_NAMES,
+  airBetween,
+  panelOf,
+  piecesOf,
+  problemsOf,
+  rotationProblemsOf,
+  tokensOf,
+  wantedOf,
+} from "./marker-checks.test.fixture";
+import { layoutTeamMarkers, placementFrame, type TeamMarkersInput } from "./team-markers";
+
+/** The emulator of the bug (1080 x 2400 px on its side) and a small phone, in dp, with the bars. */
+interface Screen {
+  readonly name: string;
+  readonly width: number;
+  readonly height: number;
+  readonly insetTop: number;
+  readonly insetBottom: number;
+}
+
+const EMULATOR: Screen = {
+  name: "emulator",
+  width: 914.3,
+  height: 411.4,
+  insetTop: 24,
+  insetBottom: 48,
+};
+const SMALL_PHONE: Screen = {
+  name: "small phone",
+  width: 780,
+  height: 360,
+  insetTop: 24,
+  insetBottom: 24,
+};
+const SCREENS: readonly Screen[] = [
+  EMULATOR,
+  { ...EMULATOR, name: "emulator without bars", insetTop: 0, insetBottom: 0 },
+  SMALL_PHONE,
+];
+
+/** The side of the half court, in metres: the square of the screen is 9 m by 9 m. */
+const HALF_COURT_METRES = 9;
+/** The farthest a circle may stand from its point, in metres (the analysis of R107 found 1 m). */
+const MAX_SHIFT_METRES = 1.5;
+
+function inputOf(screen: Screen, end: CourtEnd, panel: TeamMarkersInput["panel"]) {
+  const layout = computeCourtLayout({
+    windowWidth: screen.width,
+    windowHeight: screen.height,
+    insetTop: screen.insetTop,
+    insetBottom: screen.insetBottom,
+    insetLeft: 0,
+    insetRight: 0,
+  });
+  return { panel, layout, tokens: tokensOf({ ...screen, insetLeft: 0 }), end };
+}
+
+describe("the 5x1 rotation 4 in reception, with the libero on court (R107, emulator)", () => {
+  // The names of the screenshots: Azul on the right, Laranja on the left, by zone 1 to 6.
+  const CASES = [
+    { end: "right", names: ["Pedrão", "Jú", "Mari", "Léo", "Duda", "Gui"] },
+    { end: "left", names: ["Rafa", "Careca", "Dudu", "Bia", "Ana", "Tati"] },
+  ] as const;
+
+  test.each(CASES)("at the $end end nothing covers anything", ({ end, names }) => {
+    const panel = panelOf({
+      names,
+      phase: "receiving",
+      system: "5x1",
+      setterZone: 4,
+      hasSetPoint: false,
+      withLibero: true,
+    });
+    const input = inputOf(EMULATOR, end, panel);
+    expect(panel.chips.some(({ isLibero }) => isLibero)).toBe(true);
+    expect([...problemsOf(input), ...rotationProblemsOf(input)]).toEqual([]);
+  });
+
+  test.each(CASES)("at the $end end the L of the setter keeps off the middle", ({ end, names }) => {
+    const panel = panelOf({
+      names,
+      phase: "receiving",
+      system: "5x1",
+      setterZone: 4,
+      hasSetPoint: false,
+      withLibero: true,
+    });
+    const input = inputOf(EMULATOR, end, panel);
+    const drawn = layoutTeamMarkers(input);
+    const [setter, middle] = [4, 3].map((zone) => drawn.find((d) => d.chip.zone === zone));
+    if (setter === undefined || middle === undefined) throw new Error("missing circle");
+    const air = airBetween(
+      piecesOf(setter, setter.placed, input.tokens),
+      piecesOf(middle, middle.placed, input.tokens),
+    );
+    expect(air).toBeGreaterThanOrEqual(placementFrame(input).gap - 1e-6);
+  });
+});
+
+interface Sweep {
+  readonly problems: readonly string[];
+  readonly shifts: readonly number[];
+}
+
+function sweepOf(screen: Screen): Sweep {
+  const runs = LANDSCAPE_ENDS.flatMap((end) =>
+    PHASES.flatMap((phase) =>
+      FORMATION_SYSTEMS.flatMap((system) =>
+        SETTER_ZONES.flatMap((setterZone) =>
+          (LIBERO_SYSTEMS.includes(system) ? [false, true] : [false]).map((withLibero) => {
+            const names = SHORT_NAMES;
+            const panel = panelOf({
+              names,
+              phase,
+              system,
+              setterZone,
+              hasSetPoint: false,
+              withLibero,
+            });
+            const input = inputOf(screen, end, panel);
+            const where = `${screen.name} ${end} ${phase} ${system} z${String(setterZone)} libero=${String(withLibero)}`;
+            const side = placementFrame(input).side;
+            // The server stands behind the end line and is brought into the zone on purpose.
+            const shifts = layoutTeamMarkers(input)
+              .filter(({ chip }) => !chip.isServer)
+              .map((marker) => {
+                const wanted = wantedOf(marker, input, side);
+                const pixels = Math.hypot(marker.placed.x - wanted.x, marker.placed.y - wanted.y);
+                return (pixels / side) * HALF_COURT_METRES;
+              });
+            const problems = [...problemsOf(input), ...rotationProblemsOf(input)];
+            return { problems: problems.map((problem) => `${where}: ${problem}`), shifts };
+          }),
+        ),
+      ),
+    ),
+  );
+  return {
+    problems: runs.flatMap(({ problems }) => problems),
+    shifts: runs.flatMap(({ shifts }) => shifts),
+  };
+}
+
+describe("every formation, rotation, phase and end, with and without the libero", () => {
+  test.each(SCREENS)("on the $name nothing covers anything and the order holds", (screen) => {
+    const { problems, shifts } = sweepOf(screen);
+    expect(problems).toEqual([]);
+    expect(Math.max(...shifts)).toBeLessThanOrEqual(MAX_SHIFT_METRES);
+  });
+});

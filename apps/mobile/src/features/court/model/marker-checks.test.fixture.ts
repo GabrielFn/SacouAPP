@@ -205,6 +205,19 @@ export function within(box: Rect, bounds: Rect): boolean {
 
 type Check = readonly [boolean, string];
 
+function grownBox(box: Rect, air: number): Rect {
+  return {
+    left: box.left - air,
+    right: box.right + air,
+    top: box.top - air,
+    bottom: box.bottom + air,
+  };
+}
+
+function shiftedBox(box: Rect, { x, y }: { x: number; y: number }): Rect {
+  return { left: box.left + x, right: box.right + x, top: box.top + y, bottom: box.bottom + y };
+}
+
 function failed(checks: readonly Check[]): readonly string[] {
   return checks.filter(([bad]) => bad).map(([, text]) => text);
 }
@@ -240,8 +253,20 @@ function strayProblems(
         (spot) => airBetween(wantedPieces, piecesOf(other, spot, input.tokens)) < room - EPSILON,
       ),
   );
+  // Or a name: another name by its point, or its own name, back on its point, over another circle.
+  const shift = { x: at.x - marker.placed.x, y: at.y - marker.placed.y };
+  const ownNameBack = shiftedBox(marker.placed.name.box, shift);
+  const squeezed = drawn.some(
+    (other) =>
+      other !== marker &&
+      (overlaps(other.placed.name.box, grownBox(wantedBox, room)) ||
+        overlaps(ownNameBack, grownBox(circleOf(other, input.tokens), room))),
+  );
   return failed([
-    [insideZone && moved && !crowded, "the circle is not on the point of the formation"],
+    [
+      insideZone && moved && !crowded && !squeezed,
+      "the circle is not on the point of the formation",
+    ],
   ]);
 }
 
