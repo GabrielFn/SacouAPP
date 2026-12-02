@@ -1,25 +1,23 @@
-import { ROTATION_SLOTS, type SetterZone } from "@sacou/volley-rules";
+import { ROTATION_SLOTS } from "@sacou/volley-rules";
 
 import { resolvePointAttributions } from "../attributions/resolve.js";
 import type { PointAttribution } from "../attributions/types.js";
 import type { CourtSessionTimeline } from "../corrections/types.js";
-import type { TimelineEntry } from "../event-log/types.js";
-import { TEAM_SIDES } from "../score/constants.data.js";
-import { onCourtInTheRally } from "../score/on-court.js";
-import { getCurrentServingPlayer } from "../score/rotation-rules.js";
-import type {
-  CourtSessionState,
-  FinishedMatch,
-  MemberId,
-  PointKind,
-  TeamSide,
-} from "../score/types.js";
+import type { FinishedMatch, MemberId, PointKind, TeamSide } from "../score/types.js";
+import { groupByMatch } from "./by-match.js";
+import {
+  type MatchRally,
+  type StatsFlags,
+  flagsOf,
+  membersOf,
+  ralliesOf,
+} from "./match-rallies.js";
 import { bySide } from "./match-results.js";
-import { rallyMomentOf } from "./rally-balance.js";
 import type {
-  BySide,
+  CourtCoverage,
   MatchStats,
   MatchStatsOptions,
+  MemberMatchDetail,
   MemberMatchStats,
   PointsByKind,
   RallyTally,
@@ -29,21 +27,6 @@ import type {
   TeamPointsByKind,
 } from "./types.js";
 
-type Entry = TimelineEntry<CourtSessionState>;
-
-/**
- * An active rally of the match, read from the state right **before** its point: the set, the team
- * that served and its server, the rotation and the court of that moment (rule 2 of the statistics).
- */
-interface MatchRally {
-  readonly setNumber: number;
-  readonly team: TeamSide;
-  readonly servingTeam: TeamSide;
-  readonly server: MemberId | null;
-  readonly setterZones: BySide<SetterZone | null>;
-  readonly onCourt: BySide<readonly MemberId[]>;
-}
-
 interface Run {
   readonly longest: number;
   readonly current: number;
@@ -51,18 +34,7 @@ interface Run {
 
 const NO_RUN: Run = { longest: 0, current: 0 };
 
-function rallyOf(matchId: string, before: Entry | undefined, entry: Entry): readonly MatchRally[] {
-  return rallyMomentOf(before, entry)
-    .filter(({ match }) => match.matchId === matchId)
-    .map(({ match, set, team }) => ({
-      setNumber: set.setNumber,
-      team,
-      servingTeam: set.servingTeam,
-      server: getCurrentServingPlayer(match),
-      setterZones: bySide((side) => match.rotations[side]?.setterZone ?? null),
-      onCourt: bySide((side) => onCourtInTheRally(match, set.servingTeam, side)),
-    }));
-}
+const NO_COVERAGE: CourtCoverage = { teamPointsOnCourt: 0, attributedTeamPointsOnCourt: 0 };
 
 function tallyOf(rallies: readonly MatchRally[], side: TeamSide): RallyTally {
   return { rallies: rallies.length, won: rallies.filter(({ team }) => team === side).length };
@@ -143,7 +115,7 @@ function teamOf(
   rallies: readonly MatchRally[],
   sets: readonly SetStats[],
   attributions: readonly PointAttribution[],
-  { rotationOn, individualPoints }: { rotationOn: boolean; individualPoints: boolean },
+  { rotationOn, individualPoints }: StatsFlags,
 ): TeamMatchStats {
   const points = rallies.filter(({ team }) => team === side).length;
   return {
@@ -167,7 +139,7 @@ function memberOf(
   side: TeamSide,
   rallies: readonly MatchRally[],
   attributions: readonly PointAttribution[],
-  { rotationOn, individualPoints }: { rotationOn: boolean; individualPoints: boolean },
+  { rotationOn, individualPoints }: StatsFlags,
 ): MemberMatchStats {
   const onCourt = tallyOf(
     rallies.filter((rally) => rally.onCourt[side].includes(memberId)),
@@ -190,6 +162,32 @@ function memberOf(
   };
 }
 
+/**
+ * The points the team of a member won while the member stood on the court, and how many of them have a
+ * resolved answer to "De quem foi?", an error of the opponent too (R105 S4). Both 0 with "Pontos
+ * individuais" off: the coverage is only asked where the question was.
+ */
+function coverageOf(
+  memberId: MemberId,
+  side: TeamSide,
+  rallies: readonly MatchRally[],
+  attributions: readonly PointAttribution[],
+  individualPoints: boolean,
+): CourtCoverage {
+  if (!individualPoints) {
+    return NO_COVERAGE;
+  }
+  const answered = new Set(attributions.map(({ pointEventId }) => pointEventId));
+  const won = rallies.filter(
+    (rally) => rally.team === side && rally.onCourt[side].includes(memberId),
+  );
+  return {
+    teamPointsOnCourt: won.length,
+    attributedTeamPointsOnCourt: won.filter(({ pointEventId }) => answered.has(pointEventId))
+      .length,
+  };
+}
+
 function statsOf(
   finished: FinishedMatch,
   rallies: readonly MatchRally[],
@@ -197,19 +195,14 @@ function statsOf(
   { individualPoints }: MatchStatsOptions,
 ): MatchStats {
   const sets = setsOf(rallies);
-  const optionsOf = (side: TeamSide) => ({
-    rotationOn: finished.rotations[side] !== null,
-    individualPoints,
-  });
+  const optionsOf = (side: TeamSide) => flagsOf(finished, side, individualPoints);
   return {
     matchId: finished.matchId,
     winner: finished.winner,
     sets,
     teams: bySide((side) => teamOf(side, rallies, sets, attributions, optionsOf(side))),
-    members: TEAM_SIDES.flatMap((side) =>
-      finished.teams[side].memberIds.map((memberId) =>
-        memberOf(memberId, side, rallies, attributions, optionsOf(side)),
-      ),
+    members: membersOf(finished, (memberId, side) =>
+      memberOf(memberId, side, rallies, attributions, optionsOf(side)),
     ),
   };
 }
@@ -231,9 +224,40 @@ export function getMatchStats(
   if (finished === undefined) {
     return null;
   }
-  const rallies = entries.flatMap((entry, index) => rallyOf(matchId, entries[index - 1], entry));
+  const rallies = ralliesOf(timeline).filter((rally) => rally.matchId === matchId);
   const attributions = resolvePointAttributions(timeline).filter(
     (attribution) => attribution.matchId === matchId,
   );
   return statsOf(finished, rallies, attributions, options);
+}
+
+/**
+ * The line of each member in each finished match of the court session (R105 S4), with the court
+ * coverage of "De quem foi?", by `matchId`: the same rules as `getMatchStats`, the rallies worked out
+ * once for the whole round. Members in the order of `getMatchStats`.
+ */
+export function getMemberMatchDetails(
+  timeline: CourtSessionTimeline,
+  { individualPoints }: MatchStatsOptions,
+): ReadonlyMap<string, readonly MemberMatchDetail[]> {
+  const finishedMatches = timeline.entries.at(-1)?.state.finishedMatches ?? [];
+  const ralliesByMatch = groupByMatch(ralliesOf(timeline));
+  const attributionsByMatch = groupByMatch(resolvePointAttributions(timeline));
+  return new Map(
+    finishedMatches.map((finished) => {
+      const rallies = ralliesByMatch.get(finished.matchId) ?? [];
+      const attributions = attributionsByMatch.get(finished.matchId) ?? [];
+      const details = membersOf(finished, (memberId, side) => ({
+        line: memberOf(
+          memberId,
+          side,
+          rallies,
+          attributions,
+          flagsOf(finished, side, individualPoints),
+        ),
+        coverage: coverageOf(memberId, side, rallies, attributions, individualPoints),
+      }));
+      return [finished.matchId, details] as const;
+    }),
+  );
 }

@@ -123,11 +123,42 @@ export interface DayMvp {
   readonly longestWinStreak: number;
 }
 
+/** The balance of a member of a team in one finished match (R105 S4): 0 for who never came in. */
+export interface MatchMemberBalance {
+  readonly memberId: MemberId;
+  readonly onCourt: boolean;
+  readonly plusMinus: number;
+}
+
+/** A finished match of the summary: `members` in the order of `teams.a`, then `teams.b`. */
+export interface RoundFinishedMatch extends FinishedMatchResult {
+  readonly members: readonly MatchMemberBalance[];
+}
+
+/**
+ * The points the team of a member won while the member stood on the court, and how many of them have
+ * an answer to "De quem foi?", an error of the opponent too: the coverage of the question (R105 S4).
+ * Both 0 with "Pontos individuais" off.
+ */
+export interface CourtCoverage {
+  readonly teamPointsOnCourt: number;
+  readonly attributedTeamPointsOnCourt: number;
+}
+
+/**
+ * The round of a member with the serve and the coverage (R105 S4): `serves` and `servePointsWon` add
+ * only the matches with the rotation of the team on.
+ */
+export interface RoundPlayerStats extends PlayerStats, CourtCoverage {
+  readonly serves: number;
+  readonly servePointsWon: number;
+}
+
 /** The after-game of a court session (E3.9): screens 12, 12b, 14 and 15 read it. */
 export interface RoundSummary {
   readonly mvpFormulaVersion: number;
-  readonly finishedMatches: readonly FinishedMatchResult[];
-  readonly players: readonly PlayerStats[];
+  readonly finishedMatches: readonly RoundFinishedMatch[];
+  readonly players: readonly RoundPlayerStats[];
   readonly sides: SideHighlights;
   readonly mvp: DayMvp | null;
   /** Only on the sand; `null` on the court. */
@@ -204,4 +235,10 @@ export interface MatchStats {
 /** The option of the round that changes the statistics of a match. */
 export interface MatchStatsOptions {
   readonly individualPoints: boolean;
+}
+
+/** The line of a member in a finished match and the coverage of "De quem foi?" while on the court. */
+export interface MemberMatchDetail {
+  readonly line: MemberMatchStats;
+  readonly coverage: CourtCoverage;
 }
