@@ -46,6 +46,8 @@ const EXPECTED_IDS: readonly string[] = [
   "m15-undone-lineup-change-keeps-the-bench-out",
   "m16-open-match-is-null",
   "m17-unknown-match-is-null",
+  "m18-run-not-carried-across-sets",
+  "m19-active-substitution-plus-minus-only-on-court",
 ];
 
 function parseEnvelopes(events: readonly unknown[]): readonly EventEnvelope[] {
@@ -169,5 +171,36 @@ describe("match stats golden, checked by hand", () => {
 
   test("m16 and m17: an open or unknown match has no statistics", () => {
     expect([statsOf("m16"), statsOf("m17")]).toStrictEqual([null, null]);
+  });
+
+  // Tester extras (R105 S2a): expected values worked out on paper, not taken from the code.
+  const memberA = (id: string, n: number) =>
+    requiredStatsOf(id).members.find(
+      ({ memberId }) => memberId === `a0000000-0000-4000-8000-00000000000${String(n)}`,
+    );
+
+  test("m18: a run is not carried over the set break (set 2 opens with the side that closed set 1)", () => {
+    // Rallies aaa | ab: A closes set 1 with 3 and opens set 2 with a point: 3, never 4.
+    const stats = requiredStatsOf("m18");
+    expect(stats.teams.a.longestRun).toBe(3);
+    expect(stats.teams.b.longestRun).toBe(1);
+    expect(stats.sets.map(({ rallies }) => rallies.join(""))).toStrictEqual(["aaa", "ab"]);
+  });
+
+  test("m19: a substitution that stands counts +/- only while on the court", () => {
+    // Rallies a a | a6 out, a7 in | b b: who left saw +2, who came in saw -2, the others 0.
+    expect(memberA("m19", 6)).toMatchObject({ onCourt: true, plusMinus: 2 });
+    expect(memberA("m19", 7)).toMatchObject({ onCourt: true, plusMinus: -2 });
+    expect(memberA("m19", 3)?.plusMinus).toBe(0);
+    expect(memberA("m19", 1)).toMatchObject({ serves: 3, servePointsWon: 2 });
+  });
+
+  test("m6: serves of the starters and the libero balance, by hand", () => {
+    // A wins 9 of 16 rallies (+2 for anyone always on court). Server 1 serves rallies 1 and 13
+    // (lost both), server 2 rallies 3, 15 and 16 (won 15 and 16).
+    expect(memberA("m6", 1)).toMatchObject({ serves: 2, servePointsWon: 0 });
+    expect(memberA("m6", 2)).toMatchObject({ serves: 3, servePointsWon: 2 });
+    // The middles saw +1 and -1 on court, so +1 and +3 while the libero covered them: 1 + 3 = 4.
+    expect(memberA("m6", 7)?.plusMinus).toBe(4);
   });
 });

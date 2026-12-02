@@ -7339,5 +7339,685 @@
       "ok": true,
       "matchStats": null
     }
+  },
+  {
+    "id": "m18-run-not-carried-across-sets",
+    "courtSessionId": "c0000000-0000-4000-8000-000000000001",
+    "initialState": {
+      "currentMatch": null,
+      "finishedMatches": [],
+      "queue": {
+        "players": [],
+        "teams": []
+      }
+    },
+    "matchId": "f0000000-0000-4000-8000-000000000001",
+    "options": {
+      "individualPoints": false
+    },
+    "events": [
+      {
+        "eventId": "e0000000-0000-4000-8000-000000000001",
+        "courtSessionId": "c0000000-0000-4000-8000-000000000001",
+        "deviceId": "d0000000-0000-4000-8000-000000000001",
+        "batch": 1,
+        "sequence": 1,
+        "schemaVersion": 1,
+        "type": "MatchStarted",
+        "payload": {
+          "matchId": "f0000000-0000-4000-8000-000000000001",
+          "rulesVersion": 1,
+          "formationsVersion": 1,
+          "scoring": {
+            "bestOf": 3,
+            "pointsPerSet": 3,
+            "tieBreakPoints": null,
+            "winMargin": 1
+          },
+          "teams": {
+            "a": {
+              "memberIds": [
+                "a0000000-0000-4000-8000-000000000001",
+                "a0000000-0000-4000-8000-000000000002",
+                "a0000000-0000-4000-8000-000000000003",
+                "a0000000-0000-4000-8000-000000000004",
+                "a0000000-0000-4000-8000-000000000005",
+                "a0000000-0000-4000-8000-000000000006"
+              ]
+            },
+            "b": {
+              "memberIds": [
+                "b0000000-0000-4000-8000-000000000001",
+                "b0000000-0000-4000-8000-000000000002",
+                "b0000000-0000-4000-8000-000000000003",
+                "b0000000-0000-4000-8000-000000000004",
+                "b0000000-0000-4000-8000-000000000005",
+                "b0000000-0000-4000-8000-000000000006"
+              ]
+            }
+          },
+          "firstServer": "a",
+          "rotations": {
+            "a": null,
+            "b": null
+          },
+          "queue": {
+            "teams": [],
+            "players": []
+          }
+        }
+      },
+      {
+        "eventId": "e0000000-0000-4000-8000-000000000002",
+        "courtSessionId": "c0000000-0000-4000-8000-000000000001",
+        "deviceId": "d0000000-0000-4000-8000-000000000001",
+        "batch": 1,
+        "sequence": 2,
+        "schemaVersion": 1,
+        "type": "PointScored",
+        "payload": {
+          "matchId": "f0000000-0000-4000-8000-000000000001",
+          "setNumber": 1,
+          "team": "a"
+        }
+      },
+      {
+        "eventId": "e0000000-0000-4000-8000-000000000003",
+        "courtSessionId": "c0000000-0000-4000-8000-000000000001",
+        "deviceId": "d0000000-0000-4000-8000-000000000001",
+        "batch": 1,
+        "sequence": 3,
+        "schemaVersion": 1,
+        "type": "PointScored",
+        "payload": {
+          "matchId": "f0000000-0000-4000-8000-000000000001",
+          "setNumber": 1,
+          "team": "a"
+        }
+      },
+      {
+        "eventId": "e0000000-0000-4000-8000-000000000004",
+        "courtSessionId": "c0000000-0000-4000-8000-000000000001",
+        "deviceId": "d0000000-0000-4000-8000-000000000001",
+        "batch": 1,
+        "sequence": 4,
+        "schemaVersion": 1,
+        "type": "PointScored",
+        "payload": {
+          "matchId": "f0000000-0000-4000-8000-000000000001",
+          "setNumber": 1,
+          "team": "a"
+        }
+      },
+      {
+        "eventId": "e0000000-0000-4000-8000-000000000005",
+        "courtSessionId": "c0000000-0000-4000-8000-000000000001",
+        "deviceId": "d0000000-0000-4000-8000-000000000001",
+        "batch": 1,
+        "sequence": 5,
+        "schemaVersion": 1,
+        "type": "SetEnded",
+        "payload": {
+          "matchId": "f0000000-0000-4000-8000-000000000001",
+          "setNumber": 1,
+          "winner": "a",
+          "nextSet": {
+            "targetPoints": 3,
+            "firstServer": "a",
+            "setterZones": {
+              "a": null,
+              "b": null
+            }
+          }
+        }
+      },
+      {
+        "eventId": "e0000000-0000-4000-8000-000000000006",
+        "courtSessionId": "c0000000-0000-4000-8000-000000000001",
+        "deviceId": "d0000000-0000-4000-8000-000000000001",
+        "batch": 1,
+        "sequence": 6,
+        "schemaVersion": 1,
+        "type": "PointScored",
+        "payload": {
+          "matchId": "f0000000-0000-4000-8000-000000000001",
+          "setNumber": 2,
+          "team": "a"
+        }
+      },
+      {
+        "eventId": "e0000000-0000-4000-8000-000000000007",
+        "courtSessionId": "c0000000-0000-4000-8000-000000000001",
+        "deviceId": "d0000000-0000-4000-8000-000000000001",
+        "batch": 1,
+        "sequence": 7,
+        "schemaVersion": 1,
+        "type": "PointScored",
+        "payload": {
+          "matchId": "f0000000-0000-4000-8000-000000000001",
+          "setNumber": 2,
+          "team": "b"
+        }
+      },
+      {
+        "eventId": "e0000000-0000-4000-8000-000000000008",
+        "courtSessionId": "c0000000-0000-4000-8000-000000000001",
+        "deviceId": "d0000000-0000-4000-8000-000000000001",
+        "batch": 1,
+        "sequence": 8,
+        "schemaVersion": 1,
+        "type": "MatchEnded",
+        "payload": {
+          "matchId": "f0000000-0000-4000-8000-000000000001",
+          "endReason": "manual",
+          "winner": "a"
+        }
+      }
+    ],
+    "expected": {
+      "ok": true,
+      "matchStats": {
+        "matchId": "f0000000-0000-4000-8000-000000000001",
+        "winner": "a",
+        "sets": [
+          {
+            "pointsA": 3,
+            "pointsB": 0,
+            "rallies": ["a", "a", "a"]
+          },
+          {
+            "pointsA": 1,
+            "pointsB": 1,
+            "rallies": ["a", "b"]
+          }
+        ],
+        "teams": {
+          "a": {
+            "points": 4,
+            "longestRun": 3,
+            "serve": {
+              "rallies": 5,
+              "won": 4
+            },
+            "reception": {
+              "rallies": 0,
+              "won": 0
+            },
+            "rotations": null,
+            "pointsByKind": null
+          },
+          "b": {
+            "points": 1,
+            "longestRun": 1,
+            "serve": {
+              "rallies": 0,
+              "won": 0
+            },
+            "reception": {
+              "rallies": 5,
+              "won": 1
+            },
+            "rotations": null,
+            "pointsByKind": null
+          }
+        },
+        "members": [
+          {
+            "memberId": "a0000000-0000-4000-8000-000000000001",
+            "side": "a",
+            "onCourt": true,
+            "plusMinus": 3,
+            "serves": null,
+            "servePointsWon": null,
+            "pointsByKind": null
+          },
+          {
+            "memberId": "a0000000-0000-4000-8000-000000000002",
+            "side": "a",
+            "onCourt": true,
+            "plusMinus": 3,
+            "serves": null,
+            "servePointsWon": null,
+            "pointsByKind": null
+          },
+          {
+            "memberId": "a0000000-0000-4000-8000-000000000003",
+            "side": "a",
+            "onCourt": true,
+            "plusMinus": 3,
+            "serves": null,
+            "servePointsWon": null,
+            "pointsByKind": null
+          },
+          {
+            "memberId": "a0000000-0000-4000-8000-000000000004",
+            "side": "a",
+            "onCourt": true,
+            "plusMinus": 3,
+            "serves": null,
+            "servePointsWon": null,
+            "pointsByKind": null
+          },
+          {
+            "memberId": "a0000000-0000-4000-8000-000000000005",
+            "side": "a",
+            "onCourt": true,
+            "plusMinus": 3,
+            "serves": null,
+            "servePointsWon": null,
+            "pointsByKind": null
+          },
+          {
+            "memberId": "a0000000-0000-4000-8000-000000000006",
+            "side": "a",
+            "onCourt": true,
+            "plusMinus": 3,
+            "serves": null,
+            "servePointsWon": null,
+            "pointsByKind": null
+          },
+          {
+            "memberId": "b0000000-0000-4000-8000-000000000001",
+            "side": "b",
+            "onCourt": true,
+            "plusMinus": -3,
+            "serves": null,
+            "servePointsWon": null,
+            "pointsByKind": null
+          },
+          {
+            "memberId": "b0000000-0000-4000-8000-000000000002",
+            "side": "b",
+            "onCourt": true,
+            "plusMinus": -3,
+            "serves": null,
+            "servePointsWon": null,
+            "pointsByKind": null
+          },
+          {
+            "memberId": "b0000000-0000-4000-8000-000000000003",
+            "side": "b",
+            "onCourt": true,
+            "plusMinus": -3,
+            "serves": null,
+            "servePointsWon": null,
+            "pointsByKind": null
+          },
+          {
+            "memberId": "b0000000-0000-4000-8000-000000000004",
+            "side": "b",
+            "onCourt": true,
+            "plusMinus": -3,
+            "serves": null,
+            "servePointsWon": null,
+            "pointsByKind": null
+          },
+          {
+            "memberId": "b0000000-0000-4000-8000-000000000005",
+            "side": "b",
+            "onCourt": true,
+            "plusMinus": -3,
+            "serves": null,
+            "servePointsWon": null,
+            "pointsByKind": null
+          },
+          {
+            "memberId": "b0000000-0000-4000-8000-000000000006",
+            "side": "b",
+            "onCourt": true,
+            "plusMinus": -3,
+            "serves": null,
+            "servePointsWon": null,
+            "pointsByKind": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "m19-active-substitution-plus-minus-only-on-court",
+    "courtSessionId": "c0000000-0000-4000-8000-000000000001",
+    "initialState": {
+      "currentMatch": null,
+      "finishedMatches": [],
+      "queue": {
+        "players": [],
+        "teams": []
+      }
+    },
+    "matchId": "f0000000-0000-4000-8000-000000000001",
+    "options": {
+      "individualPoints": false
+    },
+    "events": [
+      {
+        "eventId": "e0000000-0000-4000-8000-000000000001",
+        "courtSessionId": "c0000000-0000-4000-8000-000000000001",
+        "deviceId": "d0000000-0000-4000-8000-000000000001",
+        "batch": 1,
+        "sequence": 1,
+        "schemaVersion": 1,
+        "type": "MatchStarted",
+        "payload": {
+          "matchId": "f0000000-0000-4000-8000-000000000001",
+          "rulesVersion": 1,
+          "formationsVersion": 1,
+          "scoring": {
+            "bestOf": 1,
+            "pointsPerSet": 25,
+            "tieBreakPoints": null,
+            "winMargin": 2
+          },
+          "teams": {
+            "a": {
+              "memberIds": [
+                "a0000000-0000-4000-8000-000000000001",
+                "a0000000-0000-4000-8000-000000000002",
+                "a0000000-0000-4000-8000-000000000003",
+                "a0000000-0000-4000-8000-000000000004",
+                "a0000000-0000-4000-8000-000000000005",
+                "a0000000-0000-4000-8000-000000000006",
+                "a0000000-0000-4000-8000-000000000007"
+              ]
+            },
+            "b": {
+              "memberIds": [
+                "b0000000-0000-4000-8000-000000000001",
+                "b0000000-0000-4000-8000-000000000002",
+                "b0000000-0000-4000-8000-000000000003",
+                "b0000000-0000-4000-8000-000000000004",
+                "b0000000-0000-4000-8000-000000000005",
+                "b0000000-0000-4000-8000-000000000006"
+              ]
+            }
+          },
+          "firstServer": "a",
+          "rotations": {
+            "a": {
+              "lineup": [
+                "a0000000-0000-4000-8000-000000000001",
+                "a0000000-0000-4000-8000-000000000002",
+                "a0000000-0000-4000-8000-000000000003",
+                "a0000000-0000-4000-8000-000000000004",
+                "a0000000-0000-4000-8000-000000000005",
+                "a0000000-0000-4000-8000-000000000006"
+              ],
+              "setterZone": 1,
+              "system": "5x1",
+              "bench": ["a0000000-0000-4000-8000-000000000007"],
+              "libero": null
+            },
+            "b": null
+          },
+          "queue": {
+            "teams": [],
+            "players": []
+          }
+        }
+      },
+      {
+        "eventId": "e0000000-0000-4000-8000-000000000002",
+        "courtSessionId": "c0000000-0000-4000-8000-000000000001",
+        "deviceId": "d0000000-0000-4000-8000-000000000001",
+        "batch": 1,
+        "sequence": 2,
+        "schemaVersion": 1,
+        "type": "PointScored",
+        "payload": {
+          "matchId": "f0000000-0000-4000-8000-000000000001",
+          "setNumber": 1,
+          "team": "a"
+        }
+      },
+      {
+        "eventId": "e0000000-0000-4000-8000-000000000003",
+        "courtSessionId": "c0000000-0000-4000-8000-000000000001",
+        "deviceId": "d0000000-0000-4000-8000-000000000001",
+        "batch": 1,
+        "sequence": 3,
+        "schemaVersion": 1,
+        "type": "PointScored",
+        "payload": {
+          "matchId": "f0000000-0000-4000-8000-000000000001",
+          "setNumber": 1,
+          "team": "a"
+        }
+      },
+      {
+        "eventId": "e0000000-0000-4000-8000-000000000004",
+        "courtSessionId": "c0000000-0000-4000-8000-000000000001",
+        "deviceId": "d0000000-0000-4000-8000-000000000001",
+        "batch": 1,
+        "sequence": 4,
+        "schemaVersion": 1,
+        "type": "LineupChanged",
+        "payload": {
+          "matchId": "f0000000-0000-4000-8000-000000000001",
+          "team": "a",
+          "lineup": [
+            "a0000000-0000-4000-8000-000000000001",
+            "a0000000-0000-4000-8000-000000000002",
+            "a0000000-0000-4000-8000-000000000003",
+            "a0000000-0000-4000-8000-000000000004",
+            "a0000000-0000-4000-8000-000000000005",
+            "a0000000-0000-4000-8000-000000000007"
+          ],
+          "setterZone": 1,
+          "bench": ["a0000000-0000-4000-8000-000000000006"],
+          "libero": null
+        }
+      },
+      {
+        "eventId": "e0000000-0000-4000-8000-000000000005",
+        "courtSessionId": "c0000000-0000-4000-8000-000000000001",
+        "deviceId": "d0000000-0000-4000-8000-000000000001",
+        "batch": 1,
+        "sequence": 5,
+        "schemaVersion": 1,
+        "type": "PointScored",
+        "payload": {
+          "matchId": "f0000000-0000-4000-8000-000000000001",
+          "setNumber": 1,
+          "team": "b"
+        }
+      },
+      {
+        "eventId": "e0000000-0000-4000-8000-000000000006",
+        "courtSessionId": "c0000000-0000-4000-8000-000000000001",
+        "deviceId": "d0000000-0000-4000-8000-000000000001",
+        "batch": 1,
+        "sequence": 6,
+        "schemaVersion": 1,
+        "type": "PointScored",
+        "payload": {
+          "matchId": "f0000000-0000-4000-8000-000000000001",
+          "setNumber": 1,
+          "team": "b"
+        }
+      },
+      {
+        "eventId": "e0000000-0000-4000-8000-000000000007",
+        "courtSessionId": "c0000000-0000-4000-8000-000000000001",
+        "deviceId": "d0000000-0000-4000-8000-000000000001",
+        "batch": 1,
+        "sequence": 7,
+        "schemaVersion": 1,
+        "type": "MatchEnded",
+        "payload": {
+          "matchId": "f0000000-0000-4000-8000-000000000001",
+          "endReason": "manual",
+          "winner": null
+        }
+      }
+    ],
+    "expected": {
+      "ok": true,
+      "matchStats": {
+        "matchId": "f0000000-0000-4000-8000-000000000001",
+        "winner": null,
+        "sets": [
+          {
+            "pointsA": 2,
+            "pointsB": 2,
+            "rallies": ["a", "a", "b", "b"]
+          }
+        ],
+        "teams": {
+          "a": {
+            "points": 2,
+            "longestRun": 2,
+            "serve": {
+              "rallies": 3,
+              "won": 2
+            },
+            "reception": {
+              "rallies": 1,
+              "won": 0
+            },
+            "rotations": [
+              {
+                "index": 1,
+                "rallies": 4,
+                "won": 2
+              }
+            ],
+            "pointsByKind": null
+          },
+          "b": {
+            "points": 2,
+            "longestRun": 2,
+            "serve": {
+              "rallies": 1,
+              "won": 1
+            },
+            "reception": {
+              "rallies": 3,
+              "won": 1
+            },
+            "rotations": null,
+            "pointsByKind": null
+          }
+        },
+        "members": [
+          {
+            "memberId": "a0000000-0000-4000-8000-000000000001",
+            "side": "a",
+            "onCourt": true,
+            "plusMinus": 0,
+            "serves": 3,
+            "servePointsWon": 2,
+            "pointsByKind": null
+          },
+          {
+            "memberId": "a0000000-0000-4000-8000-000000000002",
+            "side": "a",
+            "onCourt": true,
+            "plusMinus": 0,
+            "serves": 0,
+            "servePointsWon": 0,
+            "pointsByKind": null
+          },
+          {
+            "memberId": "a0000000-0000-4000-8000-000000000003",
+            "side": "a",
+            "onCourt": true,
+            "plusMinus": 0,
+            "serves": 0,
+            "servePointsWon": 0,
+            "pointsByKind": null
+          },
+          {
+            "memberId": "a0000000-0000-4000-8000-000000000004",
+            "side": "a",
+            "onCourt": true,
+            "plusMinus": 0,
+            "serves": 0,
+            "servePointsWon": 0,
+            "pointsByKind": null
+          },
+          {
+            "memberId": "a0000000-0000-4000-8000-000000000005",
+            "side": "a",
+            "onCourt": true,
+            "plusMinus": 0,
+            "serves": 0,
+            "servePointsWon": 0,
+            "pointsByKind": null
+          },
+          {
+            "memberId": "a0000000-0000-4000-8000-000000000006",
+            "side": "a",
+            "onCourt": true,
+            "plusMinus": 2,
+            "serves": 0,
+            "servePointsWon": 0,
+            "pointsByKind": null
+          },
+          {
+            "memberId": "a0000000-0000-4000-8000-000000000007",
+            "side": "a",
+            "onCourt": true,
+            "plusMinus": -2,
+            "serves": 0,
+            "servePointsWon": 0,
+            "pointsByKind": null
+          },
+          {
+            "memberId": "b0000000-0000-4000-8000-000000000001",
+            "side": "b",
+            "onCourt": true,
+            "plusMinus": 0,
+            "serves": null,
+            "servePointsWon": null,
+            "pointsByKind": null
+          },
+          {
+            "memberId": "b0000000-0000-4000-8000-000000000002",
+            "side": "b",
+            "onCourt": true,
+            "plusMinus": 0,
+            "serves": null,
+            "servePointsWon": null,
+            "pointsByKind": null
+          },
+          {
+            "memberId": "b0000000-0000-4000-8000-000000000003",
+            "side": "b",
+            "onCourt": true,
+            "plusMinus": 0,
+            "serves": null,
+            "servePointsWon": null,
+            "pointsByKind": null
+          },
+          {
+            "memberId": "b0000000-0000-4000-8000-000000000004",
+            "side": "b",
+            "onCourt": true,
+            "plusMinus": 0,
+            "serves": null,
+            "servePointsWon": null,
+            "pointsByKind": null
+          },
+          {
+            "memberId": "b0000000-0000-4000-8000-000000000005",
+            "side": "b",
+            "onCourt": true,
+            "plusMinus": 0,
+            "serves": null,
+            "servePointsWon": null,
+            "pointsByKind": null
+          },
+          {
+            "memberId": "b0000000-0000-4000-8000-000000000006",
+            "side": "b",
+            "onCourt": true,
+            "plusMinus": 0,
+            "serves": null,
+            "servePointsWon": null,
+            "pointsByKind": null
+          }
+        ]
+      }
+    }
   }
 ]

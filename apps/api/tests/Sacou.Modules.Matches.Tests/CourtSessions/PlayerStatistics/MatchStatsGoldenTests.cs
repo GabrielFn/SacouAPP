@@ -10,7 +10,7 @@ namespace Sacou.Modules.Matches.Tests.CourtSessions.PlayerStatistics;
 /// <summary>Port of <c>match-stats.golden.test.ts</c>, reading the same file. Equal exactly, key order included.</summary>
 public sealed class MatchStatsGoldenTests
 {
-    private const int GoldenCaseCount = 17;
+    private const int GoldenCaseCount = 19;
 
     private static readonly string[] GoldenIds =
     [
@@ -31,6 +31,8 @@ public sealed class MatchStatsGoldenTests
         "m15-undone-lineup-change-keeps-the-bench-out",
         "m16-open-match-is-null",
         "m17-unknown-match-is-null",
+        "m18-run-not-carried-across-sets",
+        "m19-active-substitution-plus-minus-only-on-court",
     ];
 
     private static readonly IReadOnlyList<JsonElement> Cases = GoldenFile.ReadEmbeddedCases("match-stats.json");
