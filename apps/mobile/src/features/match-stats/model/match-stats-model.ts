@@ -1,5 +1,6 @@
 import type { MatchStats, MatchTeamStats, MyMatches } from "../../../services/api/sacou-api";
 import { strings } from "../../../strings/pt-BR";
+import { formatSigned } from "../../profile/model/player-card";
 import type { TeamColor } from "../../draw/model/team-identity";
 import { matchLineOf } from "../../profile/model/match-history";
 import { sideLook, type SummarySide } from "../../summary/model/summary-texts";
@@ -52,6 +53,17 @@ export interface ScorePath extends TeamTag {
   readonly points: readonly { readonly x: number; readonly y: number }[];
 }
 
+/** "You in this match" (R105 S3): the person only; `lines` is empty for who did not step on the court. */
+export interface YouModel {
+  readonly team: TeamTag;
+  /** "Em quadra" or "No banco". */
+  readonly status: string;
+  /** "Você não entrou em quadra"; `null` for who played. */
+  readonly note: string | null;
+  readonly lines: readonly TeamListLine[];
+  readonly accessibilityLabel: string;
+}
+
 /** A set: "1º set", "25 × 21", and the evolution of the score drawn on a `width` by `height` grid. */
 export interface SetModel {
   readonly key: string;
@@ -70,6 +82,8 @@ export interface SetModel {
 export interface MatchStatsModel {
   readonly outcome: string;
   readonly sets: readonly SetModel[];
+  /** `null` for who was in no team of the match. */
+  readonly you: YouModel | null;
   readonly comparisons: readonly TeamComparison[];
   /** Only when the rotation of a team was on (criterion 14). */
   readonly rotations: readonly TeamList[] | null;
@@ -178,11 +192,63 @@ function pointsOf(stats: MatchStats): readonly TeamList[] | null {
   });
 }
 
+const POINT_KINDS = ["attack", "block", "ace", "other"] as const;
+
+function youLinesOf(me: NonNullable<MatchStats["me"]>): readonly TeamListLine[] {
+  const { serves, servePointsWon, pointsByKind } = me;
+  const you = texts.you;
+  return [
+    { key: "plusMinus", label: you.plusMinus, figure: formatSigned(me.plusMinus) },
+    ...(serves === null
+      ? []
+      : [
+          { key: "serves", label: you.serves, figure: String(serves) },
+          {
+            key: "servePoints",
+            label: you.servePoints,
+            figure: tallyFigureOf({ won: servePointsWon ?? 0, rallies: serves }),
+          },
+        ]),
+    ...(pointsByKind === null
+      ? []
+      : [
+          {
+            key: "pointsByKind",
+            label: you.pointsByKind,
+            figure: POINT_KINDS.map((kind) =>
+              you.kindFigure(you.kinds[kind], pointsByKind[kind]),
+            ).join(texts.separator),
+          },
+        ]),
+  ];
+}
+
+/** "Você nesta partida" from `me`: a bench player has no numbers, only that they did not play (honest coverage). */
+export function youOf(me: MatchStats["me"]): YouModel | null {
+  if (me === null) return null;
+  const team = teamTagOf(me.side);
+  const status = me.onCourt ? texts.you.onCourt : texts.you.bench;
+  const lines = me.onCourt ? youLinesOf(me) : [];
+  return {
+    team,
+    status,
+    note: me.onCourt ? null : texts.you.notPlayed,
+    lines,
+    accessibilityLabel: [
+      texts.you.title,
+      texts.you.side(team.label),
+      status,
+      ...lines.map((line) => `${line.label} ${line.figure}`),
+    ].join(texts.separator),
+  };
+}
+
 export function matchStatsModelOf(stats: MatchStats): MatchStatsModel {
   const { teams } = stats;
   return {
-    outcome: stats.winner === null ? texts.noWinner : texts.winner(teamTagOf(stats.winner).label),
+    outcome: stats.winner === null ? texts.noWinner : texts.winner(sideLook(stats.winner).name),
     sets: stats.sets.map(setOf),
+    you: youOf(stats.me),
     comparisons: [
       comparisonOf(texts.longestRun, teams, (team) => texts.run(team.longestRun)),
       comparisonOf(texts.serve, teams, (team) => tallyFigureOf(team.serve)),

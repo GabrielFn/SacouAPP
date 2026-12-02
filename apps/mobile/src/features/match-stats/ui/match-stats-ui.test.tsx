@@ -96,7 +96,7 @@ describe("screen 'Partida' (R105 S2, criteria 11, 14 to 16 and 19)", () => {
     const shown = ready(STATS);
     expect(texts(shown)).toEqual(
       expect.arrayContaining([
-        "Vitória da A Laranja",
+        "Vitória do time Laranja",
         "1º set",
         "2 × 1",
         "Maior sequência de pontos",
