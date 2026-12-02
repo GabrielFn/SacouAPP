@@ -1,0 +1,58 @@
+import { describe, expect, test } from "vitest";
+
+import { separateCircles, type SeparableCircle } from "./circle-separation";
+
+const REACH = 10;
+const TOUCHING = REACH * 2;
+const PRECISION = 3;
+const LOW_EDGE = 0;
+
+interface TestCircle extends SeparableCircle {
+  readonly id: string;
+}
+
+const circle = (id: string, x: number, y: number): TestCircle => ({ id, x, y, reach: REACH });
+const free = (moved: TestCircle) => moved;
+const distance = (a: SeparableCircle, b: SeparableCircle) => Math.hypot(a.x - b.x, a.y - b.y);
+
+describe("separateCircles", () => {
+  test("leaves circles that do not cover each other where they are", () => {
+    const circles = [circle("a", 0, 0), circle("b", TOUCHING, 0)];
+    expect(separateCircles(circles, { anchors: circles, settle: free })).toEqual(circles);
+  });
+
+  test("moves two covering circles apart, half each, along the line of their points", () => {
+    const circles = [circle("a", 0, 0), circle("b", 0, 4)];
+    const [a, b] = separateCircles(circles, { anchors: circles, settle: free });
+    expect(a?.x).toBeCloseTo(0, PRECISION);
+    expect(b?.x).toBeCloseTo(0, PRECISION);
+    expect(a?.y).toBeCloseTo(-8, PRECISION);
+    expect(b?.y).toBeCloseTo(12, PRECISION);
+  });
+
+  test("a circle pinned at an edge stays and the other one takes the whole way", () => {
+    const circles = [circle("a", 0, LOW_EDGE), circle("b", 0, 4)];
+    const atEdge = (moved: TestCircle) => ({ ...moved, y: Math.max(LOW_EDGE, moved.y) });
+    const [a, b] = separateCircles(circles, { anchors: circles, settle: atEdge });
+    expect(a?.y).toBeCloseTo(LOW_EDGE, PRECISION);
+    expect(b?.y).toBeCloseTo(TOUCHING, PRECISION);
+  });
+
+  test("moves along one axis when the line would push a circle past a neighbor", () => {
+    // "b" sits just left of "c" and covers "a": moving along the line a-b would put it right of "c".
+    const circles = [circle("a", 0, 0), circle("b", 8, 4), circle("c", 12, 60)];
+    const separated = separateCircles(circles, { anchors: circles, settle: free });
+    const [a, b, c] = separated as [TestCircle, TestCircle, TestCircle];
+    expect(distance(a, b)).toBeGreaterThanOrEqual(TOUCHING - 1e-3);
+    expect(b.x).toBeLessThan(c.x);
+    expect(a.x).toBeLessThan(b.x);
+  });
+
+  test("two circles on the same point still part, always the same way", () => {
+    const circles = [circle("a", 5, 5), circle("b", 5, 5)];
+    const once = separateCircles(circles, { anchors: circles, settle: free });
+    const twice = separateCircles(circles, { anchors: circles, settle: free });
+    expect(distance(once[0] as TestCircle, once[1] as TestCircle)).toBeCloseTo(TOUCHING, PRECISION);
+    expect(once).toEqual(twice);
+  });
+});
