@@ -63,6 +63,7 @@ internal static partial class RepositoryFiles
         "packages/match-engine/golden/server-checks.json",
         "packages/match-engine/golden/settings-resolver.json",
         "packages/match-engine/golden/round-summary.json",
+        "packages/match-engine/golden/match-stats.json",
         "packages/rating/golden/openskill-plackett-luce.json",
         "packages/rating/golden/rating-pools.json",
     ];
