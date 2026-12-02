@@ -42,7 +42,7 @@ Você é o **orquestrador**. Para cada tarefa do backlog, use os subagentes de `
 1. `analista` — detalha a tarefa: sub-passos, arquivos, casos de teste, riscos. Escreve o plano em `docs/estado/tarefas/<ID>.md`.
 2. `desenvolvedor` — implementa numa branch `task/<ID>-<slug>`, com testes.
 3. `revisor` — agente **novo**, que não viu o raciocínio do desenvolvedor. Confere a definição de pronto e a arquitetura.
-4. `revisor-seguranca` — só para tarefas sensíveis (login, tokens, pagamentos, upload de foto, assumir a quadra, nota do admin, votação do MVP, dados pessoais).
+4. `revisor-seguranca` — só para tarefas sensíveis e, dentro delas, só nas fatias que expõem dado pessoal ou mudam acesso (Gabriel, 01/12/2026); fatias só de tela ou de motor ficam com o `revisor` (login, tokens, pagamentos, upload de foto, assumir a quadra, nota do admin, votação do MVP, dados pessoais).
 5. `testador` — agente **novo**. Roda build, lint e testes; escreve testes extras para os critérios de aceite; tenta quebrar.
 6. Se revisão e testes passam → merge na `main` (merge automático autorizado pelo Gabriel). Se falham → volta ao desenvolvedor com os achados. **3 ciclos falhando = parar e perguntar ao Gabriel.**
 7. **Depois do merge, apagar a worktree da tarefa** (pedido do Gabriel, 17/11/2026), inclusive as de agentes em `.claude/worktrees/`: conferir que ela não tem alteração pendente nem commit fora do remoto (`git status`, `git log @{u}..`), então `git worktree remove <pasta>` e `git worktree prune`. A branch fica no Git. Worktrees velhas cheias de `node_modules` dentro do repositório derrubam o observador do Metro e pesam no disco.
@@ -116,7 +116,7 @@ Conferida pelo revisor e pelo testador, nunca pelo próprio desenvolvedor:
 3. CI verde: build, lint (avisos como erro), testes TS e .NET.
 4. Respeita a arquitetura (DDD enxuto, fatias verticais, domínio sem infraestrutura, eventos sem dado pessoal, glossário).
 5. Clean Code: nomes claros, funções pequenas, sem números soltos, imutabilidade, sem `any`.
-6. No app, regras de `docs/padroes/frontend.md` atendidas. Telas iguais a `design/mvp/`, toque ≥ 44 px, contraste AA, textos pt-BR centralizados. **As telas mexidas pela tarefa são conferidas no emulador Android antes do merge**, só elas e só o que mudou (Gabriel, 24/11/2026; roteiro em `docs/operacao/teste-no-emulador.md`).
+6. No app, regras de `docs/padroes/frontend.md` atendidas. Telas iguais a `design/mvp/`, toque ≥ 44 px, contraste AA, textos pt-BR centralizados. **As telas mexidas pela tarefa são conferidas no emulador Android**, só elas e só o que mudou (Gabriel, 24/11/2026; roteiro em `docs/operacao/teste-no-emulador.md`). **Desde 01/12/2026 (Gabriel, para acelerar):** a conferência pode correr em paralelo com a revisão e ser feita **por lote** (várias fatias juntas, antes do merge da última do lote); nada vai ao EAS Update nem a um AAB sem a conferência das telas que ele leva. O testador usa a massa de dados pronta (`docs/operacao/teste-no-emulador.md`) em vez de montar grupo e partidas à mão.
 7. Sem segredos no código nem nos logs.
 8. Base de conhecimento atualizada (progresso, ADR, domínio, segurança quando aplicável).
 
