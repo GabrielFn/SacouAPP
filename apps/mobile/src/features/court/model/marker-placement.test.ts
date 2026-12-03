@@ -15,11 +15,14 @@ import {
   PORTRAIT_PHONES,
   SETTER_ZONES,
   SHORT_NAMES,
+  airBetween,
   checkAll,
   farFromOthers,
   layoutOf,
+  isStackException,
   overlaps,
   panelOf,
+  piecesOf,
   problemsOf,
   reachOf,
   tokensOf,
@@ -28,10 +31,13 @@ import {
 import { layoutTeamMarkers, placementFrame, squareOrigin, type DrawnMarker } from "./team-markers";
 
 describe("circles and names of every formation in landscape", () => {
+  // Only the stacks at the net may keep a name on a circle or two circles touching, so that no
+  // circle stands more than 1 m from its point (Gabriel, question 332).
   test.each(LANDSCAPE_PHONES)(
     "the circle is on its point and no name covers anything at $width+$insetLeft",
     (phone) => {
-      expect(checkAll(phone, LANDSCAPE_ENDS)).toEqual([]);
+      const problems = checkAll(phone, LANDSCAPE_ENDS);
+      expect(problems.filter((problem) => !isStackException(problem))).toEqual([]);
     },
   );
 });
@@ -40,7 +46,9 @@ describe("circles and names in the portrait fallback", () => {
   // The portrait is a fallback with a column that takes most of the zone: the circles keep every
   // rule, and a name may crowd another name or a circle there.
   test.each(PORTRAIT_PHONES)("the circles keep their rules at $width", (phone) => {
-    const problems = checkAll(phone, PORTRAIT_ENDS).filter((text) => !text.includes("the name"));
+    const problems = checkAll(phone, PORTRAIT_ENDS).filter(
+      (text) => !text.includes("the name") && !isStackException(text),
+    );
     expect(problems).toEqual([]);
   });
 });
@@ -107,8 +115,11 @@ describe("the 5x1 stack at the net in rotation 4 (R107)", () => {
       const drawn = layoutTeamMarkers({ panel, layout: layoutOf(phone), tokens, end });
       const inZone = (zone: number) => drawn.find(({ chip }) => chip.zone === zone) as DrawnMarker;
       const [setter, middle] = [inZone(4), inZone(3)];
-      const touching = reachOf(setter, tokens) + reachOf(middle, tokens);
-      expect(farFromOthers(setter, middle, touching - EPSILON)).toBe(true);
+      const air = airBetween(
+        piecesOf(setter, setter.placed, tokens),
+        piecesOf(middle, middle.placed, tokens),
+      );
+      expect(air).toBeGreaterThanOrEqual(-EPSILON);
     },
   );
 });

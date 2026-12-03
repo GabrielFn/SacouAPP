@@ -43,7 +43,8 @@ describe("separateCircles", () => {
 
   test("a circle pinned at an edge stays and the other one takes the whole way", () => {
     const circles = [circle("a", 0, LOW_EDGE), circle("b", 0, 4)];
-    const atEdge = (moved: TestCircle) => ({ ...moved, y: Math.max(LOW_EDGE, moved.y) });
+    // Both on a lane (x held at 0), so the only way apart is along it.
+    const atEdge = (moved: TestCircle) => ({ ...moved, x: 0, y: Math.max(LOW_EDGE, moved.y) });
     const [a, b] = separateCircles(circles, { anchors: circles, settle: atEdge, gap: NO_GAP });
     expect(a?.y).toBeCloseTo(LOW_EDGE, PRECISION);
     expect(b?.y).toBeCloseTo(TOUCHING, PRECISION);

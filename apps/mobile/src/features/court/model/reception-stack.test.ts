@@ -1,6 +1,7 @@
 import { FORMATION_SYSTEMS } from "@sacou/volley-rules";
 import { describe, expect, test } from "vitest";
 
+import { HALF_COURT_METRES, MAX_DRAWN_SHIFT_METRES } from "../court.data";
 import type { CourtEnd } from "./court-geometry";
 import { computeCourtLayout } from "./court-layout";
 import {
@@ -11,6 +12,7 @@ import {
   LONG_NAMES,
   SHORT_NAMES,
   airBetween,
+  isRelaxed,
   panelOf,
   piecesOf,
   problemsOf,
@@ -49,10 +51,21 @@ const SCREENS: readonly Screen[] = [
   SMALL_PHONE,
 ];
 
-/** The side of the half court, in metres: the square of the screen is 9 m by 9 m. */
-const HALF_COURT_METRES = 9;
-/** The farthest a circle may stand from its point, in metres (the analysis of R107 found 1 m). */
-const MAX_SHIFT_METRES = 1.5;
+
+/** Rounding of the pixels, in metres and in pixels. */
+const TOUCH = 1e-6;
+
+/**
+ * Where a circle could not move farther than 1 m to free a name (Gabriel, question 332): the name
+ * keeps the best place it found, over a little of a circle, or two circles touch without the gap.
+ * Pinned, so that a regression shows.
+ */
+const RELAXED_STATES: Readonly<Record<string, readonly string[]>> = {
+  emulator: [],
+  "emulator without bars": [],
+  "small phone": [],
+  "long names": [],
+};
 
 function inputOf(screen: Screen, end: CourtEnd, panel: TeamMarkersInput["panel"]) {
   const layout = computeCourtLayout({
@@ -69,11 +82,11 @@ function inputOf(screen: Screen, end: CourtEnd, panel: TeamMarkersInput["panel"]
 describe("the 5x1 rotation 4 in reception, with the libero on court (R107, emulator)", () => {
   // The names of the screenshots: Azul on the right, Laranja on the left, by zone 1 to 6.
   const CASES = [
-    { end: "right", names: ["Pedrão", "Jú", "Mari", "Léo", "Duda", "Gui"] },
-    { end: "left", names: ["Rafa", "Careca", "Dudu", "Bia", "Ana", "Tati"] },
+    { end: "right", names: ["Pedrão", "Jú", "Mari", "Léo", "Duda", "Gui"], relaxed: [] },
+    { end: "left", names: ["Rafa", "Careca", "Dudu", "Bia", "Ana", "Tati"], relaxed: [] },
   ] as const;
 
-  test.each(CASES)("at the $end end nothing covers anything", ({ end, names }) => {
+  test.each(CASES)("at the $end end no circle covers another", ({ end, names, relaxed }) => {
     const panel = panelOf({
       names,
       phase: "receiving",
@@ -84,10 +97,12 @@ describe("the 5x1 rotation 4 in reception, with the libero on court (R107, emula
     });
     const input = inputOf(EMULATOR, end, panel);
     expect(panel.chips.some(({ isLibero }) => isLibero)).toBe(true);
-    expect([...problemsOf(input), ...rotationProblemsOf(input)]).toEqual([]);
+    const problems = [...problemsOf(input), ...rotationProblemsOf(input)];
+    expect(problems.filter((problem) => !isRelaxed(problem))).toEqual([]);
+    expect(problems.filter(isRelaxed)).toEqual(relaxed);
   });
 
-  test.each(CASES)("at the $end end the L of the setter keeps off the middle", ({ end, names }) => {
+  test.each(CASES)("at the $end end the L of the setter never covers the middle", ({ end, names }) => {
     const panel = panelOf({
       names,
       phase: "receiving",
@@ -104,13 +119,19 @@ describe("the 5x1 rotation 4 in reception, with the libero on court (R107, emula
       piecesOf(setter, setter.placed, input.tokens),
       piecesOf(middle, middle.placed, input.tokens),
     );
-    expect(air).toBeGreaterThanOrEqual(placementFrame(input).gap - 1e-6);
+    expect(air).toBeGreaterThanOrEqual(-TOUCH);
   });
 });
 
 interface Sweep {
   readonly problems: readonly string[];
   readonly shifts: readonly number[];
+}
+
+/** The states with a relaxed problem (a name on a circle, two circles touching), once each. */
+function relaxedStatesOf({ problems }: Sweep): readonly string[] {
+  const states = problems.filter(isRelaxed).map((problem) => problem.split(":")[0] ?? problem);
+  return [...new Set(states)].sort();
 }
 
 function sweepOf(screen: Screen, names: readonly string[] = SHORT_NAMES): Sweep {
@@ -152,15 +173,22 @@ function sweepOf(screen: Screen, names: readonly string[] = SHORT_NAMES): Sweep 
 }
 
 describe("every formation, rotation, phase and end, with and without the libero", () => {
-  test.each(SCREENS)("on the $name nothing covers anything and the order holds", (screen) => {
-    const { problems, shifts } = sweepOf(screen);
-    expect(problems).toEqual([]);
-    expect(Math.max(...shifts)).toBeLessThanOrEqual(MAX_SHIFT_METRES);
-  });
+  test.each(SCREENS)(
+    "on the $name no circle covers another, none goes past 1 m and the order holds",
+    (screen) => {
+      const sweep = sweepOf(screen);
+      expect(sweep.problems.filter((problem) => !isRelaxed(problem))).toEqual([]);
+      expect(Math.max(...sweep.shifts)).toBeLessThanOrEqual(MAX_DRAWN_SHIFT_METRES + TOUCH);
+      expect(relaxedStatesOf(sweep)).toEqual(RELAXED_STATES[screen.name]);
+    },
+  );
 });
 
 describe("the same sweep with long names and the libero on court", () => {
-  test("on the emulator nothing covers anything and the order holds", () => {
-    expect(sweepOf(EMULATOR, LONG_NAMES).problems).toEqual([]);
+  test("on the emulator no circle covers another, none goes past 1 m and the order holds", () => {
+    const sweep = sweepOf(EMULATOR, LONG_NAMES);
+    expect(sweep.problems.filter((problem) => !isRelaxed(problem))).toEqual([]);
+    expect(Math.max(...sweep.shifts)).toBeLessThanOrEqual(MAX_DRAWN_SHIFT_METRES + TOUCH);
+    expect(relaxedStatesOf(sweep)).toEqual(RELAXED_STATES["long names"]);
   });
 });

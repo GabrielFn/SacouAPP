@@ -8,6 +8,11 @@ export interface ClearanceRules<T extends SeparableCircle> {
   readonly anchors: readonly CircleAnchor[];
   /** Puts a moved circle back where it may stand (inside the zone, out of the column). */
   readonly settle: (circle: T) => T;
+  /**
+   * What a move becomes once the circles are parted again, or `null` when it goes too far (more
+   * than a circle may stand from its point). Without it, a move stays as it is.
+   */
+  readonly finish?: (circles: readonly T[]) => readonly T[] | null;
 }
 
 interface Exit {
@@ -74,15 +79,20 @@ function shiftOf<T extends SeparableCircle>(before: readonly T[], after: readonl
   }, 0);
 }
 
-/** Of every way to clear a squeezed name, the one that moves the circles the least; `null` if none. */
+/**
+ * Of every way to clear a squeezed name (finished by `rules.finish`), the one that moves the
+ * circles the least; `null` if none.
+ */
 export function cheapestClearing<T extends SeparableCircle>(
   circles: readonly T[],
   clearances: readonly Clearance[],
   rules: ClearanceRules<T>,
 ): readonly T[] | null {
+  const { finish = (moved: readonly T[]) => moved } = rules;
   const moves = clearances.flatMap((clearance) => {
     const moved = movedOutOf(circles, clearance, rules);
-    return moved === null ? [] : [moved];
+    const done = moved === null ? null : finish(moved);
+    return done === null ? [] : [done];
   });
   return moves.reduce<readonly T[] | null>(
     (best, move) =>

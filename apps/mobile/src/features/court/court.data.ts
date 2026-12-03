@@ -38,6 +38,14 @@ export const ATTACK_LINE_RATIO = 70 / 210;
 
 export const PERCENT = 100;
 
+/** The half court is 9 m by 9 m: the side of its square on the screen. */
+export const HALF_COURT_METRES = 9;
+/**
+ * The farthest a circle is drawn from where it may stand on its point of the formation, in metres
+ * (Gabriel, question 332: "manter o limite de 1m").
+ */
+export const MAX_DRAWN_SHIFT_METRES = 1;
+
 /** Chips lie on the half court; the net is at 0 on the y axis and the end line at 1. */
 export const NET_Y = 0;
 export const END_LINE_Y = 1;

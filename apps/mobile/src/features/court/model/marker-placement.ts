@@ -1,7 +1,7 @@
-import { HALF, PERCENT } from "../court.data";
+import { HALF, HALF_COURT_METRES, MAX_DRAWN_SHIFT_METRES, PERCENT } from "../court.data";
 import { placeOnHalfCourt } from "./court-geometry";
 import { cheapestClearing } from "./circle-clearance";
-import { separateCircles, type CircleAnchor } from "./circle-separation";
+import { pulledWithin, separateCircles, steppedBack, type CircleAnchor } from "./circle-separation";
 import { byId, lastResort, namesOf } from "./marker-names";
 import { circleBox, coveredArea, grown, overlapArea } from "./rect-geometry";
 
@@ -70,15 +70,83 @@ interface Formation {
   readonly specs: readonly MarkerSpec[];
   readonly wanted: readonly CircleAnchor[];
   readonly frame: PlacementFrame;
+  /** The air kept between two markers: the gap of the frame, or none on a screen too small. */
+  readonly gap: number;
+  /** Where each circle may stand (its point brought into the zone and out of the column). */
+  readonly home: readonly Circle[];
+  /**
+   * Where the shift of each circle is measured from: its point of the formation, or where it is
+   * brought in when that point is far outside the zone (the server behind the end line).
+   */
+  readonly origin: readonly CircleAnchor[];
 }
 
-/** Circles that cover one another (badges and the gap included) move apart, keeping the order (R107). */
-function separated(circles: readonly Circle[], { wanted, frame }: Formation): readonly Circle[] {
-  return separateCircles(circles, {
-    anchors: wanted,
-    settle: (circle) => settled(circle, frame),
-    gap: frame.gap,
+/** Where each shift is measured from, and how far from there a name may push it, in pixels. */
+interface Reach {
+  readonly origin: readonly CircleAnchor[];
+  readonly most: readonly number[];
+}
+
+function distance(a: CircleAnchor, b: CircleAnchor): number {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+/** `MAX_DRAWN_SHIFT_METRES` on the screen, in pixels (the side of the square is the half court). */
+function shiftLimitOf(frame: PlacementFrame): number {
+  return (frame.side / HALF_COURT_METRES) * MAX_DRAWN_SHIFT_METRES;
+}
+
+function withinReach(circles: readonly Circle[], { origin, most }: Reach): boolean {
+  return circles.every(
+    (circle, index) => distance(circle, origin[index] as CircleAnchor) <= (most[index] as number),
+  );
+}
+
+/**
+ * Circles that cover one another (badges and the gap included) move apart, keeping the order; one
+ * that went past the limit comes back to it, and one that parting moved more than it had to steps
+ * back toward where it stood (R107, Gabriel, question 332).
+ */
+function separated(circles: readonly Circle[], formation: Formation): readonly Circle[] {
+  const { wanted, frame, gap, origin } = formation;
+  const rules = { anchors: wanted, settle: (circle: Circle) => settled(circle, frame), gap };
+  const parted = separateCircles(circles, rules);
+  const within = pulledWithin(parted, rules, { origin, limit: shiftLimitOf(frame) });
+  return steppedBack(within, rules, circles);
+}
+
+/** How finely the gap shrinks when it would take a circle too far: a quarter of it at a time. */
+const GAP_STEPS = 4;
+
+interface Start {
+  readonly formation: Formation;
+  readonly circles: readonly Circle[];
+  readonly reach: Reach;
+}
+
+/**
+ * The stacks parted, each circle at most `MAX_DRAWN_SHIFT_METRES` from its point brought into the
+ * zone (Gabriel, question 332; the server, brought in on purpose, counts from there). When the gap
+ * would take a circle farther (a small screen), the circles only touch. A circle that must go
+ * farther to leave another may (two circles never cover one another), but a name never takes it
+ * farther than parting did (R107).
+ */
+function startOf(spaced: Formation): Start {
+  const { home, origin } = spaced;
+  const limit = shiftLimitOf(spaced.frame);
+  const fits = (circles: readonly Circle[]) =>
+    withinReach(circles, { origin, most: origin.map(() => limit) });
+  // The full gap first, then less and less of it, down to circles that only touch.
+  const tries = Array.from({ length: GAP_STEPS + 1 }, (_, step) => {
+    const formation: Formation = { ...spaced, gap: (spaced.gap * (GAP_STEPS - step)) / GAP_STEPS };
+    return { formation, circles: separated(home, formation) };
   });
+  const { formation, circles } =
+    tries.find((tried) => fits(tried.circles)) ?? (tries.at(-1) as (typeof tries)[number]);
+  const most = circles.map((circle, index) =>
+    Math.max(limit, distance(circle, origin[index] as CircleAnchor)),
+  );
+  return { formation, circles, reach: { origin, most } };
 }
 
 /**
@@ -89,22 +157,35 @@ function unsqueezed(
   circles: readonly Circle[],
   names: readonly PlacedName[],
   formation: Formation,
+  reach: Reach,
 ): readonly Circle[] | null {
   const { frame, wanted } = formation;
-  const rules = { anchors: wanted, settle: (c: Circle) => settled(c, frame) };
+  const rules = {
+    anchors: wanted,
+    settle: (c: Circle) => settled(c, frame),
+    finish: (moved: readonly Circle[]) => {
+      const apart = separated(moved, formation);
+      return withinReach(apart, reach) ? apart : null;
+    },
+  };
   // Either the circle under the name leaves it, or the owner of the name takes it off the circle.
-  const clearances = names.flatMap((name, owner) =>
-    circles.flatMap((circle, index) =>
-      index !== owner && coveredArea(name.box, [circleBox(circle)], frame.gap) > 0
-        ? [
-            { index, carried: circleBox(circle), box: grown(name.box, frame.gap) },
-            { index: owner, carried: name.box, box: grown(circleBox(circle), frame.gap) },
-          ]
-        : [],
-    ),
+  const clearancesWith = (air: number) =>
+    names.flatMap((name, owner) =>
+      circles.flatMap((circle, index) =>
+        index !== owner && coveredArea(name.box, [circleBox(circle)], air) > 0
+          ? [
+              { index, carried: circleBox(circle), box: grown(name.box, air) },
+              { index: owner, carried: name.box, box: grown(circleBox(circle), air) },
+            ]
+          : [],
+      ),
+    );
+  // With the air around the name; when that takes a circle too far, a name over a circle at least
+  // comes off it and only touches it (Gabriel, question 332).
+  return (
+    cheapestClearing(circles, clearancesWith(frame.gap), rules) ??
+    cheapestClearing(circles, clearancesWith(0), rules)
   );
-  const moved = cheapestClearing(circles, clearances, rules);
-  return moved === null ? null : separated(moved, formation);
 }
 
 /** Enough rounds for the stacks of a team (two or three circles at the net), and a bound. */
@@ -118,12 +199,43 @@ interface Arrangement {
 /** Names placed, and a circle under the name of another moved out of it, until none is covered. */
 function arranged(
   circles: readonly Circle[],
-  formation: Formation,
+  { formation, reach }: { formation: Formation; reach: Reach },
   roundsLeft: number,
 ): Arrangement {
   const names = namesOf(circles, formation.specs, formation.frame);
-  const next = roundsLeft === 0 ? null : unsqueezed(circles, names, formation);
-  return next === null ? { circles, names } : arranged(next, formation, roundsLeft - 1);
+  const next = roundsLeft === 0 ? null : unsqueezed(circles, names, formation, reach);
+  return next === null
+    ? tidied({ circles, names }, formation)
+    : arranged(next, { formation, reach }, roundsLeft - 1);
+}
+
+function shiftedBox(box: Rect, dx: number, dy: number): Rect {
+  return { left: box.left + dx, right: box.right + dx, top: box.top + dy, bottom: box.bottom + dy };
+}
+
+/**
+ * The circles that the stacks pushed more than they had to (a neighbor carried past a circle that
+ * later came back) stepped back toward where they may stand, when that puts no circle under a name
+ * and no name over a circle, and the names placed again (R107).
+ */
+function tidied(arrangement: Arrangement, formation: Formation): Arrangement {
+  const { circles, names } = arrangement;
+  const { specs, wanted, frame, gap, home } = formation;
+  const rules = { anchors: wanted, settle: (circle: Circle) => settled(circle, frame), gap };
+  const clearOfNames = (tried: readonly Circle[], index: number) => {
+    const [circle, before] = [tried[index], circles[index]] as [Circle, Circle];
+    const own = names[index] as PlacedName;
+    const ownName = shiftedBox(own.box, circle.x - before.x, circle.y - before.y);
+    const otherNames = names.filter((_, at) => at !== index).map(({ box }) => box);
+    const otherCircles = tried.filter((_, at) => at !== index).map(circleBox);
+    return (
+      coveredArea(circleBox(circle), otherNames, frame.gap) === 0 &&
+      coveredArea(ownName, otherCircles, frame.gap) === 0 &&
+      coveredArea(ownName, otherNames, frame.gap) === 0
+    );
+  };
+  const back = steppedBack(circles, rules, home, clearOfNames);
+  return back === circles ? arrangement : { circles: back, names: namesOf(back, specs, frame) };
 }
 
 /**
@@ -132,7 +244,8 @@ function arranged(
  * attached to it, directly below or directly above, across its circle. Each name takes the longest
  * text that touches no other circle and no other name; the names with the least room choose first.
  * When a stack leaves a name no free place, the circle under it moves out of the way, keeping the
- * order of the formation (R107). No random number: same lineup, same screen.
+ * order of the formation and at most `MAX_DRAWN_SHIFT_METRES` from its point (R107); when only a
+ * longer move would free it, the name keeps the best place it found. No random number: same lineup, same screen.
  */
 export function placeMarkers(
   frame: PlacementFrame,
@@ -140,12 +253,13 @@ export function placeMarkers(
 ): readonly PlacedMarker[] {
   const specs = [...markers].sort(byId);
   const wanted = specs.map((spec) => wantedCircle(spec, frame));
-  const formation: Formation = { specs, wanted, frame };
-  const start = separated(
-    wanted.map((circle) => settled(circle, frame)),
-    formation,
-  );
-  const { circles, names } = arranged(start, formation, MAX_UNSQUEEZE_ROUNDS);
+  const home = wanted.map((circle) => settled(circle, frame));
+  const origin = wanted.map((point, index) => {
+    const brought = home[index] as Circle;
+    return distance(point, brought) <= shiftLimitOf(frame) ? point : brought;
+  });
+  const start = startOf({ specs, wanted, frame, gap: frame.gap, home, origin });
+  const { circles, names } = arranged(start.circles, start, MAX_UNSQUEEZE_ROUNDS);
   return specs.map((spec, index) => {
     const circle = circles[index] as Circle;
     return {

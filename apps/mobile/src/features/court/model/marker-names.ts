@@ -104,16 +104,21 @@ function candidatesOf(
       side: slot.side,
       box: nameBox(row, option.width, slot, frame),
     })).filter(({ box }) => fitsZone(box, row, frame));
-  const free = optionsOf(row).flatMap((option) =>
-    named(option).filter(({ box }) => coveredArea(box, obstacles, frame.gap) === 0),
-  );
+  const clearOfCircles = (air: number) =>
+    optionsOf(row).flatMap((option) =>
+      named(option).filter(({ box }) => coveredArea(box, obstacles, air) === 0),
+    );
+  const free = clearOfCircles(frame.gap);
+  // Without the air around the other circles, when a circle may not move farther to free the name
+  // (R107, Gabriel, question 332): the name touches a circle but stays off it.
+  const tight = clearOfCircles(0).filter(({ box }) => coveredArea(box, obstacles, frame.gap) > 0);
   // Squeezed between circles, when no other way is left: the shortest name, over as little of
   // them as it can (a name over a circle reads better than two names over each other).
-  const area = (name: PlacedName) => coveredArea(name.box, obstacles, frame.gap);
+  const area = (name: PlacedName) => coveredArea(name.box, obstacles, 0);
   const squeezed = named(optionsOf(row).at(-1) ?? NO_NAME)
     .filter((name) => area(name) > 0)
     .sort((a, b) => area(a) - area(b));
-  return [...free, ...squeezed];
+  return [...free, ...tight, ...squeezed];
 }
 
 function clearOf(name: PlacedName, placed: readonly PlacedName[], gap: number): boolean {

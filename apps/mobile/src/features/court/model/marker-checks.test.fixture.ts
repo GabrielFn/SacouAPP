@@ -11,6 +11,7 @@ import {
 import { createScaledTokens, shortSide, type ScaledTokens } from "../../../theme/scale";
 import { HALF, LABEL_LINE_HEIGHT_EM } from "../court.data";
 import { placeOnHalfCourt, type CourtEnd } from "./court-geometry";
+import { ORDER_ROOM } from "./circle-separation";
 import { computeCourtLayout, type CourtLayout } from "./court-layout";
 import type { PlayerChipModel, TeamPanelModel } from "./court-screen.types";
 import type { Rect } from "./marker-placement";
@@ -262,9 +263,19 @@ function strayProblems(
       (overlaps(other.placed.name.box, grownBox(wantedBox, room)) ||
         overlaps(ownNameBack, grownBox(circleOf(other, input.tokens), room))),
   );
+  // Or carried along one axis by a neighbor that passed its line on that axis (keeping the order).
+  const carried = (["x", "y"] as const).some((axis) => {
+    const other = axis === "x" ? "y" : "x";
+    const low = Math.min(at[axis], marker.placed[axis]) - ORDER_ROOM - EPSILON;
+    const high = Math.max(at[axis], marker.placed[axis]) + ORDER_ROOM + EPSILON;
+    return (
+      Math.abs(marker.placed[other] - at[other]) < EPSILON &&
+      drawn.some((it) => it !== marker && it.placed[axis] >= low && it.placed[axis] <= high)
+    );
+  });
   return failed([
     [
-      insideZone && moved && !crowded && !squeezed,
+      insideZone && moved && !crowded && !squeezed && !carried,
       "the circle is not on the point of the formation",
     ],
   ]);
@@ -294,6 +305,30 @@ function ownProblems(marker: DrawnMarker, input: TeamMarkersInput): readonly str
   ]);
 }
 
+/**
+ * What a circle may give up so as not to stand more than `MAX_DRAWN_SHIFT_METRES` from its point
+ * (Gabriel, question 332): the gap to another circle (they may touch, never cover one another) and
+ * a name kept off the other circles. Tests list the states where it happens.
+ */
+const RELAXED_PROBLEMS = [": the circle touches the circle of ", ": the name covers the circle of "];
+
+export function isRelaxed(problem: string): boolean {
+  return RELAXED_PROBLEMS.some((text) => problem.includes(text));
+}
+
+/** The stacks at the net in reception (two circles closer than a circle), the only place for it. */
+const STACK_STATES = [
+  "receiving 5x1 z4",
+  "receiving 5x1 z6",
+  "receiving 6x2 z3",
+  "receiving 6x2 z6",
+] as const;
+
+/** A relaxed problem in a stack at the net: allowed (the sweeps pin exactly where). */
+export function isStackException(problem: string): boolean {
+  return isRelaxed(problem) && STACK_STATES.some((state) => problem.includes(` ${state} `));
+}
+
 /** One marker against a later one: circles apart by the gap, no name over a circle or a name. */
 function pairProblems(
   marker: DrawnMarker,
@@ -307,7 +342,8 @@ function pairProblems(
   const [first, second] = [marker.chip.displayName, other.chip.displayName];
   const [name, otherName] = [marker.placed.name.box, other.placed.name.box];
   return failed([
-    [air < gap - EPSILON, `${first}: the circle covers the circle of ${second}`],
+    [air < -EPSILON, `${first}: the circle covers the circle of ${second}`],
+    [air >= -EPSILON && air < gap - EPSILON, `${first}: the circle touches the circle of ${second}`],
     [overlaps(name, circleOf(other, tokens)), `${first}: the name covers the circle of ${second}`],
     [
       overlaps(otherName, circleOf(marker, tokens)),
