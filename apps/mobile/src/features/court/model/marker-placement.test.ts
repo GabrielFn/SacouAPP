@@ -17,7 +17,6 @@ import {
   SHORT_NAMES,
   airBetween,
   checkAll,
-  farFromOthers,
   layoutOf,
   isStackException,
   overlaps,

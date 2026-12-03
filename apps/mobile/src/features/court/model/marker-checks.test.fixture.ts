@@ -310,7 +310,10 @@ function ownProblems(marker: DrawnMarker, input: TeamMarkersInput): readonly str
  * (Gabriel, question 332): the gap to another circle (they may touch, never cover one another) and
  * a name kept off the other circles. Tests list the states where it happens.
  */
-const RELAXED_PROBLEMS = [": the circle touches the circle of ", ": the name covers the circle of "];
+const RELAXED_PROBLEMS = [
+  ": the circle touches the circle of ",
+  ": the name covers the circle of ",
+];
 
 export function isRelaxed(problem: string): boolean {
   return RELAXED_PROBLEMS.some((text) => problem.includes(text));
@@ -343,7 +346,10 @@ function pairProblems(
   const [name, otherName] = [marker.placed.name.box, other.placed.name.box];
   return failed([
     [air < -EPSILON, `${first}: the circle covers the circle of ${second}`],
-    [air >= -EPSILON && air < gap - EPSILON, `${first}: the circle touches the circle of ${second}`],
+    [
+      air >= -EPSILON && air < gap - EPSILON,
+      `${first}: the circle touches the circle of ${second}`,
+    ],
     [overlaps(name, circleOf(other, tokens)), `${first}: the name covers the circle of ${second}`],
     [
       overlaps(otherName, circleOf(marker, tokens)),

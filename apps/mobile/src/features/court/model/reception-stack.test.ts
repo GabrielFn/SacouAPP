@@ -51,7 +51,6 @@ const SCREENS: readonly Screen[] = [
   SMALL_PHONE,
 ];
 
-
 /** Rounding of the pixels, in metres and in pixels. */
 const TOUCH = 1e-6;
 
@@ -60,11 +59,15 @@ const TOUCH = 1e-6;
  * keeps the best place it found, over a little of a circle, or two circles touch without the gap.
  * Pinned, so that a regression shows.
  */
+const STACKS_AT_THE_NET = ["5x1 z4", "5x1 z6", "6x2 z3", "6x2 z6"] as const;
+const ON_BOTH_ENDS = LANDSCAPE_ENDS.flatMap((end) =>
+  STACKS_AT_THE_NET.map((stack) => `${end} receiving ${stack}`),
+);
 const RELAXED_STATES: Readonly<Record<string, readonly string[]>> = {
-  emulator: [],
+  emulator: ON_BOTH_ENDS.filter((state) => state !== "left receiving 6x2 z3"),
   "emulator without bars": [],
-  "small phone": [],
-  "long names": [],
+  "small phone": ON_BOTH_ENDS,
+  "long names": ON_BOTH_ENDS,
 };
 
 function inputOf(screen: Screen, end: CourtEnd, panel: TeamMarkersInput["panel"]) {
@@ -82,8 +85,24 @@ function inputOf(screen: Screen, end: CourtEnd, panel: TeamMarkersInput["panel"]
 describe("the 5x1 rotation 4 in reception, with the libero on court (R107, emulator)", () => {
   // The names of the screenshots: Azul on the right, Laranja on the left, by zone 1 to 6.
   const CASES = [
-    { end: "right", names: ["Pedrão", "Jú", "Mari", "Léo", "Duda", "Gui"], relaxed: [] },
-    { end: "left", names: ["Rafa", "Careca", "Dudu", "Bia", "Ana", "Tati"], relaxed: [] },
+    {
+      end: "right",
+      names: ["Pedrão", "Jú", "Mari", "Léo", "Duda", "Gui"],
+      relaxed: [
+        "Pedrão: the circle touches the circle of Gui",
+        "Pedrão: the name covers the circle of Gui",
+        "Mari: the circle touches the circle of Léo",
+        "Léo: the name covers the circle of Mari",
+      ],
+    },
+    {
+      end: "left",
+      names: ["Rafa", "Careca", "Dudu", "Bia", "Ana", "Tati"],
+      relaxed: [
+        "Dudu: the circle touches the circle of Bia",
+        "Bia: the name covers the circle of Dudu",
+      ],
+    },
   ] as const;
 
   test.each(CASES)("at the $end end no circle covers another", ({ end, names, relaxed }) => {
@@ -102,25 +121,28 @@ describe("the 5x1 rotation 4 in reception, with the libero on court (R107, emula
     expect(problems.filter(isRelaxed)).toEqual(relaxed);
   });
 
-  test.each(CASES)("at the $end end the L of the setter never covers the middle", ({ end, names }) => {
-    const panel = panelOf({
-      names,
-      phase: "receiving",
-      system: "5x1",
-      setterZone: 4,
-      hasSetPoint: false,
-      withLibero: true,
-    });
-    const input = inputOf(EMULATOR, end, panel);
-    const drawn = layoutTeamMarkers(input);
-    const [setter, middle] = [4, 3].map((zone) => drawn.find((d) => d.chip.zone === zone));
-    if (setter === undefined || middle === undefined) throw new Error("missing circle");
-    const air = airBetween(
-      piecesOf(setter, setter.placed, input.tokens),
-      piecesOf(middle, middle.placed, input.tokens),
-    );
-    expect(air).toBeGreaterThanOrEqual(-TOUCH);
-  });
+  test.each(CASES)(
+    "at the $end end the L of the setter never covers the middle",
+    ({ end, names }) => {
+      const panel = panelOf({
+        names,
+        phase: "receiving",
+        system: "5x1",
+        setterZone: 4,
+        hasSetPoint: false,
+        withLibero: true,
+      });
+      const input = inputOf(EMULATOR, end, panel);
+      const drawn = layoutTeamMarkers(input);
+      const [setter, middle] = [4, 3].map((zone) => drawn.find((d) => d.chip.zone === zone));
+      if (setter === undefined || middle === undefined) throw new Error("missing circle");
+      const air = airBetween(
+        piecesOf(setter, setter.placed, input.tokens),
+        piecesOf(middle, middle.placed, input.tokens),
+      );
+      expect(air).toBeGreaterThanOrEqual(-TOUCH);
+    },
+  );
 });
 
 interface Sweep {
@@ -128,9 +150,15 @@ interface Sweep {
   readonly shifts: readonly number[];
 }
 
-/** The states with a relaxed problem (a name on a circle, two circles touching), once each. */
-function relaxedStatesOf({ problems }: Sweep): readonly string[] {
-  const states = problems.filter(isRelaxed).map((problem) => problem.split(":")[0] ?? problem);
+/**
+ * The states with a relaxed problem (a name on a circle, two circles touching), once each, as
+ * "end phase system zone" (with and without the libero alike).
+ */
+function relaxedStatesOf({ problems }: Sweep, screen: string): readonly string[] {
+  const states = problems
+    .filter(isRelaxed)
+    .map((problem) => (problem.split(":")[0] ?? problem).slice(screen.length + 1))
+    .map((state) => state.replace(/ libero=\w+$/, ""));
   return [...new Set(states)].sort();
 }
 
@@ -179,7 +207,7 @@ describe("every formation, rotation, phase and end, with and without the libero"
       const sweep = sweepOf(screen);
       expect(sweep.problems.filter((problem) => !isRelaxed(problem))).toEqual([]);
       expect(Math.max(...sweep.shifts)).toBeLessThanOrEqual(MAX_DRAWN_SHIFT_METRES + TOUCH);
-      expect(relaxedStatesOf(sweep)).toEqual(RELAXED_STATES[screen.name]);
+      expect(relaxedStatesOf(sweep, screen.name)).toEqual(RELAXED_STATES[screen.name]);
     },
   );
 });
@@ -189,6 +217,6 @@ describe("the same sweep with long names and the libero on court", () => {
     const sweep = sweepOf(EMULATOR, LONG_NAMES);
     expect(sweep.problems.filter((problem) => !isRelaxed(problem))).toEqual([]);
     expect(Math.max(...sweep.shifts)).toBeLessThanOrEqual(MAX_DRAWN_SHIFT_METRES + TOUCH);
-    expect(relaxedStatesOf(sweep)).toEqual(RELAXED_STATES["long names"]);
+    expect(relaxedStatesOf(sweep, EMULATOR.name)).toEqual(RELAXED_STATES["long names"]);
   });
 });

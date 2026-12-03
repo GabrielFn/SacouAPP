@@ -1,7 +1,8 @@
 import { HALF, HALF_COURT_METRES, MAX_DRAWN_SHIFT_METRES, PERCENT } from "../court.data";
 import { placeOnHalfCourt } from "./court-geometry";
 import { cheapestClearing } from "./circle-clearance";
-import { pulledWithin, separateCircles, steppedBack, type CircleAnchor } from "./circle-separation";
+import { pulledWithin, steppedBack } from "./circle-reach";
+import { separateCircles, type CircleAnchor } from "./circle-separation";
 import { byId, lastResort, namesOf } from "./marker-names";
 import { circleBox, coveredArea, grown, overlapArea } from "./rect-geometry";
 
@@ -142,7 +143,7 @@ function startOf(spaced: Formation): Start {
     return { formation, circles: separated(home, formation) };
   });
   const { formation, circles } =
-    tries.find((tried) => fits(tried.circles)) ?? (tries.at(-1) as (typeof tries)[number]);
+    tries.find((tried) => fits(tried.circles)) ?? tries.reduce((_, last) => last);
   const most = circles.map((circle, index) =>
     Math.max(limit, distance(circle, origin[index] as CircleAnchor)),
   );
