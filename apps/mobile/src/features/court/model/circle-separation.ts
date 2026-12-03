@@ -1,10 +1,20 @@
 import { HALF } from "../court.data";
 
-/** A circle of one team, in pixels, with the room of its badges. */
+/**
+ * One round piece of a marker, in pixels from its center: the circle itself (at 0, 0) or a badge
+ * that sticks out of a corner of it (the L of the setter, the ball of the server, the Lí).
+ */
+export interface CirclePart {
+  readonly dx: number;
+  readonly dy: number;
+  readonly radius: number;
+}
+
+/** A marker of one team, in pixels: its center and the round pieces it is drawn with. */
 export interface SeparableCircle {
   readonly x: number;
   readonly y: number;
-  readonly reach: number;
+  readonly parts: readonly CirclePart[];
 }
 
 /** Where a circle would stand on the formation alone: it gives the way two circles move apart. */
@@ -18,6 +28,8 @@ export interface SeparationRules<T extends SeparableCircle> {
   readonly anchors: readonly CircleAnchor[];
   /** Puts a moved circle back where it may stand (inside the zone, out of the column). */
   readonly settle: (circle: T) => T;
+  /** The air kept between two markers once apart, in pixels. */
+  readonly gap: number;
 }
 
 /** Enough to close a gap of a few pixels; the deficit halves at worst on each pass. */
@@ -27,6 +39,8 @@ const TOUCH = 1e-6;
 const FALLBACK_WAY: CircleAnchor = { x: 0, y: 1 };
 /** Direction taken when two points are the same on an axis: the first circle goes the positive way. */
 const DEFAULT_DIRECTION = 1;
+/** How far past a moved circle a carried neighbor stands, in pixels: enough to tell their order. */
+export const ORDER_ROOM = 1;
 
 function unit(x: number, y: number): CircleAnchor | null {
   const length = Math.hypot(x, y);
@@ -55,16 +69,50 @@ function waysApart(
   return [line, { x: 0, y: along }, { x: across, y: 0 }];
 }
 
-/** How far apart along `way` the two centers must still go so the circles only touch. */
-function missingSpread(first: SeparableCircle, second: SeparableCircle, way: CircleAnchor) {
-  const needed = first.reach + second.reach;
-  const dx = first.x - second.x;
-  const dy = first.y - second.y;
+interface PartPair {
+  readonly dx: number;
+  readonly dy: number;
+  readonly needed: number;
+}
+
+/** Every piece of `first` against every piece of `second`: how far apart they are and must be. */
+function partPairs(first: SeparableCircle, second: SeparableCircle, gap: number): PartPair[] {
+  return first.parts.flatMap((a) =>
+    second.parts.map((b) => ({
+      dx: first.x + a.dx - (second.x + b.dx),
+      dy: first.y + a.dy - (second.y + b.dy),
+      needed: a.radius + b.radius + gap,
+    })),
+  );
+}
+
+/** Two markers cover one another (or stand closer than the gap) through some of their pieces. */
+export function covering(first: SeparableCircle, second: SeparableCircle, gap: number): boolean {
+  return partPairs(first, second, gap).some(
+    ({ dx, dy, needed }) => Math.hypot(dx, dy) < needed - TOUCH,
+  );
+}
+
+/** How far apart along `way` one pair of pieces must still go so they only keep the gap. */
+function pairSpread({ dx, dy, needed }: PartPair, way: CircleAnchor): number {
   if (Math.hypot(dx, dy) >= needed - TOUCH) {
     return 0;
   }
   const along = dx * way.x + dy * way.y;
   return -along + Math.sqrt(along * along - (dx * dx + dy * dy) + needed * needed);
+}
+
+/** How far apart along `way` the two centers must still go so no piece covers another. */
+function missingSpread(
+  first: SeparableCircle,
+  second: SeparableCircle,
+  way: CircleAnchor,
+  gap: number,
+): number {
+  return partPairs(first, second, gap).reduce(
+    (most, pair) => Math.max(most, pairSpread(pair, way)),
+    0,
+  );
 }
 
 function moved<T extends SeparableCircle>(circle: T, way: CircleAnchor, distance: number): T {
@@ -76,7 +124,7 @@ function moved<T extends SeparableCircle>(circle: T, way: CircleAnchor, distance
  * left or right of whom still is, so the overlap rule of the rotation still reads (ADR 0052). A pair
  * that the zone already put out of that order (a circle brought in from an edge) is left free.
  */
-function keepsOrder(
+export function keepsOrder(
   circles: readonly SeparableCircle[],
   anchors: readonly CircleAnchor[],
   start: readonly SeparableCircle[],
@@ -102,30 +150,105 @@ interface PairMove<T extends SeparableCircle> {
   readonly j: number;
 }
 
-/** The two circles moved apart, each half the way, by the first way that keeps every order. */
+function farthestOf(
+  circles: readonly SeparableCircle[],
+  start: readonly SeparableCircle[],
+): number {
+  return circles.reduce((most, circle, index) => {
+    const from = start[index] as SeparableCircle;
+    return Math.max(most, Math.hypot(circle.x - from.x, circle.y - from.y));
+  }, 0);
+}
+
+type Axis = "x" | "y";
+const AXES: readonly Axis[] = ["x", "y"];
+
+/**
+ * A third circle that `mover` would pass on one axis is carried along, just past it, so the order of
+ * their points still holds: a circle may then leave a stack by the short way even with a neighbor
+ * close on that side (R107, Gabriel, question 332).
+ */
+function carriedPast<T extends SeparableCircle>(
+  circles: readonly T[],
+  movers: readonly number[],
+  { anchors, settle }: Pick<SeparationRules<T>, "anchors" | "settle">,
+  start: readonly T[],
+): readonly T[] {
+  return circles.map((circle, k) => {
+    if (movers.includes(k)) return circle;
+    const carried = movers.reduce<T>((current, m) => {
+      const mover = circles[m] as T;
+      return AXES.reduce<T>((at, axis) => {
+        const planned = signOf(
+          (anchors[k] as CircleAnchor)[axis] - (anchors[m] as CircleAnchor)[axis],
+        );
+        const then = signOf((start[k] as T)[axis] - (start[m] as T)[axis]);
+        const now = signOf(at[axis] - mover[axis]);
+        return planned === 0 || then !== planned || now === planned
+          ? at
+          : { ...at, [axis]: mover[axis] + planned * ORDER_ROOM };
+      }, current);
+    }, circle);
+    return carried === circle ? circle : settle(carried);
+  });
+}
+
+interface PairTry<T> {
+  readonly parted: readonly T[];
+  /** The farthest any circle now stands from where it stood before the separation. */
+  readonly cost: number;
+  /** The two circles no longer cover one another. */
+  readonly clears: boolean;
+}
+
+function cheapest<T>(tries: readonly PairTry<T>[]): PairTry<T> | null {
+  return tries.reduce<PairTry<T> | null>(
+    (best, tried) => (best === null || tried.cost < best.cost - TOUCH ? tried : best),
+    null,
+  );
+}
+
+/**
+ * The two circles moved apart, each half the way (one held by the edge of the zone leaves the rest
+ * to the other), by the way that keeps every order and takes no circle farther than it must.
+ */
 function pushedApart<T extends SeparableCircle>(
   { circles, i, j }: PairMove<T>,
-  { anchors, settle }: SeparationRules<T>,
+  rules: SeparationRules<T>,
   start: readonly T[],
 ): readonly T[] | null {
+  const { anchors, settle, gap } = rules;
   const first = circles[i] as T;
   const second = circles[j] as T;
+  if (!covering(first, second, gap)) return null;
   const pair = [anchors[i] as CircleAnchor, anchors[j] as CircleAnchor] as const;
-  const tries = waysApart(first, second, pair).flatMap((way) => {
-    const spread = missingSpread(first, second, way);
+  const tries = waysApart(first, second, pair).flatMap<PairTry<T>>((way) => {
+    const spread = missingSpread(first, second, way, gap);
     if (spread <= TOUCH) return [];
-    return [
-      circles.map((circle, index) => {
-        if (index === i) return settle(moved(first, way, spread / HALF));
-        if (index === j) return settle(moved(second, way, -spread / HALF));
-        return circle;
-      }),
-    ];
+    const firstMoved = settle(moved(first, way, spread / HALF));
+    const taken = (firstMoved.x - first.x) * way.x + (firstMoved.y - first.y) * way.y;
+    const secondMoved = settle(moved(second, way, -(spread - Math.max(0, taken))));
+    const pushed = circles.map((circle, index) => {
+      if (index === i) return firstMoved;
+      if (index === j) return secondMoved;
+      return circle;
+    });
+    const clears = !covering(firstMoved, secondMoved, gap);
+    return [pushed, carriedPast(pushed, [i, j], rules, start)].map((parted) => ({
+      parted,
+      cost: farthestOf(parted, start),
+      clears,
+    }));
   });
-  if (tries.length === 0) return null;
-  // When no way keeps the order, the first one (the line) is taken anyway: ending the cover matters
-  // more than an order that the zone itself has already broken in that case.
-  return tries.find((tried) => keepsOrder(tried, anchors, start)) ?? (tries[0] as readonly T[]);
+  const line = tries[0];
+  if (line === undefined) return null;
+  // Of the ways that keep every order, one that ends the cover and takes no circle as far from where
+  // it stood (the line first when two are as good: Gabriel, question 332); else the first that
+  // keeps the order. When no way keeps it, the line is taken anyway: ending the cover matters more
+  // than an order that the zone itself has already broken in that case.
+  const ordered = tries.filter(({ parted }) => keepsOrder(parted, anchors, start));
+  const best = cheapest(ordered.filter(({ clears }) => clears)) ?? ordered[0] ?? line;
+  return best.parted;
 }
 
 /** One pass over every pair, in the order given: returns `null` when no pair overlapped. */

@@ -59,6 +59,7 @@ describe("the side of a name that has room on both sides", () => {
           point: { x: 0.5, y: 0.5 },
           radius: 15,
           reach: 15,
+          badges: [],
           names: [{ text: "Ana", width: 40 }],
           nameHeight: 16,
         },

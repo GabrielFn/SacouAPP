@@ -403,3 +403,4 @@ Pedido do Gabriel: "acho que ta muito escondido, marcar estatisticas é algo imp
 329. (R109 Q3) Selo Pro: sem selo no piloto (recomendação); manter. **Aprovada com a recomendação (Gabriel, 02/12: "segue").**
 330. (R109 Q4) Atalho em outro lugar: nenhum agora (recomendação); card ao criar grupo do zero; aviso na primeira rodada. **Aprovada com a recomendação (Gabriel, 02/12: "segue").**
 331. (R109 Q5) Ligar a marcação por padrão nos modelos prontos. **Resposta do Gabriel (02/12): "pode ligar a marcação de estatisticas em todos os grupos pre prontos"** (opcional, nos 4 modelos prontos; "do zero" desligado; só grupos novos).
+332. (R107, PR #338) Afastamento máximo do desenho: até 1,5 m para caber nomes e selos; manter 1 m (recomendação: 1,5 m). **Resposta do Gabriel (02/12): "manter o limite de 1m".**

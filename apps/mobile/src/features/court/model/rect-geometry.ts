@@ -40,3 +40,18 @@ export function coveredArea(box: Rect, obstacles: readonly Rect[], gap: number):
     0,
   );
 }
+
+/** The square a circle takes, badges included. */
+export function circleBox({ x, y, reach }: { x: number; y: number; reach: number }): Rect {
+  return { left: x - reach, right: x + reach, top: y - reach, bottom: y + reach };
+}
+
+/** The box with `air` added on every side. */
+export function grown(box: Rect, air: number): Rect {
+  return {
+    left: box.left - air,
+    right: box.right + air,
+    top: box.top - air,
+    bottom: box.bottom + air,
+  };
+}
