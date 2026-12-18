@@ -70,3 +70,11 @@ Além do orçamento total do anúncio, pôr um **limite de gastos da conta** de 
 ## O que não prometer no texto nem nos comentários
 
 Só o que as capturas mostram: sorteio equilibrado (diferença entre os times), placar com rotação e quem saca, posições no saque, números da partida (saldo, saques, pontos), cartinha e aba Eu (partidas, vitórias, saldo, sequência). Nada de "estatística avançada" além disso. **Nada** de Pro, preço ou "grátis para sempre", notificação ("avisa quando abrir vaga"), votação de MVP, versão para iPhone, número de usuários ou depoimento. Pergunta sobre iPhone: "o app ainda é só Android; pelo link da rodada dá para confirmar presença no navegador". Nada de dado pessoal: nenhum nome real, foto ou print de grupo de verdade nas peças ou nas respostas.
+
+## Registro: teste1 no ar (18/12/2026)
+
+- Publicado em 18/12/2026 pelo Gabriel no Gerenciador de Anúncios da Meta.
+- Campanha "Sacou · teste1 · Android BR · R$100" (Tráfego, visualizações da página de destino), R$ 100 no total, de 18/12 a 25/12/2026.
+- Conjunto: Brasil, 20–45 anos (mínimo 18), interesses Voleibol e Voleibol de praia, só celulares Android, posicionamentos Advantage+.
+- Anúncio: vídeo `anuncio.mp4` (18 s, sem música), 3 textos principais (equilíbrio, rotação, estatísticas), título "Times equilibrados em um toque", botão Baixar, link com `utm_campaign=teste1`. Página do Facebook "Sacou" usada também como identidade no Instagram e no Threads. Aprimoramentos de IA da Meta desligados.
+- **Avaliação em 01/01/2027:** contar no banco os grupos novos criados desde 18/12 e quantos fizeram a primeira rodada; cruzar com as instalações de `utm_campaign=teste1` no Play Console.
