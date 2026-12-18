@@ -1,6 +1,6 @@
 # 13 · Teste de anúncio pago (Instagram)
 
-Teste pequeno para saber se anúncio traz **organizador que cria grupo e joga a primeira rodada**, não só instalação. Orçamento `[VALOR]` (sugestão: R$ 100 a R$ 150 no total), 7 dias, uma cidade. **Gasto é decisão do Gabriel** (`CLAUDE.md`, "Pare e pergunte"; `09-orcamento.md`, item 3).
+Teste pequeno para saber se anúncio traz **organizador que cria grupo e joga a primeira rodada**, não só instalação. Orçamento **R$ 100 no total**, 7 dias, **Brasil inteiro**, 20 a 45 anos (decisão do Gabriel, 18/12/2026; a idade mínima do Sacou é 18 anos, pergunta 202). **Gasto é decisão do Gabriel** (`CLAUDE.md`, "Pare e pergunte"; `09-orcamento.md`, item 3).
 
 Peças prontas em `design/anuncios/export/` (como regerar: `design/anuncios/README.md`). Todas feitas com as capturas do emulador e dados fictícios.
 
@@ -10,7 +10,7 @@ O texto principal mostra até 125 caracteres antes do "mais"; o título, até 40
 
 | # | Texto principal (caracteres) | Título | Peças |
 |---|---|---|---|
-| 1 · Lista | Organiza racha de vôlei? Manda o link da rodada no grupo e cada um confirma. Lotou, vai pra espera. Grátis, para Android. (121) | Chega de lista copiada e colada (31) | `anuncio-15s.mp4` com `capa.png` (Reels e Stories), `lista-feed.png`, `lista-stories.png` |
+| 1 · Lista | Organiza racha de vôlei? Manda o link da rodada no grupo e cada um confirma. Lotou, vai pra espera. Grátis, para Android. (121) | Chega de lista copiada e colada (31) | `anuncio.mp4` com `capa.png` (Reels e Stories), `lista-feed.png`, `lista-stories.png` |
 | 2 · Sorteio | Sorteio de times equilibrado em um toque. Só o admin vê as notas; o grupo recebe só os times. Grátis, para Android. (115) | Times equilibrados em um toque (30) | `sorteio-feed.png`, `sorteio-stories.png` |
 | 3 · Quem sai | Acabou a partida e tem gente de fora? O Sacou mostra quem sai e quem entra, com placar e rotação. Grátis, para Android. (119) | Quem perde sai, o app diz quem entra (36) | `quem-sai-feed.png`, `quem-sai-stories.png` |
 
@@ -33,23 +33,23 @@ https://play.google.com/store/apps/details?id=com.sacou.app&referrer=utm_source%
 ### A. Pelo app do Instagram (mais simples)
 
 1. Conta profissional (criador ou empresa) no perfil do Sacou. Se ainda for pessoal: Configurações › Tipo de conta e ferramentas › Mudar para conta profissional.
-2. Publicar o Reels com `anuncio-15s.mp4`, capa `capa.png` (em "Editar capa" › "Adicionar da galeria") e a legenda do texto 1. Pôr o link da loja na bio.
+2. Publicar o Reels com `anuncio.mp4`, capa `capa.png` (em "Editar capa" › "Adicionar da galeria") e a legenda do texto 1. Pôr o link da loja na bio.
 3. No Reels publicado, tocar em **Turbinar**.
 4. **Objetivo:** "Mais visitas ao site". Endereço: o link com origem marcada acima. Botão: "Saiba mais" (ou "Instalar", se aparecer).
 5. **Público:** "Criar o seu".
-   - Locais: "Local", cidade `[CIDADE]` com raio de 15 a 25 km (cidade grande: o bairro ou a região dos rachas, raio menor).
-   - Interesses: "Voleibol" (e "Vôlei de praia", se a cidade tiver areia).
+   - Locais: **Brasil** (o país inteiro).
+   - Interesses: "Voleibol" e "Vôlei de praia".
    - Idade: 20 a 45. Gênero: todos.
-6. **Orçamento e duração:** 7 dias, valor diário = `[VALOR]` ÷ 7 (R$ 100 dá cerca de R$ 14 por dia). O app mostra o total antes de confirmar: é o teto do anúncio.
+6. **Orçamento e duração:** 7 dias, cerca de R$ 14 por dia (R$ 100 no total). O app mostra o total antes de confirmar: é o teto do anúncio.
 7. Pagamento (Pix ou cartão) e **Turbinar post**. A Meta revisa em algumas horas.
 
 ### B. Pelo Gerenciador de Anúncios (se quiser filtrar por Android)
 
-O caminho A não deixa escolher o sistema do celular. No Gerenciador de Anúncios (computador, `business.facebook.com`): campanha com objetivo **Tráfego**, destino "Site" com o link acima, mesmo público do passo 5, em "Dispositivos" só **Android**, posicionamentos Instagram Reels, Stories e Feed, orçamento **total** `[VALOR]` com data de fim em 7 dias. Peças: o vídeo para Reels e Stories, os PNG de feed para o Feed e os de stories para Stories.
+O caminho A não deixa escolher o sistema do celular. No Gerenciador de Anúncios (computador, `business.facebook.com`): campanha com objetivo **Tráfego**, destino "Site" com o link acima, mesmo público do passo 5, em "Dispositivos" só **Android**, posicionamentos Instagram Reels, Stories e Feed, orçamento **total** de R$ 100 com data de fim em 7 dias. Peças: o vídeo para Reels e Stories, os PNG de feed para o Feed e os de stories para Stories.
 
 ### Teto de gasto
 
-Além do orçamento total do anúncio, pôr um **limite de gastos da conta** igual a `[VALOR]` (Gerenciador de Anúncios › Cobrança e pagamentos › Limite de gastos da conta). Assim nenhum erro de configuração passa do valor combinado.
+Além do orçamento total do anúncio, pôr um **limite de gastos da conta** de R$ 100 (Gerenciador de Anúncios › Cobrança e pagamentos › Limite de gastos da conta). Assim nenhum erro de configuração passa do valor combinado.
 
 ## Onde ver as instalações por campanha
 

@@ -6,7 +6,7 @@ Peças para o teste de anúncio no Instagram (`docs/marketing/13-anuncios.md`), 
 
 | Arquivo | Formato | Uso |
 |---|---|---|
-| `anuncio-15s.mp4` | 1080 x 1920, 30 fps, 16 s, H.264 High + AAC mudo, yuv420p, cerca de 2,2 MB | Reels e Stories |
+| `anuncio.mp4` | 1080 x 1920, 30 fps, 18,6 s, H.264 High + AAC mudo, yuv420p, cerca de 3,5 MB (abertura com vídeo do Pexels + base do script) | Reels e Stories |
 | `capa.png` | 1080 x 1920 | Capa do Reels (o texto fica dentro do recorte 3:4 da grade do perfil) |
 | `lista-feed.png`, `sorteio-feed.png`, `quem-sai-feed.png` | 1080 x 1350 (4:5) | Feed |
 | `lista-stories.png`, `sorteio-stories.png`, `quem-sai-stories.png` | 1080 x 1920 (9:16) | Stories e Reels como imagem |
@@ -45,7 +45,7 @@ Movimento: cada cena entra com o título subindo 40 px e o celular 96 px logo de
 
 | Peça | Mensagem | Texto alternativo |
 |---|---|---|
-| `anuncio-15s.mp4` | Dor do organizador, depois rodada, sorteio, quem sai e resumo | Vídeo de 16 s: lista de racha bagunçada; depois as telas do Sacou com a rodada e o link, o sorteio equilibrado, quem sai e quem entra ao fim da partida e o resumo da rodada; fecha com o ícone e "Grátis na Play Store". |
+| `anuncio.mp4` | Jogo em quadra e rede, depois a dor do organizador, depois rodada, sorteio, quem sai e resumo | Vídeo de 18,6 s: abre com um jogo de vôlei em quadra coberta e a rede, com "Todo racha de vôlei começa igual..."; depois a lista de racha bagunçada; depois as telas do Sacou com a rodada e o link, o sorteio equilibrado, quem sai e quem entra ao fim da partida e o resumo da rodada; fecha com o ícone e "Grátis na Play Store". |
 | `capa.png` | Lista, sorteio e quem perde sai. Sem bagunça no grupo. | Capa azul-marinho com o título "Lista, sorteio e quem perde sai", a tela do placar do Sacou e o ícone com "Grátis na Play Store". |
 | `lista-*` | Chega de lista copiada e colada | Tela da rodada do Sacou com 13 de 20 confirmados e o botão "Mandar link da rodada"; embaixo, ícone e "Grátis na Play Store". |
 | `sorteio-*` | Time equilibrado, sem panelinha | Tela de sorteio do Sacou com diferença 0,0 entre os times Laranja e Azul; embaixo, ícone e "Grátis na Play Store". |
@@ -54,3 +54,12 @@ Movimento: cada cena entra com o título subindo 40 px e o celular 96 px logo de
 ## O que as peças não mostram nem prometem
 
 Nada de Pro, preço, notificação, votação de MVP, iPhone ou depoimento. Nomes e grupo são fictícios. O sorteio mostra notas porque é a tela do admin; a própria tela diz que só admins veem as notas.
+
+## Abertura com vídeo do Pexels (2,6 s)
+
+`exportar.mjs` gera só a base (`export/anuncio-15s.mp4`, fora do Git). O `export/anuncio.mp4` publicado tem, antes dela, 2,6 s de vídeo de banco de imagens com a legenda "Todo racha de vôlei / começa igual...":
+
+- 1,6 s de [pexels.com/video/6217386](https://www.pexels.com/video/drone-footage-of-a-volleyball-match-6217386/) (jogo em quadra coberta, de longe), a partir de 0,4 s;
+- 1,0 s de [pexels.com/video/6217268](https://www.pexels.com/video/the-moving-net-6217268/) (rede), a partir de 1,0 s.
+
+Licença do Pexels: uso comercial livre, sem crédito obrigatório, mas **sem sugerir que as pessoas filmadas usam ou apoiam o Sacou**. Por isso o vídeo de jogo só aparece como clima, de longe, e as telas do app vêm depois, separadas. Os originais não entram no Git; para regerar, baixe os dois clipes e junte com o ffmpeg (escala 1080x1920, 30 fps, faixa azul-marinho a 55% em y=380 com 330 de altura, Barlow Condensed ExtraBold 118 px em branco e amarelo `#FFC93C`, concat com a base e áudio mudo).
