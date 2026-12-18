@@ -49,8 +49,6 @@ body{font-family:Inter,sans-serif;font-variant-numeric:tabular-nums}
 .card img{position:absolute;display:block;max-width:none}
 .link{position:absolute;width:2px;background:var(--navy);opacity:.3;border-radius:1px}
 .on-dark .link{background:var(--cream)}
-.tap{position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;
-  background:rgba(15,27,45,.16);border:4px solid rgba(15,27,45,.45);opacity:0}
 /* brand: icon + name + "Grátis na Play Store" */
 .icon{display:block;border-radius:22%;box-shadow:0 2px 4px rgba(15,27,45,.12),0 8px 16px rgba(15,27,45,.14)}
 .brand{position:absolute;left:var(--s5);right:var(--s5);display:flex;align-items:center;gap:var(--s3);
@@ -61,7 +59,7 @@ body{font-family:Inter,sans-serif;font-variant-numeric:tabular-nums}
   padding:22px 28px;border-radius:999px;white-space:nowrap}
 .brand.light{background:var(--cream);color:var(--navy)}
 .brand.light .cta{background:var(--orange);color:var(--navy)}
-/* hook: the WhatsApp-style pasted list (no brand, fictional names) */
+/* hook: the WhatsApp-style pasted scores (no brand, fictional names) */
 .list{position:absolute;background:#fff;border-radius:32px;padding:40px 48px;box-shadow:0 24px 48px rgba(0,0,0,.28),0 48px 96px rgba(0,0,0,.30);
   font-weight:500;font-size:42px;line-height:1.5;color:#1d2533;width:600px}
 .list .h{font-weight:700}
@@ -105,7 +103,7 @@ function landscape({ file, crop, top, cls = "" }) {
     <img src="${CAP}${file}" style="margin-top:${-ct * SCALE_L}px" alt=""></div></div></div>`;
 }
 const landscapeHeight = (crop) => (crop[1] - crop[0]) * SCALE_L + 2 * PHONE_PAD;
-/** Zoomed detail card of a capture region src = [x, y, w, h], centred horizontally. */
+/** Zoomed detail card of a capture region src = [x, y, w, h], centred horizontally (landscape captures, 2400 px wide). */
 function card({ file, src, scale, top, linkFrom, cls = "" }) {
   const [sx, sy, sw, sh] = src, w = sw * scale, h = sh * scale, outer = w + 48, left = (1080 - outer) / 2;
   const link = linkFrom != null ? `<div class="link ${cls}" style="left:${539}px;top:${linkFrom}px;height:${top - linkFrom}px"></div>` : "";
@@ -124,38 +122,38 @@ const caption = (text, top, size, cls = "") => `<div class="caption ${cls}" styl
 const sub = (text, top, size) => `<div class="sub" style="top:${top}px;font-size:${size}px">${text}</div>`;
 
 // ---------- crops shared by the video and the static pieces ----------
-const RODADA = "04b-rodada-rolada.png";   // 13/20 confirmados + "Mandar link da rodada" + times
-const SORTEIO = "03-sorteio.png";
-const FIM = "02-fim-partida.png";         // landscape: Laranja venceu, saem / entram
-const RESUMO = "05-resumo.png";
-const QUADRA = "01-quadra.png";
-const FIM_ZOOM = [1200, 200, 1160, 545];  // Próxima ... "Lipe entra no lugar de Léo"
-const FIM_ZOOM_SHORT = [1200, 470, 1160, 280]; // only saem / entram and the swap sentence
+const SORTEIO = "03-sorteio.png";         // Diferença 0,0 · ótimo + Laranja x Azul
+const QUADRA = "01-quadra.png";           // landscape: placar 15 x 18, rotação, quem saca, fila
+const PARTIDA = "08-partida-stats.png";   // evolução do placar + "Você nesta partida"
+const CARTINHA = "06-cartinha.png";
+const EU = "09-eu.png";                   // aba Eu: partidas, vitórias, saldo, sequência
+const QUADRA_CROP = [0, 1020];            // header ("Posições no momento do saque"), both courts and the queue
+const SAQUE_ZOOM = [1905, 322, 490, 164]; // Pedrão serving (1) + "5x1 · rotação 4 / Sacando"
 
 // ---------- static pieces: 3 messages x feed (1080x1350) and stories (1080x1920) ----------
 // Stories/Reels safe zone for text: y 269..1536 (14% top, 20% bottom).
 const MESSAGES = {
-  lista: { bg: "orange", head: "Chega de lista copiada e colada",
-    sub: "Manda o link da rodada no grupo. Quem tocar VOU entra na lista.",
-    phone: (top) => portrait({ file: RODADA, crop: [590, null], top, peek: true }) },
-  sorteio: { bg: "cream", head: "Time equilibrado, sem panelinha",
+  equilibrio: { bg: "cream", head: "Times equilibrados, sem panelinha",
     sub: "Sorteio em um toque. Só o admin vê as notas; o grupo recebe só os times.",
-    phone: (top) => portrait({ file: SORTEIO, crop: [220, null], top, peek: true }) },
-  "quem-sai": { bg: "navy", dark: true, head: "Quem perde sai?<br>O app diz quem entra",
-    sub: "Placar, rotação e fila na mesma tela, até quando sobra pouca gente de fora.",
-    phone: (top, cardTop, crop) => landscape({ file: FIM, crop, top }) +
-      card({ file: FIM, src: FIM_ZOOM_SHORT, scale: .74, top: cardTop, linkFrom: top + landscapeHeight(crop) }) },
+    phone: (L) => portrait({ file: SORTEIO, crop: [220, null], top: L.phone, peek: true }) },
+  rotacao: { bg: "navy", dark: true, head: "Quem saca e onde cada um fica",
+    sub: "Placar com rotação: o app mostra as posições no momento do saque.",
+    phone: (L) => landscape({ file: QUADRA, crop: QUADRA_CROP, top: L.phone }) +
+      card({ file: QUADRA, src: SAQUE_ZOOM, scale: L.zoom, top: L.cardTop, linkFrom: L.phone + landscapeHeight(QUADRA_CROP) }) },
+  estatisticas: { bg: "orange", head: "Seus números de cada racha",
+    sub: "Partidas, vitórias, saldo e sequência, direto do placar.",
+    phone: (L) => portrait({ file: EU, crop: [80, null], top: L.phone, peek: true }) },
 };
 const STATIC_LAYOUT = {
-  feed:    { h: 1350, pill: 64,  head: [104, 100], sub: [346, 36], phone: 490, cardTop: 830, land: [0, 680], brand: [1166, 136] },
-  stories: { h: 1920, pill: 288, head: [336, 116], sub: [600, 40], phone: 744, cardTop: 1084, land: [0, 680], brand: [1376, 144] },
+  feed:    { h: 1350, pill: 64,  head: [104, 100], sub: [346, 36], phone: 490, cardTop: 972, zoom: .76, brand: [1166, 136] },
+  stories: { h: 1920, pill: 288, head: [336, 116], sub: [600, 40], phone: 744, cardTop: 1200, zoom: .7, brand: [1376, 144] },
 };
 function staticPiece(msgId, fmt) {
   const m = MESSAGES[msgId], L = STATIC_LAYOUT[fmt];
   art.className = `${fmt === "feed" ? "feed" : ""} ${m.dark ? "on-dark" : ""}`;
   // the phone ends behind the brand card instead of running to the edge
   const clip = L.h - (L.brand[0] + L.brand[1] / 2);
-  art.innerHTML = `<div class="layer bg-${m.bg}"></div><div class="layer" style="clip-path:inset(0 0 ${clip}px 0)">` + m.phone(L.phone, L.cardTop, L.land) + `</div>` +
+  art.innerHTML = `<div class="layer bg-${m.bg}"></div><div class="layer" style="clip-path:inset(0 0 ${clip}px 0)">` + m.phone(L) + `</div>` +
     pill(L.pill) + caption(m.head, L.head[0], L.head[1]) + sub(m.sub, L.sub[0], L.sub[1]) +
     brand({ top: L.brand[0], height: L.brand[1], light: !!m.dark });
 }
@@ -164,10 +162,10 @@ function staticPiece(msgId, fmt) {
 function cover() {
   art.className = "on-dark";
   art.innerHTML = `<div class="layer bg-navy"></div>` + pill(288) +
-    caption("Lista, sorteio e quem perde sai", 336, 140) +
-    `<div class="sub" style="top:650px;font-size:56px;font-weight:700;color:var(--yellow)">Sem bagunça no grupo.</div>` +
-    landscape({ file: QUADRA, crop: [0, 1020], top: 800 }) +
-    brand({ top: 1352, height: 168 });
+    caption("Times equilibrados, rotação e estatísticas", 336, 120) +
+    `<div class="sub" style="top:740px;font-size:52px;font-weight:700;color:var(--yellow)">O racha de vôlei sem panelinha.</div>` +
+    landscape({ file: QUADRA, crop: QUADRA_CROP, top: 880 }) +
+    brand({ top: 1400, height: 168 });
 }
 
 // ---------- video: 1080x1920, deterministic render(t) ----------
@@ -184,41 +182,40 @@ const ENTER = 0.5, EXIT = 0.18;
 // Scenes: [start, end). Two text-heavy views must not overlap, so the outgoing one fades out in the last
 // EXIT seconds of its slot and the next one enters right after (sequence with a shared background crossfade).
 const SCENES = [
-  { id: "hook",    start: 0,    end: 2.9,  bg: "navy" },
-  { id: "rodada",  start: 2.9,  end: 5.6,  bg: "orange", cap: "Cada um confirma pelo link" },
-  { id: "sorteio", start: 5.6,  end: 8.2,  bg: "cream",  cap: "Times equilibrados em um toque" },
-  { id: "quemsai", start: 8.2,  end: 11.2, bg: "orange", cap: "Quem perde sai,<br>o app diz quem entra" },
-  { id: "resumo",  start: 11.2, end: 13.4, bg: "cream",  cap: "Resumo pronto pra mandar no grupo" },
-  { id: "fim",     start: 13.4, end: 16.0, bg: "navy" },
+  { id: "hook",     start: 0,    end: 2.8,  bg: "navy" },
+  { id: "sorteio",  start: 2.8,  end: 5.3,  bg: "cream",  cap: "Times equilibrados em um toque" },
+  { id: "quadra",   start: 5.3,  end: 8.6,  bg: "orange", cap: "Placar com rotação", sub: "Quem saca e onde cada um fica." },
+  { id: "partida",  start: 8.6,  end: 10.9, bg: "cream",  cap: "Os números de cada partida" },
+  { id: "cartinha", start: 10.9, end: 13.0, bg: "orange", cap: "Seus números de cada racha" },
+  { id: "fim",      start: 13.0, end: 15.4, bg: "navy" },
 ];
-const DURATION = 16.0;
+const DURATION = 15.4;
 const V = { pill: 288, cap: 336, capSize: 112, phone: 632 };
 
 function buildVideo() {
   art.className = "";
   const bgs = SCENES.map((s) => `<div class="layer bg-${s.bg}" data-bg="${s.id}"></div>`).join("");
   const scene = (s, body) => `<div class="layer ${s.bg === "navy" ? "on-dark" : ""}" data-scene="${s.id}">${body}</div>`;
-  const [hook, rodada, sorteio, quemsai, resumo, fim] = SCENES;
-  const qsCrop = [0, 940], qsTop = V.phone + 8;
+  const head = (s) => pill(V.pill) + caption(s.cap, V.cap, V.capSize);
+  const phone = (html) => `<div data-a="phone">${html}</div>`;
+  const [hook, sorteio, quadra, partida, cartinha, fim] = SCENES;
+  const qTop = 600;
   art.innerHTML = bgs +
     scene(hook, `
-      <div class="hook-label" data-a="label" style="top:300px">Quem organiza racha de vôlei sabe:</div>
-      <div class="hook-line" data-a="l1" style="top:380px">Lista bagunçada.</div>
-      <div class="hook-line" data-a="l2" style="top:510px">Time desequilibrado.</div>
-      <div class="hook-line y" data-a="l3" style="top:640px">“Quem sai?”</div>
+      <div class="hook-label" data-a="label" style="top:300px">Quem joga racha de vôlei conhece:</div>
+      <div class="hook-line" data-a="l1" style="top:380px">Jogo de 25 a 8.</div>
+      <div class="hook-line" data-a="l2" style="top:510px">Rotação errada.</div>
+      <div class="hook-line y" data-a="l3" style="top:640px">“Quem saca agora?”</div>
       <div class="list" data-a="list" style="left:240px;top:880px">
         <div class="h">Racha quinta 19h</div>
-        <div>1. Duda</div><div>2. Tati ✓</div><div><s>3. Léo</s></div><div>4. Rafa</div><div>5. Bia?</div>
-        <div class="q">13. Caio??</div></div>`) +
-    scene(rodada, pill(V.pill) + caption(rodada.cap, V.cap, V.capSize) + `<div data-a="phone">` +
-      portrait({ file: RODADA, crop: [80, null], top: V.phone, peek: true, cls: "short" }) + `</div><div class="tap" data-a="tap" style="left:540px;top:${V.phone + 16 + STATUS_H + (989 - 80) * SCALE_P}px"></div>`) +
-    scene(sorteio, pill(V.pill) + caption(sorteio.cap, V.cap, V.capSize) + `<div data-a="phone">` +
-      portrait({ file: SORTEIO, crop: [220, null], top: V.phone, peek: true, cls: "short" }) + `</div>`) +
-    scene(quemsai, pill(V.pill) + caption(quemsai.cap, V.cap, V.capSize) +
-      `<div data-a="phone">` + landscape({ file: FIM, crop: qsCrop, top: qsTop }) + `</div>` +
-      `<div data-a="card">` + card({ file: FIM, src: FIM_ZOOM, scale: .74, top: 1076, linkFrom: qsTop + landscapeHeight(qsCrop) }) + `</div>`) +
-    scene(resumo, pill(V.pill) + caption(resumo.cap, V.cap, V.capSize) + `<div data-a="phone">` +
-      portrait({ file: RESUMO, crop: [80, 1160], top: V.phone, peek: true, fade: true, cls: "short" }) + `</div>`) +
+        <div>Jogo 1 · <b>25 × 8</b></div><div>Jogo 2 · <b>25 × 11</b></div><div>Jogo 3 · <b>25 × 6</b></div>
+        <div class="q">Mesmo time de novo??</div></div>`) +
+    scene(sorteio, head(sorteio) + phone(portrait({ file: SORTEIO, crop: [220, null], top: V.phone, peek: true, cls: "short" }))) +
+    scene(quadra, head(quadra) + `<div class="sub" style="top:470px;font-size:48px;font-weight:700">${quadra.sub}</div>` +
+      phone(landscape({ file: QUADRA, crop: QUADRA_CROP, top: qTop })) +
+      `<div data-a="card">` + card({ file: QUADRA, src: SAQUE_ZOOM, scale: 1.3, top: 1140, linkFrom: qTop + landscapeHeight(QUADRA_CROP) }) + `</div>`) +
+    scene(partida, head(partida) + phone(portrait({ file: PARTIDA, crop: [560, null], top: V.phone, peek: true }))) +
+    scene(cartinha, head(cartinha) + phone(portrait({ file: CARTINHA, crop: [150, 1880], top: V.phone, peek: true, fade: true }))) +
     scene(fim, `
       <div class="end" data-a="icon" style="top:380px"><img class="icon" src="${ICON}" style="width:300px;height:300px;margin:0 auto;box-shadow:0 24px 48px rgba(0,0,0,.3)" alt=""></div>
       <div class="end end-name" data-a="name" style="top:740px">Sacou</div>
@@ -272,18 +269,14 @@ function render(t) {
     } else {
       rise(qs(s.id, ".pill"), a, 0, 0, 0.4);
       rise(qs(s.id, ".caption"), a, 0, 40);
+      rise(qs(s.id, ".sub"), a, 0.06, 32);
       const ph = q(s.id, "phone");
       const pp = prog(a, 0.08, 0.6);
       // slow drift after the entrance keeps the screen alive without drawing attention
       const drift = -18 * clamp01(a / (s.end - s.start));
       set(ph, pp, (1 - pp) * 96 + drift);
-      if (s.id === "rodada") {
-        const tp = clamp01((a - 1.2) / 0.5);           // one tap on "Mandar link da rodada"
-        const tap = q("rodada", "tap");
-        tap.style.opacity = (tp > 0 && tp < 1 ? Math.sin(tp * Math.PI) : 0).toFixed(3);
-        tap.style.transform = `translateY(${drift}px) scale(${(0.9 + 0.1 * EASE_OUT(tp)).toFixed(3)})`;
-      }
-      if (s.id === "quemsai") rise(q("quemsai", "card"), a, 0.55, 48, 0.55, 0.97);
+      // zoomed "Sacando" card arrives once the court has settled
+      if (s.id === "quadra") rise(q("quadra", "card"), a, 0.55, 48, 0.55, 0.97);
     }
   }
 }

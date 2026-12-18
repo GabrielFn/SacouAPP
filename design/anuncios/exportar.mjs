@@ -27,7 +27,7 @@ if (typeof WebSocket === "undefined") throw new Error("Node 22 or newer is neede
 const PORT = 9300 + Math.floor(Math.random() * 500);
 const MAX_VIDEO_BYTES = 8 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 500 * 1024;
-const STATICS = ["lista", "sorteio", "quem-sai"].flatMap((m) => [[`${m}-feed`, 1080, 1350], [`${m}-stories`, 1080, 1920]]);
+const STATICS = ["equilibrio", "rotacao", "estatisticas"].flatMap((m) => [[`${m}-feed`, 1080, 1350], [`${m}-stories`, 1080, 1920]]);
 const pageUrl = (query) => `${pathToFileURL(join(root, "anuncio.html")).href}?${query}`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

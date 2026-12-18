@@ -6,13 +6,15 @@ Peças prontas em `design/anuncios/export/` (como regerar: `design/anuncios/READ
 
 ## Os 3 textos
 
-O texto principal mostra até 125 caracteres antes do "mais"; o título, até 40. Os três dizem "para Android" para não gastar com quem tem iPhone.
+Foco nos três diferenciais (pedido do Gabriel, 18/12/2026): **times equilibrados, rotação e estatísticas**. O texto principal mostra até 125 caracteres antes do "mais"; o título, até 40. Os três dizem "para Android" para não gastar com quem tem iPhone.
 
-| # | Texto principal (caracteres) | Título | Peças |
+| # | Texto principal (caracteres) | Título (caracteres) | Peças |
 |---|---|---|---|
-| 1 · Lista | Organiza racha de vôlei? Manda o link da rodada no grupo e cada um confirma. Lotou, vai pra espera. Grátis, para Android. (121) | Chega de lista copiada e colada (31) | `anuncio.mp4` com `capa.png` (Reels e Stories), `lista-feed.png`, `lista-stories.png` |
-| 2 · Sorteio | Sorteio de times equilibrado em um toque. Só o admin vê as notas; o grupo recebe só os times. Grátis, para Android. (115) | Times equilibrados em um toque (30) | `sorteio-feed.png`, `sorteio-stories.png` |
-| 3 · Quem sai | Acabou a partida e tem gente de fora? O Sacou mostra quem sai e quem entra, com placar e rotação. Grátis, para Android. (119) | Quem perde sai, o app diz quem entra (36) | `quem-sai-feed.png`, `quem-sai-stories.png` |
+| 1 · Equilíbrio | Time desequilibrado acaba com o racha. O Sacou sorteia times equilibrados em um toque, sem panelinha. Grátis, para Android. (123) | Times equilibrados em um toque (30) | `anuncio.mp4` com `capa.png` (Reels e Stories), `equilibrio-feed.png`, `equilibrio-stories.png` |
+| 2 · Rotação | Placar com rotação: o Sacou mostra quem saca e onde cada um fica a cada saque. Grátis, para Android. (100) | Quem saca? O app mostra (23) | `rotacao-feed.png`, `rotacao-stories.png` |
+| 3 · Estatísticas | Cada partida vira número: saldo, saques e pontos. Sua cartinha atualiza a cada rodada. Grátis, para Android. (108) | Seus números de cada racha (26) | `estatisticas-feed.png`, `estatisticas-stories.png` |
+
+O vídeo passa pelos três diferenciais (sorteio, quadra com rotação, números da partida e cartinha); vai com o texto 1 porque o gancho dele é o time desequilibrado.
 
 **Recomendação para um teste só:** turbinar o **vídeo** com o texto 1. Se der para montar no Gerenciador de Anúncios (passo B), pôr o vídeo e as 3 imagens no mesmo conjunto, cada uma com o seu texto, e deixar a Meta distribuir. Com R$ 100 a R$ 150, não dividir em vários conjuntos: o dinheiro não chega para comparar.
 
@@ -67,4 +69,4 @@ Além do orçamento total do anúncio, pôr um **limite de gastos da conta** de 
 
 ## O que não prometer no texto nem nos comentários
 
-Só o que as capturas mostram: lista com link, espera, sorteio, placar com rotação e fila, quem sai e quem entra, resumo. **Nada** de Pro, preço ou "grátis para sempre", notificação ("avisa quando abrir vaga"), votação de MVP, versão para iPhone, número de usuários ou depoimento. Pergunta sobre iPhone: "o app ainda é só Android; pelo link da rodada dá para confirmar presença no navegador". Nada de dado pessoal: nenhum nome real, foto ou print de grupo de verdade nas peças ou nas respostas.
+Só o que as capturas mostram: sorteio equilibrado (diferença entre os times), placar com rotação e quem saca, posições no saque, números da partida (saldo, saques, pontos), cartinha e aba Eu (partidas, vitórias, saldo, sequência). Nada de "estatística avançada" além disso. **Nada** de Pro, preço ou "grátis para sempre", notificação ("avisa quando abrir vaga"), votação de MVP, versão para iPhone, número de usuários ou depoimento. Pergunta sobre iPhone: "o app ainda é só Android; pelo link da rodada dá para confirmar presença no navegador". Nada de dado pessoal: nenhum nome real, foto ou print de grupo de verdade nas peças ou nas respostas.
