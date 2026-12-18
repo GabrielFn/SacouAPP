@@ -17,6 +17,7 @@ Campanha completa de lançamento com orçamento baixo, da preparação do piloto
 | [`09-orcamento.md`](09-orcamento.md) | Caminho R$ 0, até R$ 300 e até R$ 1.000, com custo e efeito de cada item |
 | [`10-metricas.md`](10-metricas.md) | O que medir no banco, no Play Console e nas redes, sem ferramenta nova |
 | [`11-riscos-e-checklist.md`](11-riscos-e-checklist.md) | Riscos e checklist antes de publicar |
+| [`13-anuncios.md`](13-anuncios.md) | Teste de anúncio pago no Instagram: 3 textos, peças, link com origem marcada, passo a passo e como avaliar |
 
 ## A estratégia em uma página
 

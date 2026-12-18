@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Sacou · peças de anúncio</title>
+<style>
+@font-face{font-family:"Barlow Condensed";font-weight:800;src:url("../loja/fontes/BarlowCondensed-ExtraBold.ttf")}
+@font-face{font-family:"Inter";font-weight:500;src:url("../loja/fontes/Inter-Medium.ttf")}
+@font-face{font-family:"Inter";font-weight:600;src:url("../loja/fontes/Inter-SemiBold.ttf")}
+@font-face{font-family:"Inter";font-weight:700;src:url("../loja/fontes/Inter-Bold.ttf")}
+:root{
+  --navy:#0F1B2D;--orange:#FF5A1F;--cream:#F6F1E7;--yellow:#FFC83D;
+  --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+  --shadow:0 2px 4px rgba(15,27,45,.10),0 8px 16px rgba(15,27,45,.12),0 24px 48px rgba(15,27,45,.16),0 48px 96px rgba(15,27,45,.20);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--cream)}
+body{font-family:Inter,sans-serif;font-variant-numeric:tabular-nums}
+#art{position:relative;overflow:hidden;width:1080px;height:1920px}
+#art.feed{height:1350px}
+.layer{position:absolute;inset:0}
+.bg-orange{background:linear-gradient(180deg,#FF6428 0%,#FF5A1F 35%,#FF5A1F 70%,#F25219 100%)}
+.bg-cream{background:linear-gradient(180deg,#FBF8F1 0%,#F6F1E7 40%,#F6F1E7 75%,#EDE5D5 100%)}
+.bg-navy{background:linear-gradient(180deg,#14233A 0%,#0F1B2D 45%,#0F1B2D 80%,#0B1422 100%)}
+.pill{position:absolute;left:var(--s7);width:var(--s7);height:var(--s2);border-radius:var(--s1);background:var(--yellow)}
+.caption{position:absolute;left:var(--s7);right:var(--s7);
+  font-family:"Barlow Condensed",sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em;color:var(--navy);text-wrap:balance}
+.on-dark .caption{color:var(--cream)}
+.sub{position:absolute;left:var(--s7);right:var(--s7);font-weight:600;line-height:1.3;letter-spacing:-.01em;color:rgba(15,27,45,.82);text-wrap:balance}
+.on-dark .sub{color:rgba(246,241,231,.86)}
+/* phone: same frame as design/loja (792 px wide, 72 px radius, layered shadow) */
+.phone{position:absolute;background:var(--navy);padding:var(--s2);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),var(--shadow)}
+.on-dark .phone{box-shadow:inset 0 0 0 2px rgba(255,255,255,.14),0 24px 48px rgba(0,0,0,.28),0 48px 96px rgba(0,0,0,.32)}
+.phone.portrait{left:144px;width:792px;height:1600px;border-radius:72px}
+.phone.landscape{left:40px;width:1000px;border-radius:56px}
+.phone.peek{-webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 92%)}
+.phone.peek.short{-webkit-mask-image:linear-gradient(to bottom,#000 50%,transparent 80%)}
+.screen{overflow:hidden;position:relative}
+.portrait .screen{width:760px;height:1568px;border-radius:56px;display:flex;flex-direction:column}
+.landscape .screen{width:968px;border-radius:40px;background:#fff}
+.status{flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 var(--s4);color:var(--navy);font-weight:600;font-size:21px;position:relative;z-index:1}
+.status .right{display:flex;gap:var(--s1);align-items:center}
+.shot{overflow:hidden;position:relative;flex:none}
+.shot img{display:block;width:100%;will-change:transform}
+.fade{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 72px),transparent 100%)}
+.card{position:absolute;background:#fff;padding:var(--s3);border-radius:48px;box-shadow:var(--shadow)}
+.card .view{overflow:hidden;position:relative;border-radius:var(--s2)}
+.card img{position:absolute;display:block;max-width:none}
+.link{position:absolute;width:2px;background:var(--navy);opacity:.3;border-radius:1px}
+.on-dark .link{background:var(--cream)}
+.tap{position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;
+  background:rgba(15,27,45,.16);border:4px solid rgba(15,27,45,.45);opacity:0}
+/* brand: icon + name + "Grátis na Play Store" */
+.icon{display:block;border-radius:22%;box-shadow:0 2px 4px rgba(15,27,45,.12),0 8px 16px rgba(15,27,45,.14)}
+.brand{position:absolute;left:var(--s5);right:var(--s5);display:flex;align-items:center;gap:var(--s3);
+  background:var(--navy);border-radius:40px;padding:0 var(--s4) 0 var(--s3);box-shadow:var(--shadow);color:var(--cream)}
+.brand .name{font-family:"Barlow Condensed";font-weight:800;font-size:64px;line-height:1;letter-spacing:-.01em}
+.brand .tag{font-weight:600;font-size:26px;line-height:1.2;opacity:.82;margin-top:4px}
+.brand .cta{margin-left:auto;background:var(--yellow);color:var(--navy);font-weight:700;font-size:32px;line-height:1;
+  padding:22px 28px;border-radius:999px;white-space:nowrap}
+.brand.light{background:var(--cream);color:var(--navy)}
+.brand.light .cta{background:var(--orange);color:var(--navy)}
+/* hook: the WhatsApp-style pasted list (no brand, fictional names) */
+.list{position:absolute;background:#fff;border-radius:32px;padding:40px 48px;box-shadow:0 24px 48px rgba(0,0,0,.28),0 48px 96px rgba(0,0,0,.30);
+  font-weight:500;font-size:42px;line-height:1.5;color:#1d2533;width:600px}
+.list .h{font-weight:700}
+.list s{text-decoration-thickness:4px;text-decoration-color:#E5484D;color:#8a909a}
+.list .q{color:#E5484D;font-weight:700}
+.hook-label{position:absolute;left:var(--s7);right:var(--s7);font-weight:700;font-size:44px;color:var(--yellow);letter-spacing:-.01em}
+.hook-line{position:absolute;left:var(--s7);right:var(--s6);font-family:"Barlow Condensed";font-weight:800;font-size:120px;line-height:1;letter-spacing:-.02em;color:var(--cream);white-space:nowrap}
+.hook-line.y{color:var(--yellow)}
+/* end card */
+.end{position:absolute;left:0;right:0;text-align:center;color:var(--cream)}
+.end-name{font-family:"Barlow Condensed";font-weight:800;font-size:220px;line-height:1;letter-spacing:-.02em}
+.end-tag{font-weight:700;font-size:56px;line-height:1.2;letter-spacing:-.01em}
+.end-cta{display:inline-block;background:var(--yellow);color:var(--navy);font-weight:700;font-size:52px;line-height:1;padding:34px 56px;border-radius:999px}
+</style>
+</head>
+<body>
+<div id="art"></div>
+<script>
+// ---------- building blocks (same phone and crops as design/loja/gerador.html) ----------
+const CAP = "../loja/capturas/";
+const ICON = "../loja/icone-loja-512.png";
+const SCALE_P = 760 / 1080;   // portrait: capture px -> screen px
+const SCALE_L = 968 / 2400;   // landscape
+const STATUS_H = 80 * SCALE_P; // clean status bar replaces the real one (80 px in the captures)
+const PHONE_PAD = 16;
+const STATUS_SVG = `<svg width="28" height="22" viewBox="0 0 28 22" fill="none"><path d="M14 20.5l-3.2-3.4a4.6 4.6 0 016.4 0L14 20.5z" fill="#0F1B2D"/><path d="M6.8 13.1a10.2 10.2 0 0114.4 0" stroke="#0F1B2D" stroke-width="2.4" stroke-linecap="round"/><path d="M2.4 8.6a16.4 16.4 0 0123.2 0" stroke="#0F1B2D" stroke-width="2.4" stroke-linecap="round"/></svg>
+<svg width="44" height="22" viewBox="0 0 44 22" fill="none"><rect x="1" y="1" width="38" height="20" rx="6" stroke="#0F1B2D" stroke-width="2" opacity=".45"/><rect x="4" y="4" width="32" height="14" rx="3.5" fill="#0F1B2D"/><rect x="41" y="7" width="3" height="8" rx="1.5" fill="#0F1B2D" opacity=".45"/></svg>`;
+
+/** Portrait phone. crop = [top, bottom|null] in capture px. */
+function portrait({ file, crop, top, peek = false, fade = false, cls = "" }) {
+  const [ct, cb] = crop;
+  const h = cb ? `height:${(cb - ct) * SCALE_P}px` : "height:2000px";
+  return `<div class="phone portrait ${peek ? "peek" : ""} ${cls}" style="top:${top}px"><div class="screen" style="background:#F5F0E6">
+    <div class="status" style="height:${STATUS_H}px;background:#F5F0E6"><span>19:00</span><span class="right">${STATUS_SVG}</span></div>
+    <div class="shot ${fade ? "fade" : ""}" style="${h}"><img src="${CAP}${file}" style="margin-top:${-ct * SCALE_P}px" alt=""></div></div></div>`;
+}
+/** Landscape phone (court screens). */
+function landscape({ file, crop, top, cls = "" }) {
+  const [ct, cb] = crop;
+  return `<div class="phone landscape ${cls}" style="top:${top}px"><div class="screen"><div class="shot" style="height:${(cb - ct) * SCALE_L}px">
+    <img src="${CAP}${file}" style="margin-top:${-ct * SCALE_L}px" alt=""></div></div></div>`;
+}
+const landscapeHeight = (crop) => (crop[1] - crop[0]) * SCALE_L + 2 * PHONE_PAD;
+/** Zoomed detail card of a capture region src = [x, y, w, h], centred horizontally. */
+function card({ file, src, scale, top, linkFrom, cls = "" }) {
+  const [sx, sy, sw, sh] = src, w = sw * scale, h = sh * scale, outer = w + 48, left = (1080 - outer) / 2;
+  const link = linkFrom != null ? `<div class="link ${cls}" style="left:${539}px;top:${linkFrom}px;height:${top - linkFrom}px"></div>` : "";
+  return link + `<div class="card ${cls}" style="left:${left}px;top:${top}px"><div class="view" style="width:${w}px;height:${h}px">
+    <img src="${CAP}${file}" style="width:${2400 * scale}px;left:${-sx * scale}px;top:${-sy * scale}px" alt=""></div></div>`;
+}
+function brand({ top, height, light = false, cls = "" }) {
+  const ic = height - 40;
+  return `<div class="brand ${light ? "light" : ""} ${cls}" style="top:${top}px;height:${height}px">
+    <img class="icon" src="${ICON}" style="width:${ic}px;height:${ic}px" alt="">
+    <div><div class="name">Sacou</div><div class="tag">O app do racha de vôlei</div></div>
+    <div class="cta">Grátis na Play Store</div></div>`;
+}
+const pill = (top) => `<div class="pill" style="top:${top}px"></div>`;
+const caption = (text, top, size, cls = "") => `<div class="caption ${cls}" style="top:${top}px;font-size:${size}px">${text}</div>`;
+const sub = (text, top, size) => `<div class="sub" style="top:${top}px;font-size:${size}px">${text}</div>`;
+
+// ---------- crops shared by the video and the static pieces ----------
+const RODADA = "04b-rodada-rolada.png";   // 13/20 confirmados + "Mandar link da rodada" + times
+const SORTEIO = "03-sorteio.png";
+const FIM = "02-fim-partida.png";         // landscape: Laranja venceu, saem / entram
+const RESUMO = "05-resumo.png";
+const QUADRA = "01-quadra.png";
+const FIM_ZOOM = [1200, 200, 1160, 545];  // Próxima ... "Lipe entra no lugar de Léo"
+const FIM_ZOOM_SHORT = [1200, 470, 1160, 280]; // only saem / entram and the swap sentence
+
+// ---------- static pieces: 3 messages x feed (1080x1350) and stories (1080x1920) ----------
+// Stories/Reels safe zone for text: y 269..1536 (14% top, 20% bottom).
+const MESSAGES = {
+  lista: { bg: "orange", head: "Chega de lista copiada e colada",
+    sub: "Manda o link da rodada no grupo. Quem tocar VOU entra na lista.",
+    phone: (top) => portrait({ file: RODADA, crop: [590, null], top, peek: true }) },
+  sorteio: { bg: "cream", head: "Time equilibrado, sem panelinha",
+    sub: "Sorteio em um toque. Só o admin vê as notas; o grupo recebe só os times.",
+    phone: (top) => portrait({ file: SORTEIO, crop: [220, null], top, peek: true }) },
+  "quem-sai": { bg: "navy", dark: true, head: "Quem perde sai?<br>O app diz quem entra",
+    sub: "Placar, rotação e fila na mesma tela, até quando sobra pouca gente de fora.",
+    phone: (top, cardTop, crop) => landscape({ file: FIM, crop, top }) +
+      card({ file: FIM, src: FIM_ZOOM_SHORT, scale: .74, top: cardTop, linkFrom: top + landscapeHeight(crop) }) },
+};
+const STATIC_LAYOUT = {
+  feed:    { h: 1350, pill: 64,  head: [104, 100], sub: [346, 36], phone: 490, cardTop: 830, land: [0, 680], brand: [1166, 136] },
+  stories: { h: 1920, pill: 288, head: [336, 116], sub: [600, 40], phone: 744, cardTop: 1084, land: [0, 680], brand: [1376, 144] },
+};
+function staticPiece(msgId, fmt) {
+  const m = MESSAGES[msgId], L = STATIC_LAYOUT[fmt];
+  art.className = `${fmt === "feed" ? "feed" : ""} ${m.dark ? "on-dark" : ""}`;
+  // the phone ends behind the brand card instead of running to the edge
+  const clip = L.h - (L.brand[0] + L.brand[1] / 2);
+  art.innerHTML = `<div class="layer bg-${m.bg}"></div><div class="layer" style="clip-path:inset(0 0 ${clip}px 0)">` + m.phone(L.phone, L.cardTop, L.land) + `</div>` +
+    pill(L.pill) + caption(m.head, L.head[0], L.head[1]) + sub(m.sub, L.sub[0], L.sub[1]) +
+    brand({ top: L.brand[0], height: L.brand[1], light: !!m.dark });
+}
+
+// ---------- video cover ----------
+function cover() {
+  art.className = "on-dark";
+  art.innerHTML = `<div class="layer bg-navy"></div>` + pill(288) +
+    caption("Lista, sorteio e quem perde sai", 336, 140) +
+    `<div class="sub" style="top:650px;font-size:56px;font-weight:700;color:var(--yellow)">Sem bagunça no grupo.</div>` +
+    landscape({ file: QUADRA, crop: [0, 1020], top: 800 }) +
+    brand({ top: 1352, height: 168 });
+}
+
+// ---------- video: 1080x1920, deterministic render(t) ----------
+const EASE_OUT = bezier(0.23, 1, 0.32, 1);   // emil-design-eng strong ease-out
+function bezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const X = (u) => ((ax * u + bx) * u + cx) * u, Y = (u) => ((ay * u + by) * u + cy) * u, dX = (u) => (3 * ax * u + 2 * bx) * u + cx;
+  return (x) => { let u = x; for (let i = 0; i < 8; i++) { const d = dX(u); if (Math.abs(d) < 1e-6) break; u -= (X(u) - x) / d; } return Y(Math.min(1, Math.max(0, u))); };
+}
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const prog = (t, start, dur) => EASE_OUT(clamp01((t - start) / dur));
+const ENTER = 0.5, EXIT = 0.18;
+
+// Scenes: [start, end). Two text-heavy views must not overlap, so the outgoing one fades out in the last
+// EXIT seconds of its slot and the next one enters right after (sequence with a shared background crossfade).
+const SCENES = [
+  { id: "hook",    start: 0,    end: 2.9,  bg: "navy" },
+  { id: "rodada",  start: 2.9,  end: 5.6,  bg: "orange", cap: "Cada um confirma pelo link" },
+  { id: "sorteio", start: 5.6,  end: 8.2,  bg: "cream",  cap: "Times equilibrados em um toque" },
+  { id: "quemsai", start: 8.2,  end: 11.2, bg: "orange", cap: "Quem perde sai,<br>o app diz quem entra" },
+  { id: "resumo",  start: 11.2, end: 13.4, bg: "cream",  cap: "Resumo pronto pra mandar no grupo" },
+  { id: "fim",     start: 13.4, end: 16.0, bg: "navy" },
+];
+const DURATION = 16.0;
+const V = { pill: 288, cap: 336, capSize: 112, phone: 632 };
+
+function buildVideo() {
+  art.className = "";
+  const bgs = SCENES.map((s) => `<div class="layer bg-${s.bg}" data-bg="${s.id}"></div>`).join("");
+  const scene = (s, body) => `<div class="layer ${s.bg === "navy" ? "on-dark" : ""}" data-scene="${s.id}">${body}</div>`;
+  const [hook, rodada, sorteio, quemsai, resumo, fim] = SCENES;
+  const qsCrop = [0, 940], qsTop = V.phone + 8;
+  art.innerHTML = bgs +
+    scene(hook, `
+      <div class="hook-label" data-a="label" style="top:300px">Quem organiza racha de vôlei sabe:</div>
+      <div class="hook-line" data-a="l1" style="top:380px">Lista bagunçada.</div>
+      <div class="hook-line" data-a="l2" style="top:510px">Time desequilibrado.</div>
+      <div class="hook-line y" data-a="l3" style="top:640px">“Quem sai?”</div>
+      <div class="list" data-a="list" style="left:240px;top:880px">
+        <div class="h">Racha quinta 19h</div>
+        <div>1. Duda</div><div>2. Tati ✓</div><div><s>3. Léo</s></div><div>4. Rafa</div><div>5. Bia?</div>
+        <div class="q">13. Caio??</div></div>`) +
+    scene(rodada, pill(V.pill) + caption(rodada.cap, V.cap, V.capSize) + `<div data-a="phone">` +
+      portrait({ file: RODADA, crop: [80, null], top: V.phone, peek: true, cls: "short" }) + `</div><div class="tap" data-a="tap" style="left:540px;top:${V.phone + 16 + STATUS_H + (989 - 80) * SCALE_P}px"></div>`) +
+    scene(sorteio, pill(V.pill) + caption(sorteio.cap, V.cap, V.capSize) + `<div data-a="phone">` +
+      portrait({ file: SORTEIO, crop: [220, null], top: V.phone, peek: true, cls: "short" }) + `</div>`) +
+    scene(quemsai, pill(V.pill) + caption(quemsai.cap, V.cap, V.capSize) +
+      `<div data-a="phone">` + landscape({ file: FIM, crop: qsCrop, top: qsTop }) + `</div>` +
+      `<div data-a="card">` + card({ file: FIM, src: FIM_ZOOM, scale: .74, top: 1076, linkFrom: qsTop + landscapeHeight(qsCrop) }) + `</div>`) +
+    scene(resumo, pill(V.pill) + caption(resumo.cap, V.cap, V.capSize) + `<div data-a="phone">` +
+      portrait({ file: RESUMO, crop: [80, 1160], top: V.phone, peek: true, fade: true, cls: "short" }) + `</div>`) +
+    scene(fim, `
+      <div class="end" data-a="icon" style="top:380px"><img class="icon" src="${ICON}" style="width:300px;height:300px;margin:0 auto;box-shadow:0 24px 48px rgba(0,0,0,.3)" alt=""></div>
+      <div class="end end-name" data-a="name" style="top:740px">Sacou</div>
+      <div class="end end-tag" data-a="tag" style="top:980px">O app do racha de vôlei</div>
+      <div class="end" data-a="cta" style="top:1160px"><span class="end-cta">Grátis na Play Store</span></div>`);
+}
+
+const q = (scene, a) => art.querySelector(`[data-scene="${scene}"] [data-a="${a}"]`);
+const qs = (scene, sel) => art.querySelector(`[data-scene="${scene}"] ${sel}`);
+function set(el, opacity, y = 0, scale = 1) {
+  if (!el) return;
+  el.style.opacity = opacity.toFixed(4);
+  el.style.transform = `translateY(${y.toFixed(2)}px) scale(${scale.toFixed(4)})`;
+}
+function rise(el, t, start, dist, dur = ENTER, fromScale = 1) {
+  const p = prog(t, start, dur);
+  set(el, p, (1 - p) * dist, fromScale + (1 - fromScale) * p);
+}
+
+/** Draws the frame at time t (seconds). Pure function of t: no clock, no state. */
+function render(t) {
+  for (const [i, s] of SCENES.entries()) {
+    const last = i === SCENES.length - 1;
+    // background and scene container: fade in at start (first scene is already there), fade out at end
+    const inP = i === 0 ? 1 : prog(t, s.start, 0.3);
+    const outP = last ? 0 : clamp01((t - (s.end - EXIT)) / EXIT);
+    const visible = t >= s.start - 0.001 && (last || t < s.end);
+    const bgVisible = t >= s.start - 0.001 && (last || t < s.end + 0.3);
+    const bg = art.querySelector(`[data-bg="${s.id}"]`);
+    bg.style.opacity = bgVisible ? inP : 0;
+    bg.style.zIndex = i;
+    const sc = art.querySelector(`[data-scene="${s.id}"]`);
+    sc.style.zIndex = 10 + i;
+    sc.style.opacity = visible ? (1 - outP) : 0;
+    sc.style.visibility = visible ? "visible" : "hidden";
+    if (!visible) continue;
+    const a = t - s.start;
+    if (s.id === "hook") {
+      // first frame already reads: label and line 1 static, lines 2-3 and the list follow
+      set(q("hook", "label"), 1); set(q("hook", "l1"), 1);
+      rise(q("hook", "l2"), a, 0.22, 32, 0.45);
+      rise(q("hook", "l3"), a, 0.55, 32, 0.45);
+      const lp = prog(a, 0.1, 0.6);
+      const list = q("hook", "list");
+      list.style.opacity = lp; list.style.transform = `translateY(${(1 - lp) * 64}px) rotate(${-4 + (1 - lp) * -2}deg)`;
+    } else if (s.id === "fim") {
+      rise(q("fim", "icon"), a, 0.05, 24, 0.55, 0.92);
+      rise(q("fim", "name"), a, 0.15, 40, 0.5);
+      rise(q("fim", "tag"), a, 0.25, 32, 0.5);
+      rise(q("fim", "cta"), a, 0.42, 24, 0.5, 0.96);
+    } else {
+      rise(qs(s.id, ".pill"), a, 0, 0, 0.4);
+      rise(qs(s.id, ".caption"), a, 0, 40);
+      const ph = q(s.id, "phone");
+      const pp = prog(a, 0.08, 0.6);
+      // slow drift after the entrance keeps the screen alive without drawing attention
+      const drift = -18 * clamp01(a / (s.end - s.start));
+      set(ph, pp, (1 - pp) * 96 + drift);
+      if (s.id === "rodada") {
+        const tp = clamp01((a - 1.2) / 0.5);           // one tap on "Mandar link da rodada"
+        const tap = q("rodada", "tap");
+        tap.style.opacity = (tp > 0 && tp < 1 ? Math.sin(tp * Math.PI) : 0).toFixed(3);
+        tap.style.transform = `translateY(${drift}px) scale(${(0.9 + 0.1 * EASE_OUT(tp)).toFixed(3)})`;
+      }
+      if (s.id === "quemsai") rise(q("quemsai", "card"), a, 0.55, 48, 0.55, 0.97);
+    }
+  }
+}
+
+// ---------- entry ----------
+const art = document.getElementById("art");
+const peca = new URLSearchParams(location.search).get("peca") || "video";
+if (peca === "video") buildVideo();
+else if (peca === "capa") cover();
+else { const m = peca.match(/^(.+)-(feed|stories)$/); staticPiece(m[1], m[2]); }
+
+window.DURATION = DURATION;
+window.FPS = 30;
+window.render = render;
+window.ready = Promise.all([document.fonts.ready, ...[...document.images].map((im) => im.decode().catch(() => {}))])
+  .then(() => { if (peca === "video") render(Number(new URLSearchParams(location.search).get("t") || 0)); return document.fonts.size; });
+</script>
+</body>
+</html>
