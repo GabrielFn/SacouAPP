@@ -7,6 +7,7 @@ Peças para o teste de anúncio no Instagram, focadas em três diferenciais: **t
 | Arquivo | Formato | Uso |
 |---|---|---|
 | `anuncio.mp4` | 1080 x 1920, 30 fps, 18 s, H.264 High + AAC mudo, yuv420p, cerca de 3,6 MB (abertura de 2,6 s com vídeo do Pexels + base de 15,4 s do script) | Reels e Stories |
+| `anuncio-com-musica.mp4` | O mesmo vídeo (imagem copiada sem recodificar) com música: AAC 192 kbps, 48 kHz, -14 LUFS (ver "Música") | Anúncio de instalação na Meta desde 19/12/2026 |
 | `capa.png` | 1080 x 1920 | Capa do Reels (o texto fica dentro do recorte 3:4 da grade do perfil) |
 | `equilibrio-feed.png`, `rotacao-feed.png`, `estatisticas-feed.png` | 1080 x 1350 (4:5) | Feed |
 | `equilibrio-stories.png`, `rotacao-stories.png`, `estatisticas-stories.png` | 1080 x 1920 (9:16) | Stories e Reels como imagem |
@@ -66,3 +67,18 @@ Nada de Pro, preço, notificação, votação de MVP, iPhone ou depoimento. Os n
 - 1,0 s de [pexels.com/video/6217268](https://www.pexels.com/video/the-moving-net-6217268/) (rede), a partir de 1,0 s.
 
 Licença do Pexels: uso comercial livre, sem crédito obrigatório, mas **sem sugerir que as pessoas filmadas usam ou apoiam o Sacou**. Por isso o vídeo de jogo só aparece como clima, de longe, e as telas do app vêm depois, separadas. Os originais não entram no Git; para regerar, baixe os dois clipes e junte com o ffmpeg (escala 1080x1920, 30 fps, faixa azul-marinho a 55% em y=380 com 330 de altura, Barlow Condensed ExtraBold 118 px, linha 1 em branco em y=420 e linha 2 em amarelo `#FFC93C` em y=548, centradas; concat com a base e áudio mudo).
+
+## Música (`anuncio-com-musica.mp4`)
+
+Escolhida pelo Gabriel em 19/12/2026: ["Sports - Sports Music", de GR0ZA](https://pixabay.com/music/beats-sports-sports-music-591727/) (Pixabay, 2:30). Trecho de 3 s a 21 s da faixa, fade de entrada de 0,2 s, fade de saída de 1,5 s a partir de 16,5 s, normalizado para -14 LUFS (pico -1,5 dB). A faixa original (MP3) não entra no Git.
+
+Licença do Pixabay: uso comercial livre em obra maior (como este vídeo), sem crédito obrigatório. **A faixa é "Content ID Registered"**: Facebook e Instagram podem marcar o anúncio automaticamente mesmo com uso legal. Guarde a prova do download (baixar pelo botão "Free download" logado no Pixabay) e o resumo da licença para contestar.
+
+Para regerar:
+
+```sh
+ffmpeg -i export/anuncio.mp4 -ss 3 -t 18 -i gr0za-sports-sports-music-591727.mp3 \
+  -map 0:v -map 1:a -c:v copy \
+  -af "afade=t=in:d=0.2,afade=t=out:st=16.5:d=1.5,loudnorm=I=-14:TP=-1.5:LRA=11" \
+  -c:a aac -b:a 192k -ar 48000 -shortest -movflags +faststart export/anuncio-com-musica.mp4
+```
